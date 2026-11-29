@@ -2,7 +2,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import type { WorkspaceEdge, WorkspaceNode } from '../../data/demoWorkspace';
 import { NODE_CATEGORY_THEMES } from '../canvas/MemoryNode';
 import { resolveEdgeEvidence } from './evidence-view';
-import type { NodeTag, TagCategory } from '../../shared/types';
+import type { NodeTag, NodeType, TagCategory } from '../../shared/types';
 import {
   Check,
   Copy,
@@ -24,6 +24,9 @@ import {
   Save,
   UserCheck,
 } from 'lucide-react';
+import { Button } from '../ui/button';
+import { Badge } from '../ui/badge';
+import { cn } from '../../lib/utils';
 
 interface EvidencePanelProps {
   edge?: WorkspaceEdge | null;
@@ -33,11 +36,44 @@ interface EvidencePanelProps {
   onSelectNode?: (nodeId: string) => void;
   onSelectEdge?: (edgeId: string) => void;
   onUpdateStatus?: (edgeId: string, newStatus: 'accepted' | 'rejected') => void;
-  onUpdateNote?: (nodeId: string, updates: { title?: string; body?: string; tags?: NodeTag[] }) => Promise<void>;
+  onUpdateNote?: (
+    nodeId: string,
+    updates: { title?: string; body?: string; tags?: NodeTag[] },
+  ) => Promise<void>;
   workspaceTags?: NodeTag[];
   isDatabaseWorkspace?: boolean;
   onClose?: () => void;
 }
+
+const NODE_DOT_CLASS: Record<NodeType, string> = {
+  source: 'bg-sky-400',
+  claim: 'bg-brand',
+  method: 'bg-violet-400',
+  dataset: 'bg-pink-400',
+  run: 'bg-status-warn',
+  result: 'bg-status-ok',
+  note: 'bg-amber-400',
+};
+
+const NODE_ICON_CLASS: Record<NodeType, string> = {
+  source: 'text-sky-400',
+  claim: 'text-brand',
+  method: 'text-violet-400',
+  dataset: 'text-pink-400',
+  run: 'text-status-warn',
+  result: 'text-status-ok',
+  note: 'text-amber-400',
+};
+
+const NODE_BADGE_VARIANT: Record<NodeType, 'brand' | 'success' | 'warning' | 'secondary' | 'outline'> = {
+  source: 'outline',
+  claim: 'brand',
+  method: 'secondary',
+  dataset: 'outline',
+  run: 'warning',
+  result: 'success',
+  note: 'warning',
+};
 
 export const EvidencePanel: React.FC<EvidencePanelProps> = ({
   edge,
@@ -55,10 +91,9 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
   const [copiedQuote, setCopiedQuote] = useState<{ edgeId: string } | null>(null);
   const datasetNode = allNodes.find((n) => n.type === 'dataset');
 
-  // Local state for note editing
   const [noteTitle, setNoteTitle] = useState(node?.title || '');
   const [noteBody, setNoteBody] = useState<string>(
-    (node?.data?.body as string) || (node?.data?.text as string) || ''
+    (node?.data?.body as string) || (node?.data?.text as string) || '',
   );
   const [localTags, setLocalTags] = useState<NodeTag[]>(node?.tags || []);
   const [isSavingNote, setIsSavingNote] = useState(false);
@@ -68,7 +103,6 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
   const [newTagLabel, setNewTagLabel] = useState('');
   const [newTagCategory, setNewTagCategory] = useState<TagCategory>('topic');
 
-  // Synchronize local note state when active node changes
   useEffect(() => {
     if (node) {
       setNoteTitle(node.title || '');
@@ -88,7 +122,6 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
       return;
     }
 
-    // Wait for any active in-flight save to resolve first to serialize requests
     if (inFlightPromiseRef.current) {
       try {
         await inFlightPromiseRef.current;
@@ -111,8 +144,8 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
         });
         setSaveSuccess(true);
         setTimeout(() => setSaveSuccess(false), 2200);
-      } catch (err: any) {
-        setSaveError(err.message || 'Failed to save note');
+      } catch (err: unknown) {
+        setSaveError(err instanceof Error ? err.message : 'Failed to save note');
         setTimeout(() => setSaveError(null), 3000);
       } finally {
         setIsSavingNote(false);
@@ -126,20 +159,17 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
   };
 
   const handleInputBlur = (e: React.FocusEvent) => {
-    // If the blur was caused by clicking a button inside the panel (e.g. Save Note, Add Tag, Remove Tag), skip blur save
     if (e.relatedTarget && (e.relatedTarget as HTMLElement).closest('button')) {
       return;
     }
-    // Skip if an in-flight save is running
     if (inFlightPromiseRef.current) return;
-    // Skip if text hasn't changed from saved state
     if (
       noteTitle.trim() === (node?.title || '') &&
       noteBody.trim() === ((node?.data?.body as string) || (node?.data?.text as string) || '')
     ) {
       return;
     }
-    handleSaveNote();
+    void handleSaveNote();
   };
 
   const handleAddTag = async (labelToAdd?: string, catToAdd?: TagCategory) => {
@@ -179,38 +209,48 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
     return () => clearTimeout(timer);
   }, [copiedQuote]);
 
-  // If neither node nor edge is provided, render the Workspace & Variables Inspector
+  // Empty selection -> Workspace & Variables Inspector
   if (!node && !edge) {
     return (
-      <aside className="w-[360px] flex-shrink-0 border-l border-[var(--border-primary)] bg-[var(--bg-primary)] p-5 flex flex-col gap-4 text-[var(--text-secondary)] overflow-y-auto animate-fade-in select-text">
-        <div className="flex items-center justify-between border-b border-[var(--border-primary)] pb-3">
+      <aside className="w-90 shrink-0 border-l border-border bg-card p-5 flex flex-col gap-4 text-card-foreground overflow-y-auto animate-fade-in select-text">
+        <div className="flex items-center justify-between border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <Layers className="h-4 w-4 text-[#f97316]" />
-            <div className="l font-mono text-xs">WORKSPACE & VARIABLES</div>
+            <Layers className="size-4 text-brand" />
+            <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
+              WORKSPACE & VARIABLES
+            </div>
           </div>
           {onClose && (
-            <button
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-xs"
               onClick={onClose}
-              className="text-sm font-bold text-[var(--text-dim)] hover:text-[var(--text-primary)] transition px-1"
               title="Close inspector"
+              aria-label="Close inspector"
             >
-              ×
-            </button>
+              <XIcon className="size-3.5" />
+            </Button>
           )}
         </div>
 
+        <p className="text-xs text-muted-foreground leading-relaxed">
+          Click any node or edge on the Research Graph to inspect verbatim source chunks, variable
+          definitions, or accept / reject lineage edges.
+        </p>
+
         {datasetNode && (
-          <div className="c p-3 bg-[var(--card-bg)] border border-[var(--border-primary)] rounded-none space-y-2.5 font-mono text-[11px]">
+          <div className="rounded-xl border border-border bg-secondary/40 p-3.5 space-y-2.5 font-mono text-xs">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[var(--text-dim)]">Dataset:</span>
-              <span className="text-right text-[var(--text-primary)] font-bold">
+              <span className="text-muted-foreground">Dataset:</span>
+              <span className="text-right text-foreground font-semibold">
                 {datasetNode.data.name || datasetNode.title}
               </span>
             </div>
             {datasetNode.data.rows != null && (
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[var(--text-dim)]">Dimensions:</span>
-                <span className="text-[var(--text-primary)]">
+                <span className="text-muted-foreground">Dimensions:</span>
+                <span className="text-foreground">
                   {datasetNode.data.rows} rows
                   {datasetNode.data.features != null && ` × ${datasetNode.data.features} features`}
                 </span>
@@ -218,36 +258,35 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
             )}
             {datasetNode.data.noiseColumns && (
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[var(--text-dim)]">Noise variables:</span>
-                <span className="text-right text-[var(--text-primary)]">{datasetNode.data.noiseColumns}</span>
+                <span className="text-muted-foreground">Noise variables:</span>
+                <span className="text-right text-foreground">{datasetNode.data.noiseColumns}</span>
               </div>
             )}
           </div>
         )}
 
-        {/* Quick Entity Navigation */}
         {allNodes.length > 0 && (
-          <div className="space-y-1.5 font-mono">
-            <div className="l text-[10px]">GRAPH NODES ({allNodes.length})</div>
-            <div className="flex flex-col gap-1 max-h-56 overflow-y-auto pr-1">
-              {allNodes.map((n) => {
-                const nTheme = NODE_CATEGORY_THEMES[n.type] || NODE_CATEGORY_THEMES.source;
-                return (
-                  <button
-                    key={n.id}
-                    onClick={() => onSelectNode?.(n.id)}
-                    className="p-1.5 border border-[var(--border-primary)] bg-[var(--bg-surface)] hover:border-[var(--border-secondary)] hover:bg-[var(--bg-surface-hover)] transition text-left flex items-center justify-between text-[11px]"
-                  >
-                    <div className="flex items-center gap-1.5 truncate">
-                      <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: nTheme.color }} />
-                      <span className="text-[var(--text-primary)] truncate max-w-[210px]">{n.title}</span>
-                    </div>
-                    <span className="text-[9px] uppercase font-bold text-[var(--text-dim)] ml-2">
-                      {n.type}
-                    </span>
-                  </button>
-                );
-              })}
+          <div className="space-y-2">
+            <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
+              GRAPH NODES ({allNodes.length})
+            </div>
+            <div className="flex flex-col gap-1.5 max-h-60 overflow-y-auto pr-1">
+              {allNodes.map((n) => (
+                <button
+                  key={n.id}
+                  type="button"
+                  onClick={() => onSelectNode?.(n.id)}
+                  className="rounded-lg border border-border bg-background hover:border-border-strong hover:bg-surface-hover transition-colors p-2 text-left flex items-center justify-between text-xs cursor-pointer"
+                >
+                  <div className="flex items-center gap-2 truncate">
+                    <span className={cn('size-2 rounded-full shrink-0', NODE_DOT_CLASS[n.type] ?? 'bg-brand')} />
+                    <span className="text-foreground truncate max-w-52">{n.title}</span>
+                  </div>
+                  <span className="text-xs font-mono uppercase text-muted-foreground ml-2 shrink-0">
+                    {n.type}
+                  </span>
+                </button>
+              ))}
             </div>
           </div>
         )}
@@ -255,44 +294,39 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
     );
   }
 
-  // SCENARIO 1: NODE INSPECTOR (Requirement 6)
+  // SCENARIO 1: NODE INSPECTOR
   if (node) {
-    const nodeType = node.type || 'source';
+    const nodeType: NodeType = node.type || 'source';
     const theme = NODE_CATEGORY_THEMES[nodeType] || NODE_CATEGORY_THEMES.source;
+    const iconColor = NODE_ICON_CLASS[nodeType] ?? 'text-brand';
 
-    // Incoming & Outgoing edges for this node
     const incomingEdges = allEdges.filter((e) => e.target === node.id);
     const outgoingEdges = allEdges.filter((e) => e.source === node.id);
     const totalConnections = incomingEdges.length + outgoingEdges.length;
 
-    // Resolve neighbor nodes
     const connectedNeighborIds = Array.from(
-      new Set([
-        ...incomingEdges.map((e) => e.source),
-        ...outgoingEdges.map((e) => e.target),
-      ])
+      new Set([...incomingEdges.map((e) => e.source), ...outgoingEdges.map((e) => e.target)]),
     );
     const neighborNodes = allNodes.filter((n) => connectedNeighborIds.includes(n.id));
 
-    // Type icon
     const getIcon = () => {
       switch (nodeType) {
         case 'source':
-          return <FileText className="h-4 w-4" style={{ color: theme.color }} />;
+          return <FileText className={cn('size-4', iconColor)} />;
         case 'claim':
-          return <Target className="h-4 w-4" style={{ color: theme.color }} />;
+          return <Target className={cn('size-4', iconColor)} />;
         case 'method':
-          return <Cpu className="h-4 w-4" style={{ color: theme.color }} />;
+          return <Cpu className={cn('size-4', iconColor)} />;
         case 'dataset':
-          return <Database className="h-4 w-4" style={{ color: theme.color }} />;
+          return <Database className={cn('size-4', iconColor)} />;
         case 'run':
-          return <Play className="h-4 w-4 fill-current" style={{ color: theme.color }} />;
+          return <Play className={cn('size-4 fill-current', iconColor)} />;
         case 'result':
-          return <CheckCircle2 className="h-4 w-4" style={{ color: theme.color }} />;
+          return <CheckCircle2 className={cn('size-4', iconColor)} />;
         case 'note':
-          return <StickyNote className="h-4 w-4" style={{ color: theme.color }} />;
+          return <StickyNote className={cn('size-4', iconColor)} />;
         default:
-          return <Layers className="h-4 w-4" style={{ color: theme.color }} />;
+          return <Layers className={cn('size-4', iconColor)} />;
       }
     };
 
@@ -302,188 +336,181 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
     const importanceTags = displayTags.filter((t) => t.category === 'importance');
     const sourceTypeTags = displayTags.filter((t) => t.category === 'source_type');
     const availableSuggestions = workspaceTags.filter(
-      (wt) => !displayTags.some((dt) => dt.label === wt.label)
+      (wt) => !displayTags.some((dt) => dt.label === wt.label),
     );
 
     return (
-      <aside className="w-[360px] flex-shrink-0 border-l border-[var(--border-primary)] bg-[var(--bg-primary)] p-5 flex flex-col gap-4 text-[var(--text-secondary)] overflow-y-auto animate-fade-in select-text">
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-[var(--border-primary)] pb-3">
+      <aside className="w-90 shrink-0 border-l border-border bg-card p-5 flex flex-col gap-4 text-card-foreground overflow-y-auto animate-fade-in select-text">
+        <div className="flex items-center justify-between border-b border-border pb-3">
           <div className="flex items-center gap-2">
             {getIcon()}
-            <div className="l font-mono text-xs">ENTITY INSPECTOR</div>
+            <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
+              ENTITY INSPECTOR
+            </div>
           </div>
           <div className="flex items-center gap-2">
-            <span
-              className="text-[9px] font-mono px-2 py-0.5 border font-bold uppercase rounded-none"
-              style={{
-                borderColor: theme.color,
-                color: theme.color,
-                backgroundColor: theme.ring,
-              }}
-            >
-              {theme.name}
-            </span>
+            <Badge variant={NODE_BADGE_VARIANT[nodeType] ?? 'outline'}>{theme.name}</Badge>
             {onClose && (
-              <button
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-xs"
                 onClick={onClose}
-                className="text-sm font-bold text-[var(--text-dim)] hover:text-[var(--text-primary)] transition px-1"
                 title="Close inspector"
+                aria-label="Close inspector"
               >
-                ×
-              </button>
+                <XIcon className="size-3.5" />
+              </Button>
             )}
           </div>
         </div>
 
-        {/* Node Title */}
         <div>
-          <h3 className="text-sm font-bold text-[var(--text-primary)] font-mono leading-snug">
-            {node.title}
-          </h3>
-          <div className="text-[10px] text-[var(--text-dim)] font-mono mt-1 flex items-center gap-2">
-            <span>ID: {node.id}</span>
+          <h3 className="text-sm font-bold text-foreground leading-snug">{node.title}</h3>
+          <div className="text-xs text-muted-foreground font-mono mt-1 flex items-center gap-2">
+            <span className="truncate">ID: {node.id}</span>
             <span>·</span>
             <span>{totalConnections} edges</span>
           </div>
         </div>
 
-        {/* Description / Summary / Details */}
-        <div className="c p-3 bg-[var(--card-bg)] border border-[var(--border-primary)] rounded-none space-y-2">
+        {/* Details Card */}
+        <div className="rounded-xl border border-border bg-secondary/30 p-3.5 space-y-2.5">
           {node.data?.text && (
-            <div className="text-[12px] leading-relaxed text-[var(--text-primary)] font-mono">
-              {node.data.text}
-            </div>
+            <div className="text-xs leading-relaxed text-foreground">{node.data.text}</div>
           )}
           {node.data?.summary && (
-            <div className="text-[11px] leading-relaxed text-[var(--text-secondary)] font-mono">
-              {node.data.summary}
-            </div>
+            <div className="text-xs leading-relaxed text-muted-foreground">{node.data.summary}</div>
           )}
           {node.data?.doi && (
-            <div className="flex items-center justify-between text-[10px] font-mono border-t border-[var(--border-primary)] pt-2 mt-2">
-              <span className="text-[var(--text-dim)]">DOI:</span>
+            <div className="flex items-center justify-between text-xs font-mono border-t border-border pt-2">
+              <span className="text-muted-foreground">DOI:</span>
               <a
                 href={node.data.url || `https://doi.org/${node.data.doi}`}
                 target="_blank"
                 rel="noreferrer"
-                className="text-sky-600 dark:text-sky-400 hover:underline flex items-center gap-1 font-bold"
+                className="text-brand hover:underline flex items-center gap-1 font-semibold"
               >
                 <span>{node.data.doi}</span>
-                <ExternalLink className="h-3 w-3" />
+                <ExternalLink className="size-3" />
               </a>
             </div>
           )}
           {node.data?.sha256 && (
-            <div className="flex items-center justify-between text-[10px] font-mono border-t border-[var(--border-primary)] pt-2">
-              <span className="text-[var(--text-dim)] flex items-center gap-1">
-                <ShieldCheck className="h-3 w-3 text-[#f97316]" />
-                <span>SHA-256:</span>
-              </span>
-              <span className="text-[var(--text-primary)] truncate max-w-[180px]">
-                {String(node.data.sha256).slice(0, 16)}...
-              </span>
-            </div>
+            <details className="border-t border-border pt-2 text-xs font-mono">
+              <summary className="cursor-pointer flex items-center justify-between text-muted-foreground hover:text-foreground">
+                <span className="inline-flex items-center gap-1">
+                  <ShieldCheck className="size-3.5 text-brand" />
+                  <span>SHA-256 Digest</span>
+                </span>
+                <span className="text-foreground">{String(node.data.sha256).slice(0, 10)}…</span>
+              </summary>
+              <div className="mt-1 break-all text-xs text-muted-foreground">
+                {String(node.data.sha256)}
+              </div>
+            </details>
           )}
           {node.data?.library && (
-            <div className="flex items-center justify-between text-[10px] font-mono border-t border-[var(--border-primary)] pt-2">
-              <span className="text-[var(--text-dim)]">Library:</span>
-              <span className="text-violet-600 dark:text-violet-400 font-bold">{node.data.library}</span>
+            <div className="flex items-center justify-between text-xs font-mono border-t border-border pt-2">
+              <span className="text-muted-foreground">Library:</span>
+              <span className="text-foreground font-semibold">{node.data.library}</span>
             </div>
           )}
           {(node.data?.verdict || node.data?.isPreview) && (
-            <div className="flex items-center justify-between text-[10px] font-mono border-t border-[var(--border-primary)] pt-2">
-              <span className="text-[var(--text-dim)]">Status:</span>
-              <span className="badge-solid-white rounded-none uppercase">{node.data.verdict || 'PREVIEW'}</span>
+            <div className="flex items-center justify-between text-xs font-mono border-t border-border pt-2">
+              <span className="text-muted-foreground">Status:</span>
+              <Badge variant="secondary">{String(node.data.verdict || 'PREVIEW').toUpperCase()}</Badge>
             </div>
           )}
 
-          {/* Dataset Variables */}
           {node.data?.rows && (
-            <div className="border-t border-[var(--border-primary)] pt-2 space-y-1 font-mono text-[10px]">
+            <div className="border-t border-border pt-2 space-y-1 font-mono text-xs">
               <div className="flex justify-between">
-                <span className="text-[var(--text-dim)]">Dataset:</span>
-                <span className="text-[var(--text-primary)] font-bold">{node.data.name || node.title}</span>
+                <span className="text-muted-foreground">Dataset:</span>
+                <span className="text-foreground font-semibold">
+                  {node.data.name || node.title}
+                </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[var(--text-dim)]">Dimensions:</span>
-                <span className="text-pink-600 dark:text-pink-400 font-bold">
+                <span className="text-muted-foreground">Dimensions:</span>
+                <span className="text-foreground font-semibold">
                   {node.data.rows} rows
                   {node.data.features != null && ` × ${node.data.features} features`}
                 </span>
               </div>
               {node.data.noiseColumns && (
                 <div className="flex justify-between">
-                  <span className="text-[var(--text-dim)]">Noise Variables:</span>
-                  <span className="text-amber-600 dark:text-amber-400 font-mono font-bold">{node.data.noiseColumns}</span>
+                  <span className="text-muted-foreground">Noise Variables:</span>
+                  <span className="text-brand font-semibold">{node.data.noiseColumns}</span>
                 </div>
               )}
             </div>
           )}
 
-          {/* Run Variables / Parameters */}
           {node.data?.parameter && (
-            <div className="border-t border-[var(--border-primary)] pt-2 space-y-1 font-mono text-[10px]">
+            <div className="border-t border-border pt-2 space-y-1.5 font-mono text-xs">
               <div className="flex justify-between">
-                <span className="text-[var(--text-dim)]">Importance Method:</span>
-                <span className="text-amber-600 dark:text-amber-400 font-bold uppercase">{node.data.parameter.importance_method}</span>
+                <span className="text-muted-foreground">Importance Method:</span>
+                <span className="text-brand font-bold uppercase">
+                  {node.data.parameter.importance_method}
+                </span>
               </div>
               {node.data.singleParamDiff && (
-                <div className="text-[10px] text-[#f97316] bg-[#f97316]/10 p-1 border border-[#f97316]/30">
+                <div className="rounded-md text-xs text-brand bg-brand-muted p-1.5 border border-brand/30">
                   {node.data.singleParamDiff}
                 </div>
               )}
               {node.data.durationMs && node.data.sandboxId && (
-                <div className="flex justify-between text-[10px]">
-                  <span className="text-[var(--text-dim)]">Sandbox Execution:</span>
-                  <span className="text-[var(--text-primary)] font-mono">{node.data.durationMs}ms ({node.data.sandboxId})</span>
+                <div className="flex justify-between text-xs">
+                  <span className="text-muted-foreground">Sandbox Execution:</span>
+                  <span className="text-foreground">
+                    {node.data.durationMs}ms ({node.data.sandboxId})
+                  </span>
                 </div>
               )}
             </div>
           )}
 
-          {/* Result Metrics Variables */}
           {node.data?.metrics && (
-            <div className="border-t border-[var(--border-primary)] pt-2 space-y-1.5 font-mono text-[10px]">
-              <div className="text-[10px] text-[var(--text-primary)] uppercase font-bold">Target Variables (Spec):</div>
+            <div className="border-t border-border pt-2 space-y-1.5 font-mono text-xs">
+              <div className="text-foreground uppercase font-bold">Target Variables (Spec):</div>
               {Object.entries(node.data.metrics).map(([k, v]) => (
-                <div key={k} className="flex justify-between bg-[var(--bg-surface-hover)] p-1 border border-[var(--border-primary)]">
-                  <span className="text-[var(--text-dim)] font-mono">{k}:</span>
-                  <span className="text-emerald-600 dark:text-emerald-400 font-bold">{String(v)}</span>
+                <div
+                  key={k}
+                  className="flex justify-between rounded-md bg-background p-1.5 border border-border"
+                >
+                  <span className="text-muted-foreground">{k}:</span>
+                  <span className="text-status-ok font-bold">{String(v)}</span>
                 </div>
               ))}
               {node.data.criteria && (
-                <div className="flex justify-between text-[10px] text-[var(--text-secondary)] border-t border-[var(--border-primary)] pt-1">
+                <div className="flex justify-between text-xs text-muted-foreground border-t border-border pt-1.5">
                   <span>Criteria:</span>
-                  <code className="text-emerald-600 dark:text-emerald-400 font-bold">{node.data.criteria}</code>
+                  <code className="text-status-ok font-bold">{node.data.criteria}</code>
                 </div>
               )}
             </div>
           )}
         </div>
 
-        {/* Note Body & Title Editor for note nodes */}
+        {/* Auditor Note Editor */}
         {nodeType === 'note' && (
-          <div className="c p-3 border border-amber-500/40 bg-amber-500/5 rounded-none space-y-2.5 font-mono">
+          <div className="rounded-xl border border-status-warn/40 bg-status-warn/5 p-3.5 space-y-2.5">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] uppercase font-bold text-amber-500 flex items-center gap-1.5">
-                <StickyNote className="h-3.5 w-3.5" />
+              <span className="text-xs font-mono uppercase font-bold text-status-warn flex items-center gap-1.5">
+                <StickyNote className="size-3.5" />
                 <span>Auditor Note Editor</span>
               </span>
               {saveSuccess && (
-                <span className="text-[10px] text-emerald-400 font-bold flex items-center gap-1">
-                  <Check className="h-3 w-3" /> Saved
+                <span className="text-xs text-status-ok font-bold flex items-center gap-1">
+                  <Check className="size-3" /> Saved
                 </span>
               )}
-              {saveError && (
-                <span className="text-[10px] text-red-400 font-bold">
-                  {saveError}
-                </span>
-              )}
+              {saveError && <span className="text-xs text-destructive font-bold">{saveError}</span>}
             </div>
 
-            <div>
-              <label className="text-[9px] uppercase text-[var(--text-dim)] block mb-1">
+            <div className="space-y-1">
+              <label className="text-xs font-mono uppercase text-muted-foreground block">
                 Note Title
               </label>
               <input
@@ -492,78 +519,68 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
                 onChange={(e) => setNoteTitle(e.target.value)}
                 onBlur={handleInputBlur}
                 placeholder="Note title..."
-                className="w-full border border-[var(--border-primary)] bg-[var(--bg-primary)] px-2 py-1 text-xs text-[var(--text-primary)] outline-none focus:border-amber-500"
+                className="w-full rounded-lg border border-input bg-background px-2.5 py-1.5 text-xs text-foreground outline-none focus:border-ring"
               />
             </div>
 
-            <div>
-              <label className="text-[9px] uppercase text-[var(--text-dim)] block mb-1">
+            <div className="space-y-1">
+              <label className="text-xs font-mono uppercase text-muted-foreground block">
                 Note Body / Annotation
               </label>
               <textarea
                 value={noteBody}
                 onChange={(e) => setNoteBody(e.target.value)}
                 onBlur={handleInputBlur}
-                rows={5}
+                rows={4}
                 placeholder="Write observations..."
-                className="w-full border border-[var(--border-primary)] bg-[var(--bg-primary)] px-2 py-1 text-xs text-[var(--text-primary)] outline-none focus:border-amber-500 resize-y"
+                className="w-full rounded-lg border border-input bg-background px-2.5 py-1.5 text-xs text-foreground outline-none focus:border-ring resize-y"
               />
             </div>
 
             <div className="flex justify-end pt-1">
-              <button
+              <Button
                 type="button"
-                onClick={() => handleSaveNote()}
+                size="xs"
+                onClick={() => void handleSaveNote()}
                 disabled={isSavingNote}
-                className="px-3 py-1 bg-amber-500 text-black font-bold uppercase text-[10px] hover:bg-amber-400 transition flex items-center gap-1"
               >
-                <Save className="h-3 w-3" />
+                <Save className="size-3" />
                 <span>{isSavingNote ? 'Saving…' : 'Save Note'}</span>
-              </button>
+              </Button>
             </div>
           </div>
         )}
 
-        {/* Grouped Tags Section */}
-        <div className="c p-3 bg-[var(--card-bg)] border border-[var(--border-primary)] rounded-none space-y-2.5 font-mono">
-          <div className="flex items-center justify-between border-b border-[var(--border-primary)] pb-1.5">
-            <div className="l text-[10px] flex items-center gap-1.5">
-              <Tag className="h-3 w-3 text-amber-500" />
+        {/* Tags */}
+        <div className="rounded-xl border border-border bg-secondary/30 p-3.5 space-y-2.5 font-mono">
+          <div className="flex items-center justify-between border-b border-border pb-1.5">
+            <div className="text-xs uppercase text-muted-foreground flex items-center gap-1.5">
+              <Tag className="size-3.5 text-status-warn" />
               <span>TAGS & CATEGORIES ({displayTags.length})</span>
             </div>
-            {!isDatabaseWorkspace && (
-              <span className="text-[9px] text-[var(--text-dim)] uppercase border border-[var(--border-primary)] px-1 py-0.2">
-                Offline
-              </span>
-            )}
+            {!isDatabaseWorkspace && <Badge variant="outline">Offline</Badge>}
           </div>
 
-          {/* Grouped Tags Display */}
           {displayTags.length > 0 ? (
             <div className="space-y-2">
               {topicTags.length > 0 && (
                 <div className="space-y-1">
-                  <div className="text-[9px] uppercase text-indigo-400 font-bold tracking-wider">
-                    Topic
-                  </div>
-                  <div className="flex flex-wrap gap-1">
+                  <div className="text-xs uppercase text-brand font-bold">Topic</div>
+                  <div className="flex flex-wrap gap-1.5">
                     {topicTags.map((t) => (
-                      <span
-                        key={t.label}
-                        className="inline-flex items-center gap-1 px-2 py-0.5 border border-indigo-500/40 bg-indigo-500/10 text-indigo-400 text-[10px]"
-                      >
+                      <Badge key={t.label} variant="brand">
                         <span>#{t.label}</span>
                         {canEditTags && (
                           <button
                             type="button"
-                            onClick={() => handleRemoveTag(t.label)}
-                            className="hover:text-red-400 ml-0.5 font-bold"
+                            onClick={() => void handleRemoveTag(t.label)}
+                            className="ml-0.5 hover:opacity-75 cursor-pointer"
                             title="Remove tag"
                           >
                             ×
                           </button>
                         )}
-                      </span>
+                      </Badge>
                     ))}
                   </div>
                 </div>
@@ -571,33 +588,24 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
 
               {importanceTags.length > 0 && (
                 <div className="space-y-1">
-                  <div className="text-[9px] uppercase text-amber-400 font-bold tracking-wider">
-                    Importance
-                  </div>
-                  <div className="flex flex-wrap gap-1">
+                  <div className="text-xs uppercase text-status-warn font-bold">Importance</div>
+                  <div className="flex flex-wrap gap-1.5">
                     {importanceTags.map((t) => {
                       const isHigh = ['p0', 'critical', 'high', 'p1'].includes(t.label.toLowerCase());
                       return (
-                        <span
-                          key={t.label}
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 border text-[10px] font-bold ${
-                            isHigh
-                              ? 'border-red-500/60 bg-red-500/20 text-red-400 shadow-[0_0_8px_rgba(239,68,68,0.3)]'
-                              : 'border-amber-500/40 bg-amber-500/10 text-amber-400'
-                          }`}
-                        >
+                        <Badge key={t.label} variant={isHigh ? 'destructive' : 'warning'}>
                           <span>{t.label.toUpperCase()}</span>
                           {canEditTags && (
                             <button
                               type="button"
-                              onClick={() => handleRemoveTag(t.label)}
-                              className="hover:text-red-400 ml-0.5 font-bold"
+                              onClick={() => void handleRemoveTag(t.label)}
+                              className="ml-0.5 hover:opacity-75 cursor-pointer"
                               title="Remove tag"
                             >
                               ×
                             </button>
                           )}
-                        </span>
+                        </Badge>
                       );
                     })}
                   </div>
@@ -606,46 +614,40 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
 
               {sourceTypeTags.length > 0 && (
                 <div className="space-y-1">
-                  <div className="text-[9px] uppercase text-emerald-400 font-bold tracking-wider">
-                    Source Type
-                  </div>
-                  <div className="flex flex-wrap gap-1">
+                  <div className="text-xs uppercase text-status-ok font-bold">Source Type</div>
+                  <div className="flex flex-wrap gap-1.5">
                     {sourceTypeTags.map((t) => (
-                      <span
-                        key={t.label}
-                        className="inline-flex items-center gap-1 px-2 py-0.5 border border-emerald-500/40 bg-emerald-500/10 text-emerald-400 text-[10px]"
-                      >
+                      <Badge key={t.label} variant="success">
                         <span>{t.label}</span>
                         {canEditTags && (
                           <button
                             type="button"
-                            onClick={() => handleRemoveTag(t.label)}
-                            className="hover:text-red-400 ml-0.5 font-bold"
+                            onClick={() => void handleRemoveTag(t.label)}
+                            className="ml-0.5 hover:opacity-75 cursor-pointer"
                             title="Remove tag"
                           >
                             ×
                           </button>
                         )}
-                      </span>
+                      </Badge>
                     ))}
                   </div>
                 </div>
               )}
             </div>
           ) : (
-            <div className="text-[10px] text-[var(--text-dim)] italic">
+            <div className="text-xs text-muted-foreground italic">
               {isDatabaseWorkspace ? 'No tags assigned.' : 'No tags in fixture.'}
             </div>
           )}
 
-          {/* Tag Editor Controls */}
           {canEditTags ? (
-            <div className="pt-2 border-t border-[var(--border-primary)] space-y-1.5">
-              <div className="flex gap-1">
+            <div className="pt-2 border-t border-border space-y-2">
+              <div className="flex gap-1.5">
                 <select
                   value={newTagCategory}
                   onChange={(e) => setNewTagCategory(e.target.value as TagCategory)}
-                  className="border border-[var(--border-primary)] bg-[var(--bg-primary)] px-1.5 py-1 text-[10px] text-[var(--text-primary)] outline-none"
+                  className="rounded-lg border border-input bg-background px-2 py-1 text-xs text-foreground outline-none"
                 >
                   <option value="topic">Topic</option>
                   <option value="importance">Importance</option>
@@ -658,31 +660,32 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
                       e.preventDefault();
-                      handleAddTag();
+                      void handleAddTag();
                     }
                   }}
                   placeholder="tag-label"
-                  className="flex-1 border border-[var(--border-primary)] bg-[var(--bg-primary)] px-2 py-1 text-[10px] text-[var(--text-primary)] outline-none focus:border-amber-500"
+                  className="flex-1 rounded-lg border border-input bg-background px-2 py-1 text-xs text-foreground outline-none focus:border-ring"
                 />
-                <button
+                <Button
                   type="button"
-                  onClick={() => handleAddTag()}
-                  className="px-2 py-1 border border-[var(--border-primary)] bg-[var(--bg-surface-hover)] text-[10px] uppercase hover:border-amber-500 hover:text-amber-500 transition"
+                  variant="outline"
+                  size="icon-xs"
+                  onClick={() => void handleAddTag()}
                   title="Add tag"
                 >
-                  <Plus className="h-3 w-3" />
-                </button>
+                  <Plus className="size-3" />
+                </Button>
               </div>
 
               {availableSuggestions.length > 0 && (
-                <div className="text-[9px] text-[var(--text-dim)] flex items-center gap-1 flex-wrap pt-0.5">
+                <div className="text-xs text-muted-foreground flex items-center gap-1 flex-wrap pt-0.5">
                   <span>Suggestions:</span>
                   {availableSuggestions.slice(0, 6).map((st) => (
                     <button
                       key={st.label}
                       type="button"
-                      onClick={() => handleAddTag(st.label, st.category)}
-                      className="px-1 py-0.2 border border-[var(--border-primary)] hover:border-amber-500 transition"
+                      onClick={() => void handleAddTag(st.label, st.category)}
+                      className="rounded border border-border bg-background px-1.5 py-0.5 hover:border-brand hover:text-brand transition-colors cursor-pointer"
                     >
                       +{st.label}
                     </button>
@@ -692,108 +695,103 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
             </div>
           ) : (
             !isDatabaseWorkspace && (
-              <div className="text-[9px] text-[var(--text-dim)] pt-1 border-t border-[var(--border-primary)]">
+              <div className="text-xs text-muted-foreground pt-1 border-t border-border">
                 Tag creation disabled in fixture mode.
               </div>
             )
           )}
         </div>
 
-        {/* Incoming Relationships */}
+        {/* Incoming & Outgoing Relationships */}
         {incomingEdges.length > 0 && (
           <div className="space-y-1.5">
-            <div className="l flex items-center gap-1">
-              <ArrowLeft className="h-3 w-3 text-sky-600 dark:text-sky-400" />
+            <div className="text-xs font-mono uppercase text-muted-foreground flex items-center gap-1">
+              <ArrowLeft className="size-3.5 text-brand" />
               <span>INCOMING RELATIONSHIPS ({incomingEdges.length})</span>
             </div>
             <div className="space-y-1">
               {incomingEdges.map((e) => {
                 const srcNode = allNodes.find((n) => n.id === e.source);
                 return (
-                  <div
+                  <button
                     key={e.id}
+                    type="button"
                     onClick={() => onSelectEdge?.(e.id)}
-                    className="p-2 border border-[var(--border-primary)] bg-[var(--bg-surface)] hover:border-[var(--border-secondary)] hover:bg-[var(--bg-surface-hover)] cursor-pointer transition flex items-center justify-between text-xs font-mono"
+                    className="w-full rounded-lg border border-border bg-background hover:border-border-strong hover:bg-surface-hover cursor-pointer transition-colors p-2 flex items-center justify-between text-xs font-mono text-left"
                   >
                     <div className="flex items-center gap-1.5 truncate">
-                      <span className="text-[9px] uppercase font-bold text-[#f97316]">
-                        {e.relation}
-                      </span>
-                      <span className="text-[var(--text-dim)]">from</span>
-                      <span className="text-[var(--text-primary)] truncate max-w-[140px]">
+                      <span className="uppercase font-bold text-brand">{e.relation}</span>
+                      <span className="text-muted-foreground">from</span>
+                      <span className="text-foreground truncate max-w-36">
                         {srcNode?.title || e.source}
                       </span>
                     </div>
                     {e.confidence && (
-                      <span className="text-[9px] text-[var(--text-dim)] ml-2">
+                      <span className="text-muted-foreground ml-2 shrink-0">
                         {Math.round(e.confidence * 100)}%
                       </span>
                     )}
-                  </div>
+                  </button>
                 );
               })}
             </div>
           </div>
         )}
 
-        {/* Outgoing Relationships */}
         {outgoingEdges.length > 0 && (
           <div className="space-y-1.5">
-            <div className="l flex items-center gap-1">
-              <ArrowRight className="h-3 w-3 text-[#f97316]" />
+            <div className="text-xs font-mono uppercase text-muted-foreground flex items-center gap-1">
+              <ArrowRight className="size-3.5 text-brand" />
               <span>OUTGOING RELATIONSHIPS ({outgoingEdges.length})</span>
             </div>
             <div className="space-y-1">
               {outgoingEdges.map((e) => {
                 const tgtNode = allNodes.find((n) => n.id === e.target);
                 return (
-                  <div
+                  <button
                     key={e.id}
+                    type="button"
                     onClick={() => onSelectEdge?.(e.id)}
-                    className="p-2 border border-[var(--border-primary)] bg-[var(--bg-surface)] hover:border-[var(--border-secondary)] hover:bg-[var(--bg-surface-hover)] cursor-pointer transition flex items-center justify-between text-xs font-mono"
+                    className="w-full rounded-lg border border-border bg-background hover:border-border-strong hover:bg-surface-hover cursor-pointer transition-colors p-2 flex items-center justify-between text-xs font-mono text-left"
                   >
                     <div className="flex items-center gap-1.5 truncate">
-                      <span className="text-[9px] uppercase font-bold text-emerald-600 dark:text-emerald-400">
-                        {e.relation}
-                      </span>
-                      <span className="text-[var(--text-dim)]">to</span>
-                      <span className="text-[var(--text-primary)] truncate max-w-[140px]">
+                      <span className="uppercase font-bold text-status-ok">{e.relation}</span>
+                      <span className="text-muted-foreground">to</span>
+                      <span className="text-foreground truncate max-w-36">
                         {tgtNode?.title || e.target}
                       </span>
                     </div>
                     {e.confidence && (
-                      <span className="text-[9px] text-[var(--text-dim)] ml-2">
+                      <span className="text-muted-foreground ml-2 shrink-0">
                         {Math.round(e.confidence * 100)}%
                       </span>
                     )}
-                  </div>
+                  </button>
                 );
               })}
             </div>
           </div>
         )}
 
-        {/* Connected Knowledge Entities */}
         {neighborNodes.length > 0 && (
           <div className="space-y-1.5">
-            <div className="l">CONNECTED NODES ({neighborNodes.length})</div>
-            <div className="flex flex-wrap gap-1">
-              {neighborNodes.map((nbr) => {
-                const nbrTheme = NODE_CATEGORY_THEMES[nbr.type] || NODE_CATEGORY_THEMES.source;
-                return (
-                  <button
-                    key={nbr.id}
-                    onClick={() => onSelectNode?.(nbr.id)}
-                    className="flex items-center gap-1 px-2 py-1 text-[10px] font-mono border border-[var(--border-primary)] bg-[var(--bg-surface)] hover:border-[var(--border-secondary)] hover:text-[var(--text-primary)] transition"
-                  >
-                    <span
-                      className="w-1.5 h-1.5 rounded-full"
-                      style={{ backgroundColor: nbrTheme.color }}
-                    />
-                    <span className="truncate max-w-[120px]">{nbr.title}</span>
-                  </button>
-                );
-              })}
+            <div className="text-xs font-mono uppercase text-muted-foreground">
+              CONNECTED NODES ({neighborNodes.length})
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {neighborNodes.map((nbr) => (
+                <button
+                  key={nbr.id}
+                  type="button"
+                  onClick={() => onSelectNode?.(nbr.id)}
+                  className="flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-mono border border-border bg-background hover:border-border-strong hover:text-foreground transition-colors cursor-pointer"
+                >
+                  <span
+                    className={cn('size-2 rounded-full shrink-0', NODE_DOT_CLASS[nbr.type] ?? 'bg-brand')}
+                  />
+                  <span className="truncate max-w-32">{nbr.title}</span>
+                </button>
+              ))}
             </div>
           </div>
         )}
@@ -801,7 +799,7 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
     );
   }
 
-  // SCENARIO 2: EDGE EVIDENCE INSPECTOR (Original behavior preserved)
+  // SCENARIO 2: EDGE EVIDENCE INSPECTOR
   const relation = edge?.relation || 'supports';
   const status = edge?.status ?? 'unknown';
   const confidence = edge?.confidence ? `conf ${edge.confidence.toFixed(2)}` : null;
@@ -814,84 +812,85 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
   const isRejected = status === 'rejected';
 
   return (
-    <aside className="w-[360px] flex-shrink-0 border-l border-[var(--border-primary)] bg-[var(--bg-primary)] p-5 flex flex-col gap-4 text-[var(--text-secondary)] overflow-y-auto animate-fade-in select-text">
+    <aside className="w-90 shrink-0 border-l border-border bg-card p-5 flex flex-col gap-4 text-card-foreground overflow-y-auto animate-fade-in select-text">
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-[var(--border-primary)] pb-3">
-        <div className="l font-mono text-xs">CITATION & EVIDENCE INSPECTOR</div>
+      <div className="flex items-center justify-between border-b border-border pb-3">
+        <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
+          CITATION & EVIDENCE INSPECTOR
+        </div>
         <div className="flex items-center gap-2">
-          <span className="badge-solid-white rounded-none uppercase">{status}</span>
+          <Badge variant={isAccepted ? 'success' : isRejected ? 'destructive' : 'secondary'}>
+            {status.toUpperCase()}
+          </Badge>
           {onClose && (
-            <button
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-xs"
               onClick={onClose}
-              className="text-sm font-bold text-[var(--text-dim)] hover:text-[var(--text-primary)] transition px-1"
               title="Close inspector"
+              aria-label="Close inspector"
             >
-              ×
-            </button>
+              <XIcon className="size-3.5" />
+            </Button>
           )}
         </div>
       </div>
 
-      {/* Badges with Sharp Corners */}
+      {/* Relation & Confidence Badges */}
       <div className="flex gap-2 flex-wrap">
-        <span className="badge-orange-outline rounded-none">{relation}</span>
-        <span
-          className={`b rounded-none ${isAccepted
-            ? 'border-[var(--text-primary)] bg-[var(--text-primary)] text-[var(--bg-primary)] font-bold'
-            : isRejected
-              ? 'border-red-500/50 bg-red-500/10 text-red-500'
-              : 'border-[var(--border-primary)] bg-[var(--bg-surface)] text-[var(--text-dim)]'
-            }`}
-        >
+        <Badge variant="brand">{relation}</Badge>
+        <Badge variant={isAccepted ? 'default' : isRejected ? 'destructive' : 'outline'}>
           {status}
-        </span>
-        {confidence && (
-          <span className="b rounded-none border-[var(--border-primary)] bg-[var(--bg-surface)] text-[var(--text-dim)]">
-            {confidence}
-          </span>
-        )}
+        </Badge>
+        {confidence && <Badge variant="outline">{confidence}</Badge>}
       </div>
 
       {/* Persisted Edge Review Information */}
       {(edge?.reviewedBy || edge?.reviewedAt) && (
-        <div className="flex items-center gap-2 p-2 border border-emerald-500/30 bg-emerald-500/5 text-[10px] font-mono text-[var(--text-secondary)]">
-          <UserCheck className="h-3.5 w-3.5 text-emerald-500 flex-shrink-0" />
+        <div className="flex items-center gap-2 rounded-lg border border-status-ok/35 bg-status-ok/10 p-2.5 text-xs font-mono text-foreground">
+          <UserCheck className="size-3.5 text-status-ok shrink-0" />
           <div className="truncate">
             <span>Reviewed by </span>
-            <strong className="text-[var(--text-primary)]">{edge.reviewedBy || 'Authenticated User'}</strong>
+            <strong className="font-semibold">{edge.reviewedBy || 'Authenticated User'}</strong>
             {edge.reviewedAt && (
-              <span className="text-[var(--text-dim)]"> · {new Date(edge.reviewedAt).toLocaleDateString()}</span>
+              <span className="text-muted-foreground">
+                {' '}
+                · {new Date(edge.reviewedAt).toLocaleDateString()}
+              </span>
             )}
           </div>
         </div>
       )}
 
-      {/* From → To */}
-      <div className="text-[13px] leading-snug font-mono">
-        <span className="text-[var(--text-primary)] font-semibold">{sourceName}</span>{' '}
-        <span className="text-[var(--text-dim)]">→</span>{' '}
-        <span className="text-[var(--text-primary)] font-semibold">{targetName}</span>
+      {/* From -> To */}
+      <div className="text-sm leading-snug font-mono">
+        <span className="text-foreground font-semibold">{sourceName}</span>{' '}
+        <span className="text-muted-foreground">→</span>{' '}
+        <span className="text-foreground font-semibold">{targetName}</span>
       </div>
 
       {/* Source evidence chunk or run evidence */}
       {evidence.kind === 'quote' ? (
-        <div className="c p-4 border-l-[3px] !border-l-[#f97316] !rounded-none bg-[var(--card-bg)] border border-[var(--border-primary)]">
+        <div className="rounded-xl border border-border border-l-4 border-l-brand bg-secondary/30 p-4 space-y-3">
           {evidence.sourceTitle && (
-            <div className="text-[11px] font-semibold text-[var(--text-secondary)] mb-2">
-              {evidence.sourceTitle}
-            </div>
+            <div className="text-xs font-semibold text-muted-foreground">{evidence.sourceTitle}</div>
           )}
-          <div className="text-[13px] leading-relaxed text-[var(--text-primary)] font-serif italic">
+          <div className="text-sm leading-relaxed text-foreground font-serif italic">
             &ldquo;{evidence.quote}&rdquo;
           </div>
-          <div className="m text-[10px] text-[var(--text-dim)] mt-3 border-t border-[var(--border-primary)] pt-2 flex items-center justify-between gap-2">
+          <div className="font-mono text-xs text-muted-foreground border-t border-border pt-2.5 flex items-center justify-between gap-2">
             <span>
               EVIDENCE CHUNK · PAGE {evidence.page}
               {evidence.chunkNumber !== null && ` · #${evidence.chunkNumber}`}
-              {evidence.charStart !== null && evidence.charEnd !== null && ` · CHUNK CHARS ${evidence.charStart}–${evidence.charEnd}`}
+              {evidence.charStart !== null &&
+                evidence.charEnd !== null &&
+                ` · CHUNK CHARS ${evidence.charStart}–${evidence.charEnd}`}
             </span>
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="xs"
               onClick={async () => {
                 try {
                   if (!edge || !navigator.clipboard?.writeText) return;
@@ -901,69 +900,62 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
                   // Ignore clipboard rejection
                 }
               }}
-              className="flex items-center gap-1 px-1.5 py-0.5 border border-[var(--border-primary)] bg-[var(--bg-surface)] hover:border-[#f97316] hover:text-[#f97316] transition text-[9px] font-mono uppercase cursor-pointer"
               title="Copy evidence text to clipboard"
             >
-              <Copy className="h-2.5 w-2.5" />
+              <Copy className="size-3" />
               <span>{copiedQuote?.edgeId === edge?.id ? 'Copied' : 'Copy'}</span>
-            </button>
+            </Button>
           </div>
         </div>
       ) : evidence.kind === 'run' ? (
-        <div className="c p-4 border-l-[3px] !border-l-amber-400 !rounded-none bg-[var(--card-bg)] border border-[var(--border-primary)] space-y-2 font-mono">
+        <div className="rounded-xl border border-border border-l-4 border-l-status-warn bg-secondary/30 p-4 space-y-2 font-mono">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[10px] font-bold uppercase text-amber-500 flex items-center gap-1.5">
-              <Play className="h-3 w-3 fill-current" />
+            <span className="text-xs font-bold uppercase text-status-warn flex items-center gap-1.5">
+              <Play className="size-3 fill-current" />
               <span>Run-Evidenced Relation</span>
             </span>
-            {evidence.status && (
-              <span className="text-[10px] px-1.5 py-0.5 border border-amber-500/40 bg-amber-500/10 text-amber-500 uppercase">
-                {evidence.status}
-              </span>
-            )}
+            {evidence.status && <Badge variant="warning">{evidence.status}</Badge>}
           </div>
           <div className="space-y-0.5">
-            <div className="text-[12px] text-[var(--text-primary)] font-semibold">
-              {evidence.label}
-            </div>
+            <div className="text-xs text-foreground font-semibold">{evidence.label}</div>
             {evidence.sublabel && (
-              <div className="text-[9px] uppercase tracking-wide text-[var(--text-dim)]">
+              <div className="text-xs uppercase tracking-wide text-muted-foreground">
                 {evidence.sublabel}
               </div>
             )}
           </div>
-          <div className="text-[11px] text-[var(--text-secondary)]">
+          <div className="text-xs text-muted-foreground">
             {'This relation rests on run '}
-            <span className="text-[var(--text-primary)] font-semibold">{evidence.runId}</span>
+            <span className="text-foreground font-semibold">{evidence.runId}</span>
             {evidence.attempt !== null ? ` (attempt ${evidence.attempt}).` : '.'}
           </div>
           {evidence.mode && (
-            <div className="text-[10px] text-[var(--text-dim)]">
-              Mode: <span className="text-[var(--text-primary)] uppercase">{evidence.mode}</span>
+            <div className="text-xs text-muted-foreground">
+              Mode: <span className="text-foreground uppercase">{evidence.mode}</span>
             </div>
           )}
           {evidence.nodeId ? (
             <button
               type="button"
               onClick={() => onSelectNode?.(evidence.nodeId as string)}
-              className="text-[10px] text-[#f97316] hover:underline flex items-center gap-1 pt-1"
+              className="text-xs text-brand hover:underline flex items-center gap-1 pt-1 cursor-pointer"
             >
               <span>Inspect run node</span>
-              <ArrowRight className="h-3 w-3" />
+              <ArrowRight className="size-3" />
             </button>
           ) : (
-            <div className="text-[10px] text-[var(--text-dim)]">
+            <div className="text-xs text-muted-foreground">
               The run row is evidence, but its node is not in the loaded graph.
             </div>
           )}
         </div>
       ) : (
-        <div className="c p-4 !rounded-none bg-red-500/5 border border-red-500/40 text-xs font-mono space-y-1.5">
-          <div className="text-[10px] font-bold uppercase text-red-500 flex items-center gap-1.5">
-            <XIcon className="h-3 w-3" />
+        <div className="rounded-xl bg-destructive/10 border border-destructive/40 p-4 text-xs font-mono space-y-1.5">
+          <div className="font-bold uppercase text-destructive flex items-center gap-1.5">
+            <XIcon className="size-3.5" />
             <span>Evidence unavailable</span>
           </div>
-          <div className="text-[var(--text-secondary)]">
+          <div className="text-foreground">
             {evidence.reason === 'quote_without_page'
               ? 'The cited passage has no page number, so it is not presented as verified evidence.'
               : evidence.reason === 'run_not_in_graph'
@@ -971,12 +963,12 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
                 : 'No quote, page or run is recorded for this edge.'}
           </div>
           {evidence.reference && (
-            <div className="text-[10px] text-[var(--text-dim)]">
-              Reference: <span className="text-[var(--text-primary)]">{evidence.reference}</span>
+            <div className="text-muted-foreground">
+              Reference: <span className="text-foreground">{evidence.reference}</span>
             </div>
           )}
           {isAccepted && (
-            <div className="text-[10px] text-red-500">
+            <div className="text-destructive">
               An accepted edge must open to a quote with a page, or to a named run.
             </div>
           )}
@@ -984,34 +976,34 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
       )}
 
       {/* Rationale */}
-      <div className="l">AUDIT RATIONALE</div>
-      <div className="text-[12px] leading-relaxed text-[var(--text-muted)] font-mono">
-        {rationale}
+      <div className="space-y-1">
+        <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
+          AUDIT RATIONALE
+        </div>
+        <div className="text-xs leading-relaxed text-muted-foreground">{rationale}</div>
       </div>
 
-      {/* Accept / Reject actions with Sharp Corners */}
+      {/* Accept / Reject Actions */}
       {edge && (
-        <div className="flex gap-2 mt-auto pt-4">
-          <button
+        <div className="flex gap-2 mt-auto pt-4 border-t border-border">
+          <Button
+            type="button"
+            variant={isAccepted ? 'default' : 'secondary'}
+            className="flex-1"
             onClick={() => onUpdateStatus?.(edge.id, 'accepted')}
-            className={`flex-1 h-9 rounded-none font-mono uppercase text-xs font-bold transition flex items-center justify-center gap-1.5 ${isAccepted
-              ? 'bg-[#f97316] text-black shadow-[0_0_15px_rgba(249,115,22,0.3)]'
-              : 'bg-[var(--text-primary)] text-[var(--bg-primary)] hover:opacity-90'
-              }`}
           >
-            <Check className="h-3.5 w-3.5" />
+            <Check className="size-3.5" />
             <span>Accept</span>
-          </button>
-          <button
+          </Button>
+          <Button
+            type="button"
+            variant={isRejected ? 'destructive' : 'outline'}
+            className="flex-1"
             onClick={() => onUpdateStatus?.(edge.id, 'rejected')}
-            className={`flex-1 h-9 rounded-none font-mono uppercase text-xs transition border flex items-center justify-center gap-1.5 ${isRejected
-              ? 'bg-[var(--bg-surface)] text-red-500 border-red-500'
-              : 'bg-[var(--bg-surface)] text-[var(--text-dim)] border-[var(--border-primary)] hover:text-[var(--text-primary)] hover:border-[var(--border-secondary)]'
-              }`}
           >
-            <XIcon className="h-3.5 w-3.5" />
+            <XIcon className="size-3.5" />
             <span>Reject</span>
-          </button>
+          </Button>
         </div>
       )}
     </aside>

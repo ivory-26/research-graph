@@ -30,22 +30,21 @@ export const SourceNode: React.FC<NodeProps> = ({ data, selected }) => {
     }
   };
 
-  // Image 2: Round / Circular Node Mode
   if (isCircle) {
     return (
       <div className={`node-circle-container relative ${isDimmed ? 'node-dimmed' : ''} ${isHighlighted ? 'node-highlighted' : ''}`}>
         <NodeToolbar
           isVisible={selected}
           position={Position.Top}
-          className="flex items-center gap-1 border border-[var(--border-primary)] bg-[var(--bg-surface)] px-2 py-1 shadow-2xl backdrop-blur-md mb-1"
+          className="mb-1 flex items-center gap-1 rounded-lg border border-border bg-card/95 px-2 py-1 shadow-xl backdrop-blur-md"
         >
-          <span className="font-mono text-[9px] uppercase tracking-wider text-[var(--text-dim)] mr-1">Source:</span>
+          <span className="mr-1 font-mono text-2xs uppercase tracking-wider text-dim">Source:</span>
           <button
             onClick={handleCopy}
-            className="flex items-center gap-1 bg-[var(--bg-surface-hover)] px-1.5 py-0.5 text-[9px] font-mono text-[var(--text-primary)] hover:text-[#f97316] transition"
+            className="flex items-center gap-1 rounded-md bg-surface-hover px-1.5 py-0.5 font-mono text-2xs text-foreground transition hover:text-brand"
             title="Copy DOI"
           >
-            {copied ? <Check className="h-3 w-3 text-[#f97316]" /> : <Copy className="h-3 w-3" />}
+            {copied ? <Check className="h-3 w-3 text-brand" /> : <Copy className="h-3 w-3" />}
             <span>{copied ? 'Copied' : 'DOI'}</span>
           </button>
         </NodeToolbar>
@@ -53,33 +52,31 @@ export const SourceNode: React.FC<NodeProps> = ({ data, selected }) => {
         <Handle
           type="target"
           position={Position.Left}
-          className="!bg-[var(--accent-orange)] !w-2 !h-2 !-left-1 !rounded-full"
+          className="!-left-1 !h-2 !w-2 !rounded-full !bg-brand"
         />
         <Handle
           type="source"
           position={Position.Right}
-          className="!bg-[var(--accent-orange)] !w-2 !h-2 !-right-1 !rounded-full"
+          className="!-right-1 !h-2 !w-2 !rounded-full !bg-brand"
         />
 
-        {/* Round Node Core */}
         <div
-          className={`w-11 h-11 rounded-full border-2 flex items-center justify-center transition-all cursor-pointer bg-[var(--bg-surface)] ${
+          className={`flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border-2 bg-card transition-all ${
             isHighlighted
-              ? 'border-[#f97316] text-[#f97316] shadow-[0_0_20px_rgba(249,115,22,0.7)] scale-110 ring-2 ring-[#f97316]'
+              ? 'scale-110 border-brand text-brand shadow-lg shadow-brand/30 ring-2 ring-brand'
               : isHero
-              ? 'border-sky-400 text-sky-400 shadow-[0_0_12px_rgba(56,189,248,0.35)] hover:scale-105'
-              : 'border-[var(--border-secondary)] text-[var(--text-muted)] hover:border-sky-400 hover:text-sky-400 hover:scale-105'
+              ? 'border-sky-400 text-sky-400 shadow-md shadow-sky-400/20 hover:scale-105'
+              : 'border-border-strong text-muted-foreground hover:scale-105 hover:border-sky-400 hover:text-sky-400'
           }`}
         >
           <FileText className="h-5 w-5" />
         </div>
 
-        {/* Floating Adjacent Label */}
-        <div className="absolute right-13 top-1/2 -translate-y-1/2 whitespace-nowrap text-right pointer-events-none select-none">
-          <div className="text-[11px] font-mono font-bold text-[var(--text-primary)] leading-none">
+        <div className="pointer-events-none absolute right-13 top-1/2 -translate-y-1/2 select-none whitespace-nowrap text-right">
+          <div className="font-mono text-xs font-bold leading-none text-foreground">
             {data.title as string}
           </div>
-          <div className="text-[9px] font-mono text-[var(--text-dim)] mt-1">
+          <div className="mt-1 font-mono text-2xs text-dim">
             {data.doi ? String(data.doi) : 'Open Access'}
           </div>
         </div>
@@ -87,31 +84,30 @@ export const SourceNode: React.FC<NodeProps> = ({ data, selected }) => {
     );
   }
 
-  // Image 1: Sharp Detailed Card Node Mode
   return (
     <div
-      className={`node-premium-card w-[185px] rounded-none p-3 transition-all ${
+      className={`node-premium-card w-46.5 rounded-lg p-3 transition-all ${
         isDimmed ? 'node-dimmed' : ''
       } ${
         isHighlighted
-          ? 'border-2 border-[#f97316] shadow-[0_0_25px_rgba(249,115,22,0.45)] node-highlighted'
+          ? 'node-highlighted border-2 border-brand shadow-lg shadow-brand/25'
           : isHero
-          ? 'border border-[var(--border-secondary)] hover:border-[#f97316]'
-          : 'border border-[var(--border-primary)] hover:border-[var(--border-secondary)]'
+          ? 'border border-border-strong hover:border-brand'
+          : 'border border-border hover:border-border-strong'
       }`}
     >
       <NodeToolbar
         isVisible={selected}
         position={Position.Top}
-        className="flex items-center gap-1 rounded-none border border-[var(--border-primary)] bg-[var(--bg-surface)] px-2 py-1 shadow-2xl backdrop-blur-md mb-1"
+        className="mb-1 flex items-center gap-1 rounded-lg border border-border bg-card/95 px-2 py-1 shadow-xl backdrop-blur-md"
       >
-        <span className="font-mono text-[9px] uppercase tracking-wider text-[var(--text-dim)] mr-1">Source:</span>
+        <span className="mr-1 font-mono text-2xs uppercase tracking-wider text-dim">Source:</span>
         <button
           onClick={handleCopy}
-          className="flex items-center gap-1 rounded-none bg-[var(--bg-surface-hover)] px-1.5 py-0.5 text-[9px] font-mono text-[var(--text-primary)] hover:text-[#f97316] transition"
+          className="flex items-center gap-1 rounded-md bg-surface-hover px-1.5 py-0.5 font-mono text-2xs text-foreground transition hover:text-brand"
           title="Copy DOI"
         >
-          {copied ? <Check className="h-3 w-3 text-[#f97316]" /> : <Copy className="h-3 w-3" />}
+          {copied ? <Check className="h-3 w-3 text-brand" /> : <Copy className="h-3 w-3" />}
           <span>{copied ? 'Copied' : 'DOI'}</span>
         </button>
       </NodeToolbar>
@@ -119,32 +115,32 @@ export const SourceNode: React.FC<NodeProps> = ({ data, selected }) => {
       <Handle
         type="target"
         position={Position.Left}
-        className="!bg-[var(--accent-orange)] !w-2 !h-2 !-left-1 !rounded-full"
+        className="!-left-1 !h-2 !w-2 !rounded-full !bg-brand"
       />
       <Handle
         type="source"
         position={Position.Right}
-        className="!bg-[var(--accent-orange)] !w-2.5 !h-2.5 !rounded-none"
+        className="!h-2.5 !w-2.5 !rounded-full !bg-brand"
       />
 
-      <div className="flex items-center justify-between mb-1.5">
-        <div className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-wider text-[var(--text-muted)]">
+      <div className="mb-1.5 flex items-center justify-between">
+        <div className="flex items-center gap-1.5 font-mono text-2xs uppercase tracking-wider text-muted-foreground">
           <span
-            className={`h-1.5 w-1.5 rounded-none ${
-              isHero ? 'bg-[#f97316] pulse-dot' : 'bg-[var(--text-dim)]'
+            className={`h-1.5 w-1.5 rounded-full ${
+              isHero ? 'pulse-dot bg-brand' : 'bg-dim'
             }`}
           />
           <span className="font-semibold">{isHero ? 'SOURCE · PRIMARY' : 'SOURCE · SUPPORT'}</span>
         </div>
-        <FileText className="h-3 w-3 text-[var(--text-muted)]" />
+        <FileText className="h-3 w-3 text-muted-foreground" />
       </div>
 
-      <div className="text-[12px] font-medium text-[var(--text-primary)] truncate">
+      <div className="truncate text-xs font-medium text-foreground">
         {data.title as string}
       </div>
 
-      <div className="mt-1 flex items-center justify-between text-[10px] text-[var(--text-dim)]">
-        <span className="font-mono text-[9px] truncate max-w-[110px] text-[var(--text-muted)]">
+      <div className="mt-1 flex items-center justify-between text-2xs text-dim">
+        <span className="max-w-27.5 truncate font-mono text-2xs text-muted-foreground">
           {data.doi ? String(data.doi) : 'Open Access'}
         </span>
         <span className="font-mono">{data.pages ? `${data.pages} pp` : ''}</span>
@@ -158,46 +154,43 @@ export const ClaimNode: React.FC<NodeProps> = ({ data, selected }) => {
   const isDimmed = Boolean(data.isDimmed);
   const isHighlighted = Boolean(data.isHighlighted) || selected;
 
-  // Image 2: Round Hero Target Node Mode
   if (isCircle) {
     return (
       <div className={`node-circle-container relative ${isDimmed ? 'node-dimmed' : ''} ${isHighlighted ? 'node-highlighted' : ''}`}>
         <NodeToolbar
           isVisible={selected}
           position={Position.Top}
-          className="flex items-center gap-1.5 border border-[var(--border-primary)] bg-[var(--bg-surface)] px-2 py-1 shadow-2xl backdrop-blur-md mb-1"
+          className="mb-1 flex items-center gap-1.5 rounded-lg border border-border bg-card/95 px-2 py-1 shadow-xl backdrop-blur-md"
         >
-          <span className="badge-solid-white rounded-none">AUDITED HYPOTHESIS</span>
+          <span className="badge-solid-white">AUDITED HYPOTHESIS</span>
         </NodeToolbar>
 
         <Handle
           type="target"
           position={Position.Left}
-          className="!bg-[#f97316] !w-2.5 !h-2.5 !-left-1 !rounded-full"
+          className="!-left-1 !h-2.5 !w-2.5 !rounded-full !bg-brand"
         />
         <Handle
           type="source"
           position={Position.Right}
-          className="!bg-[#f97316] !w-2.5 !h-2.5 !-right-1 !rounded-full"
+          className="!-right-1 !h-2.5 !w-2.5 !rounded-full !bg-brand"
         />
 
-        {/* Hero Concentric Ring Circle */}
         <div
-          className={`w-14 h-14 rounded-full border-[2.5px] border-[#f97316] bg-[var(--bg-surface)] text-[#f97316] flex items-center justify-center transition-all cursor-pointer ${
+          className={`flex h-14 w-14 cursor-pointer items-center justify-center rounded-full border-2 border-brand bg-card text-brand transition-all ${
             isHighlighted
-              ? 'shadow-[0_0_35px_rgba(249,115,22,0.85)] scale-110 ring-4 ring-[#f97316]/40'
-              : 'shadow-[0_0_20px_rgba(249,115,22,0.45)] hover:scale-105'
+              ? 'scale-110 shadow-xl shadow-brand/35 ring-4 ring-brand/40'
+              : 'shadow-lg shadow-brand/20 hover:scale-105'
           }`}
         >
-          <div className="w-9 h-9 rounded-full bg-[#f97316]/15 flex items-center justify-center border border-[#f97316]/40">
-            <Target className="h-5 w-5 text-[#f97316] pulse-dot" />
+          <div className="flex h-9 w-9 items-center justify-center rounded-full border border-brand/40 bg-brand/15">
+            <Target className="pulse-dot h-5 w-5 text-brand" />
           </div>
         </div>
 
-        {/* Floating Bottom Label */}
-        <div className="absolute left-1/2 -translate-x-1/2 top-16 w-56 text-center pointer-events-none select-none">
-          <span className="badge-orange-outline !text-[8px] mb-1 rounded-none">CLAIM · QUALITATIVE</span>
-          <div className="text-[11px] font-mono font-bold text-[var(--text-primary)] leading-tight mt-0.5 line-clamp-2">
+        <div className="pointer-events-none absolute left-1/2 top-16 w-56 -translate-x-1/2 select-none text-center">
+          <span className="badge-orange-outline mb-1">CLAIM · QUALITATIVE</span>
+          <div className="mt-0.5 line-clamp-2 font-mono text-xs font-bold leading-tight text-foreground">
             {(data.text as string) || (data.title as string)}
           </div>
         </div>
@@ -205,50 +198,49 @@ export const ClaimNode: React.FC<NodeProps> = ({ data, selected }) => {
     );
   }
 
-  // Image 1: Sharp Detailed Card Node Mode
   return (
     <div
-      className={`node-premium-card w-[230px] rounded-none p-3.5 transition-all ${
+      className={`node-premium-card w-57.5 rounded-lg p-3.5 transition-all ${
         isDimmed ? 'node-dimmed' : ''
       } ${
         isHighlighted
-          ? 'border-2 border-[#f97316] shadow-[0_0_30px_rgba(249,115,22,0.5)] node-highlighted'
-          : 'border-[1.5px] border-[#f97316] shadow-[0_0_15px_rgba(249,115,22,0.15)]'
+          ? 'node-highlighted border-2 border-brand shadow-xl shadow-brand/30'
+          : 'border-2 border-brand shadow-md shadow-brand/15'
       }`}
     >
       <NodeToolbar
         isVisible={selected}
         position={Position.Top}
-        className="flex items-center gap-1.5 rounded-none border border-[var(--border-primary)] bg-[var(--bg-surface)] px-2 py-1 shadow-2xl backdrop-blur-md mb-1"
+        className="mb-1 flex items-center gap-1.5 rounded-lg border border-border bg-card/95 px-2 py-1 shadow-xl backdrop-blur-md"
       >
-        <span className="badge-solid-white rounded-none">AUDITED HYPOTHESIS</span>
+        <span className="badge-solid-white">AUDITED HYPOTHESIS</span>
       </NodeToolbar>
 
       <Handle
         type="target"
         position={Position.Left}
-        className="!bg-[#f97316] !w-2.5 !h-2.5 !rounded-none"
+        className="!h-2.5 !w-2.5 !rounded-full !bg-brand"
       />
       <Handle
         type="source"
         position={Position.Right}
-        className="!bg-[#f97316] !w-2.5 !h-2.5 !rounded-none"
+        className="!h-2.5 !w-2.5 !rounded-full !bg-brand"
       />
 
-      <div className="flex items-center justify-between mb-2">
-        <div className="flex items-center gap-1.5 font-mono text-[9px] font-bold uppercase tracking-wider text-[#f97316]">
-          <span className="h-1.5 w-1.5 rounded-none bg-[#f97316] pulse-dot" />
+      <div className="mb-2 flex items-center justify-between">
+        <div className="flex items-center gap-1.5 font-mono text-2xs font-bold uppercase tracking-wider text-brand">
+          <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-brand" />
           <span>{(data.sublabel as string) || 'CLAIM · DETERMINISTIC'}</span>
         </div>
-        <Target className="h-3.5 w-3.5 text-[#f97316]" />
+        <Target className="h-3.5 w-3.5 text-brand" />
       </div>
 
-      <div className="text-[12px] font-medium leading-snug text-[var(--text-primary)]">
+      <div className="text-xs font-medium leading-snug text-foreground">
         {(data.text as string) || (data.title as string)}
       </div>
 
-      <div className="mt-2.5 flex items-center justify-between border-t border-[var(--border-primary)] pt-1.5 font-mono text-[9px] text-[var(--text-muted)]">
-        <span className="text-[#f97316] font-semibold">Deterministic eval</span>
+      <div className="mt-2.5 flex items-center justify-between border-t border-border pt-1.5 font-mono text-2xs text-muted-foreground">
+        <span className="font-semibold text-brand">Deterministic eval</span>
         <span>Adapted mode</span>
       </div>
     </div>
@@ -260,46 +252,43 @@ export const MethodNode: React.FC<NodeProps> = ({ data, selected }) => {
   const isDimmed = Boolean(data.isDimmed);
   const isHighlighted = Boolean(data.isHighlighted) || selected;
 
-  // Image 2: Round Node Mode
   if (isCircle) {
     return (
       <div className={`node-circle-container relative ${isDimmed ? 'node-dimmed' : ''} ${isHighlighted ? 'node-highlighted' : ''}`}>
         <NodeToolbar
           isVisible={selected}
           position={Position.Top}
-          className="flex items-center gap-1 border border-[var(--border-primary)] bg-[var(--bg-surface)] px-2 py-1 shadow-2xl backdrop-blur-md mb-1"
+          className="mb-1 flex items-center gap-1 rounded-lg border border-border bg-card/95 px-2 py-1 shadow-xl backdrop-blur-md"
         >
-          <span className="font-mono text-[9px] text-[var(--text-primary)]">{(data.library as string) || 'scikit-learn 1.9.1'}</span>
+          <span className="font-mono text-2xs text-foreground">{(data.library as string) || 'scikit-learn 1.9.1'}</span>
         </NodeToolbar>
 
         <Handle
           type="target"
           position={Position.Left}
-          className="!bg-[var(--accent-orange)] !w-2 !h-2 !-left-1 !rounded-full"
+          className="!-left-1 !h-2 !w-2 !rounded-full !bg-brand"
         />
         <Handle
           type="source"
           position={Position.Right}
-          className="!bg-[var(--accent-orange)] !w-2 !h-2 !-right-1 !rounded-full"
+          className="!-right-1 !h-2 !w-2 !rounded-full !bg-brand"
         />
 
-        {/* Round Node Core */}
         <div
-          className={`w-11 h-11 rounded-full border-2 flex items-center justify-center transition-all cursor-pointer bg-[var(--bg-surface)] ${
+          className={`flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border-2 bg-card transition-all ${
             isHighlighted
-              ? 'border-[#f97316] text-[#f97316] shadow-[0_0_20px_rgba(249,115,22,0.7)] scale-110 ring-2 ring-[#f97316]'
-              : 'border-purple-400 text-purple-400 shadow-[0_0_12px_rgba(168,85,247,0.35)] hover:scale-105'
+              ? 'scale-110 border-brand text-brand shadow-lg shadow-brand/30 ring-2 ring-brand'
+              : 'border-purple-400 text-purple-400 shadow-md shadow-purple-500/20 hover:scale-105'
           }`}
         >
           <Cpu className="h-5 w-5" />
         </div>
 
-        {/* Floating Label */}
-        <div className="absolute left-13 top-1/2 -translate-y-1/2 whitespace-nowrap pointer-events-none select-none">
-          <div className="text-[11px] font-mono font-bold text-[var(--text-primary)]">
+        <div className="pointer-events-none absolute left-13 top-1/2 -translate-y-1/2 select-none whitespace-nowrap">
+          <div className="font-mono text-xs font-bold text-foreground">
             {data.title as string}
           </div>
-          <div className="text-[9px] font-mono text-[var(--text-dim)]">
+          <div className="font-mono text-2xs text-dim">
             {(data.parameters as string) || (data.library as string) || 'RandomForest · 100 trees'}
           </div>
         </div>
@@ -307,49 +296,48 @@ export const MethodNode: React.FC<NodeProps> = ({ data, selected }) => {
     );
   }
 
-  // Image 1: Sharp Detailed Card Node Mode
   return (
     <div
-      className={`node-premium-card w-[190px] rounded-none p-3 transition-all ${
+      className={`node-premium-card w-47.5 rounded-lg p-3 transition-all ${
         isDimmed ? 'node-dimmed' : ''
       } ${
         isHighlighted
-          ? 'border-2 border-[#f97316] shadow-[0_0_25px_rgba(249,115,22,0.45)] node-highlighted'
-          : 'border border-[var(--border-secondary)] hover:border-[var(--text-primary)]'
+          ? 'node-highlighted border-2 border-brand shadow-lg shadow-brand/25'
+          : 'border border-border-strong hover:border-foreground'
       }`}
     >
       <NodeToolbar
         isVisible={selected}
         position={Position.Top}
-        className="flex items-center gap-1 rounded-none border border-[var(--border-primary)] bg-[var(--bg-surface)] px-2 py-1 shadow-2xl backdrop-blur-md mb-1"
+        className="mb-1 flex items-center gap-1 rounded-lg border border-border bg-card/95 px-2 py-1 shadow-xl backdrop-blur-md"
       >
-        <span className="font-mono text-[9px] text-[var(--text-primary)]">{(data.library as string) || 'scikit-learn 1.9.1'}</span>
+        <span className="font-mono text-2xs text-foreground">{(data.library as string) || 'scikit-learn 1.9.1'}</span>
       </NodeToolbar>
 
       <Handle
         type="target"
         position={Position.Left}
-        className="!bg-[var(--accent-orange)] !w-2.5 !h-2.5 !rounded-none"
+        className="!h-2.5 !w-2.5 !rounded-full !bg-brand"
       />
       <Handle
         type="source"
         position={Position.Right}
-        className="!bg-[var(--accent-orange)] !w-2.5 !h-2.5 !rounded-none"
+        className="!h-2.5 !w-2.5 !rounded-full !bg-brand"
       />
 
-      <div className="flex items-center justify-between mb-1">
-        <div className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-wider text-[var(--text-dim)]">
-          <span className="h-1.5 w-1.5 rounded-none bg-[var(--text-dim)]" />
+      <div className="mb-1 flex items-center justify-between">
+        <div className="flex items-center gap-1.5 font-mono text-2xs uppercase tracking-wider text-dim">
+          <span className="h-1.5 w-1.5 rounded-full bg-dim" />
           <span>METHOD</span>
         </div>
-        <Cpu className="h-3 w-3 text-[var(--text-muted)]" />
+        <Cpu className="h-3 w-3 text-muted-foreground" />
       </div>
 
-      <div className="text-[12px] font-medium text-[var(--text-primary)]">
+      <div className="text-xs font-medium text-foreground">
         {data.title as string}
       </div>
 
-      <div className="mt-1 text-[10px] text-[var(--text-dim)] font-mono">
+      <div className="mt-1 font-mono text-2xs text-dim">
         {(data.parameters as string) || (data.library as string) || 'RandomForest · 100 trees'}
       </div>
     </div>
@@ -361,17 +349,16 @@ export const DatasetNode: React.FC<NodeProps> = ({ data, selected }) => {
   const isDimmed = Boolean(data.isDimmed);
   const isHighlighted = Boolean(data.isHighlighted) || selected;
 
-  // Image 2: Round Node Mode
   if (isCircle) {
     return (
       <div className={`node-circle-container relative ${isDimmed ? 'node-dimmed' : ''} ${isHighlighted ? 'node-highlighted' : ''}`}>
         <NodeToolbar
           isVisible={selected}
           position={Position.Top}
-          className="flex items-center gap-1 border border-[var(--border-primary)] bg-[var(--bg-surface)] px-2 py-1 shadow-2xl backdrop-blur-md mb-1"
+          className="mb-1 flex items-center gap-1 rounded-lg border border-border bg-card/95 px-2 py-1 shadow-xl backdrop-blur-md"
         >
-          <ShieldCheck className="h-3 w-3 text-[#f97316]" />
-          <span className="font-mono text-[9px] text-[var(--text-primary)]">
+          <ShieldCheck className="h-3 w-3 text-brand" />
+          <span className="font-mono text-2xs text-foreground">
             {data.sha256 ? 'SHA-256 Pinned' : 'OpenML Benchmark'}
           </span>
         </NodeToolbar>
@@ -379,31 +366,29 @@ export const DatasetNode: React.FC<NodeProps> = ({ data, selected }) => {
         <Handle
           type="target"
           position={Position.Left}
-          className="!bg-[var(--accent-orange)] !w-2 !h-2 !-left-1 !rounded-full"
+          className="!-left-1 !h-2 !w-2 !rounded-full !bg-brand"
         />
         <Handle
           type="source"
           position={Position.Right}
-          className="!bg-[var(--accent-orange)] !w-2 !h-2 !-right-1 !rounded-full"
+          className="!-right-1 !h-2 !w-2 !rounded-full !bg-brand"
         />
 
-        {/* Round Node Core */}
         <div
-          className={`w-11 h-11 rounded-full border-2 flex items-center justify-center transition-all cursor-pointer bg-[var(--bg-surface)] ${
+          className={`flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border-2 bg-card transition-all ${
             isHighlighted
-              ? 'border-[#f97316] text-[#f97316] shadow-[0_0_20px_rgba(249,115,22,0.7)] scale-110 ring-2 ring-[#f97316]'
-              : 'border-pink-400 text-pink-400 shadow-[0_0_12px_rgba(244,114,182,0.35)] hover:scale-105'
+              ? 'scale-110 border-brand text-brand shadow-lg shadow-brand/30 ring-2 ring-brand'
+              : 'border-pink-400 text-pink-400 shadow-md shadow-pink-500/20 hover:scale-105'
           }`}
         >
           <Database className="h-5 w-5" />
         </div>
 
-        {/* Floating Label */}
-        <div className="absolute left-13 top-1/2 -translate-y-1/2 whitespace-nowrap pointer-events-none select-none">
-          <div className="text-[11px] font-mono font-bold text-[var(--text-primary)]">
+        <div className="pointer-events-none absolute left-13 top-1/2 -translate-y-1/2 select-none whitespace-nowrap">
+          <div className="font-mono text-xs font-bold text-foreground">
             {data.title as string}
           </div>
-          <div className="text-[9px] font-mono text-[var(--text-dim)]">
+          <div className="font-mono text-2xs text-dim">
             {(data.rows as number) ? `${data.rows} rows` : ''}{data.sha256 ? ' · SHA Pinned' : ' · adapted'}
           </div>
         </div>
@@ -411,24 +396,23 @@ export const DatasetNode: React.FC<NodeProps> = ({ data, selected }) => {
     );
   }
 
-  // Image 1: Sharp Detailed Card Node Mode
   return (
     <div
-      className={`node-premium-card w-[190px] rounded-none p-3 transition-all ${
+      className={`node-premium-card w-47.5 rounded-lg p-3 transition-all ${
         isDimmed ? 'node-dimmed' : ''
       } ${
         isHighlighted
-          ? 'border-2 border-[#f97316] shadow-[0_0_25px_rgba(249,115,22,0.45)] node-highlighted'
-          : 'border border-[var(--border-primary)] hover:border-[var(--border-secondary)]'
+          ? 'node-highlighted border-2 border-brand shadow-lg shadow-brand/25'
+          : 'border border-border hover:border-border-strong'
       }`}
     >
       <NodeToolbar
         isVisible={selected}
         position={Position.Top}
-        className="flex items-center gap-1.5 rounded-none border border-[var(--border-primary)] bg-[var(--bg-surface)] px-2 py-1 shadow-2xl backdrop-blur-md mb-1"
+        className="mb-1 flex items-center gap-1.5 rounded-lg border border-border bg-card/95 px-2 py-1 shadow-xl backdrop-blur-md"
       >
-        <ShieldCheck className="h-3.5 w-3.5 text-[#f97316]" />
-        <span className="font-mono text-[9px] text-[var(--text-primary)]">
+        <ShieldCheck className="h-3.5 w-3.5 text-brand" />
+        <span className="font-mono text-2xs text-foreground">
           {data.sha256 ? 'SHA-256 Pinned' : 'OpenML Benchmark'}
         </span>
       </NodeToolbar>
@@ -436,29 +420,29 @@ export const DatasetNode: React.FC<NodeProps> = ({ data, selected }) => {
       <Handle
         type="target"
         position={Position.Left}
-        className="!bg-[var(--accent-orange)] !w-2.5 !h-2.5 !rounded-none"
+        className="!h-2.5 !w-2.5 !rounded-full !bg-brand"
       />
       <Handle
         type="source"
         position={Position.Right}
-        className="!bg-[var(--accent-orange)] !w-2.5 !h-2.5 !rounded-none"
+        className="!h-2.5 !w-2.5 !rounded-full !bg-brand"
       />
 
-      <div className="flex items-center justify-between mb-1">
-        <div className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-wider text-[var(--text-dim)]">
-          <span className="h-1.5 w-1.5 rounded-none bg-[#f97316]" />
+      <div className="mb-1 flex items-center justify-between">
+        <div className="flex items-center gap-1.5 font-mono text-2xs uppercase tracking-wider text-dim">
+          <span className="h-1.5 w-1.5 rounded-full bg-brand" />
           <span>{data.sublabel ? String(data.sublabel) : 'DATASET · ADAPTED'}</span>
         </div>
-        <Database className="h-3 w-3 text-[var(--text-muted)]" />
+        <Database className="h-3 w-3 text-muted-foreground" />
       </div>
 
-      <div className="text-[12px] font-medium text-[var(--text-primary)]">
+      <div className="text-xs font-medium text-foreground">
         {data.title as string}
       </div>
 
-      <div className="mt-1 flex items-center justify-between text-[10px] text-[var(--text-dim)] font-mono">
+      <div className="mt-1 flex items-center justify-between font-mono text-2xs text-dim">
         <span>{(data.rows as number) ? `${data.rows} rows` : (data.sublabel as string) || 'dataset'}</span>
-        <span className="text-[var(--text-muted)]">{(data.noiseColumns as string) ? `+${data.noiseColumns}` : ''}</span>
+        <span className="text-muted-foreground">{(data.noiseColumns as string) ? `+${data.noiseColumns}` : ''}</span>
       </div>
     </div>
   );
@@ -470,55 +454,52 @@ export const RunNode: React.FC<NodeProps> = ({ data, selected }) => {
   const isDimmed = Boolean(data.isDimmed);
   const isHighlighted = Boolean(data.isHighlighted) || selected;
 
-  // Image 2: Round Node Mode
   if (isCircle) {
     return (
       <div className={`node-circle-container relative ${isDimmed ? 'node-dimmed' : ''} ${isHighlighted ? 'node-highlighted' : ''}`}>
         <NodeToolbar
           isVisible={selected}
           position={Position.Top}
-          className="flex items-center gap-1 border border-[var(--border-primary)] bg-[var(--bg-surface)] px-2 py-1 shadow-2xl backdrop-blur-md mb-1"
+          className="mb-1 flex items-center gap-1 rounded-lg border border-border bg-card/95 px-2 py-1 shadow-xl backdrop-blur-md"
         >
-          <span className="font-mono text-[9px] text-[var(--text-primary)]">E2B Sandbox · none network</span>
+          <span className="font-mono text-2xs text-foreground">E2B Sandbox · none network</span>
         </NodeToolbar>
 
         <Handle
           type="target"
           position={Position.Left}
-          className="!bg-[var(--accent-orange)] !w-2 !h-2 !-left-1 !rounded-full"
+          className="!-left-1 !h-2 !w-2 !rounded-full !bg-brand"
         />
         <Handle
           type="source"
           position={Position.Right}
-          className="!bg-[var(--accent-orange)] !w-2 !h-2 !-right-1 !rounded-full"
+          className="!-right-1 !h-2 !w-2 !rounded-full !bg-brand"
         />
 
-        {/* Round Node Core */}
         <div
-          className={`w-11 h-11 rounded-full border-2 flex items-center justify-center transition-all cursor-pointer bg-[var(--bg-surface)] ${
+          className={`flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border-2 bg-card transition-all ${
             isHighlighted
-              ? 'border-[#f97316] text-[#f97316] shadow-[0_0_20px_rgba(249,115,22,0.7)] scale-110 ring-2 ring-[#f97316]'
+              ? 'scale-110 border-brand text-brand shadow-lg shadow-brand/30 ring-2 ring-brand'
               : isWhatIf
-              ? 'border-[var(--text-primary)] text-[var(--text-primary)] hover:scale-105'
-              : 'border-[#f97316] text-[#f97316] shadow-[0_0_12px_rgba(249,115,22,0.35)] hover:scale-105'
+              ? 'border-foreground text-foreground hover:scale-105'
+              : 'border-brand text-brand shadow-md shadow-brand/20 hover:scale-105'
           }`}
         >
           {isWhatIf ? <GitBranch className="h-5 w-5" /> : <Play className="h-5 w-5 fill-current" />}
         </div>
 
-        {/* Floating Label */}
-        <div className="absolute left-13 top-1/2 -translate-y-1/2 whitespace-nowrap pointer-events-none select-none">
+        <div className="pointer-events-none absolute left-13 top-1/2 -translate-y-1/2 select-none whitespace-nowrap">
           <div className="flex items-center gap-1.5">
-            <span className="text-[11px] font-mono font-bold text-[var(--text-primary)]">
+            <span className="font-mono text-xs font-bold text-foreground">
               {data.title as string}
             </span>
             {data.verdict ? (
-              <span className="badge-orange-outline !text-[7px] !px-1 rounded-none uppercase">
+              <span className="badge-orange-outline uppercase">
                 {String(data.verdict)}
               </span>
             ) : null}
           </div>
-          <div className="text-[9px] font-mono text-[var(--text-dim)]">
+          <div className="font-mono text-2xs text-dim">
             {isWhatIf ? 'RUN B · WHAT-IF' : 'RUN A · ROOT'}{data.durationMs ? ` · ${data.durationMs}ms` : ''}
           </div>
         </div>
@@ -526,66 +507,65 @@ export const RunNode: React.FC<NodeProps> = ({ data, selected }) => {
     );
   }
 
-  // Image 1: Sharp Detailed Card Node Mode
   return (
     <div
-      className={`node-premium-card w-[190px] rounded-none p-3 transition-all ${
+      className={`node-premium-card w-47.5 rounded-lg p-3 transition-all ${
         isDimmed ? 'node-dimmed' : ''
       } ${
         isHighlighted
-          ? 'border-2 border-[#f97316] shadow-[0_0_25px_rgba(249,115,22,0.45)] node-highlighted'
-          : 'border border-[var(--border-secondary)]'
+          ? 'node-highlighted border-2 border-brand shadow-lg shadow-brand/25'
+          : 'border border-border-strong'
       }`}
     >
       <NodeToolbar
         isVisible={selected}
         position={Position.Top}
-        className="flex items-center gap-1.5 rounded-none border border-[var(--border-primary)] bg-[var(--bg-surface)] px-2 py-1 shadow-2xl backdrop-blur-md mb-1"
+        className="mb-1 flex items-center gap-1.5 rounded-lg border border-border bg-card/95 px-2 py-1 shadow-xl backdrop-blur-md"
       >
-        <span className="font-mono text-[9px] text-[var(--text-primary)]">E2B Sandbox · none network</span>
+        <span className="font-mono text-2xs text-foreground">E2B Sandbox · none network</span>
       </NodeToolbar>
 
       <Handle
         type="target"
         position={Position.Left}
-        className="!bg-[var(--accent-orange)] !w-2.5 !h-2.5 !rounded-none"
+        className="!h-2.5 !w-2.5 !rounded-full !bg-brand"
       />
       <Handle
         type="source"
         position={Position.Right}
-        className="!bg-[var(--accent-orange)] !w-2.5 !h-2.5 !rounded-none"
+        className="!h-2.5 !w-2.5 !rounded-full !bg-brand"
       />
 
-      <div className="flex items-center justify-between mb-1">
-        <div className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-wider text-[var(--text-dim)]">
+      <div className="mb-1 flex items-center justify-between">
+        <div className="flex items-center gap-1.5 font-mono text-2xs uppercase tracking-wider text-dim">
           <span
-            className={`h-1.5 w-1.5 rounded-none ${
-              isWhatIf ? 'bg-[var(--text-primary)]' : 'bg-[#f97316]'
+            className={`h-1.5 w-1.5 rounded-full ${
+              isWhatIf ? 'bg-foreground' : 'bg-brand'
             }`}
           />
           <span>{isWhatIf ? 'RUN B · WHAT-IF' : 'RUN A · ROOT'}</span>
         </div>
         {isWhatIf ? (
-          <GitBranch className="h-3 w-3 text-[var(--text-primary)]" />
+          <GitBranch className="h-3 w-3 text-foreground" />
         ) : (
-          <Play className="h-3 w-3 text-[#f97316]" />
+          <Play className="h-3 w-3 text-brand" />
         )}
       </div>
 
       <div className="flex items-center justify-between">
-        <span className="text-[12px] font-medium text-[var(--text-primary)] truncate mr-1">
+        <span className="mr-1 truncate text-xs font-medium text-foreground">
           {data.title as string}
         </span>
         {data.verdict ? (
-          <span className="badge-orange-outline !text-[8px] !px-1 rounded-none uppercase">
+          <span className="badge-orange-outline uppercase">
             {String(data.verdict)}
           </span>
         ) : null}
       </div>
 
-      <div className="mt-1 flex items-center justify-between text-[10px] text-[var(--text-dim)] font-mono">
+      <div className="mt-1 flex items-center justify-between font-mono text-2xs text-dim">
         <span>{String(data.mode ?? 'adapted')}</span>
-        <span className="text-[var(--text-primary)]">{data.durationMs ? `${data.durationMs}ms` : 'dry run'}</span>
+        <span className="text-foreground">{data.durationMs ? `${data.durationMs}ms` : 'dry run'}</span>
       </div>
     </div>
   );
@@ -596,40 +576,37 @@ export const ResultNode: React.FC<NodeProps> = ({ data, selected }) => {
   const isDimmed = Boolean(data.isDimmed);
   const isHighlighted = Boolean(data.isHighlighted) || selected;
 
-  // Image 2: Round Node Mode
   if (isCircle) {
     return (
       <div className={`node-circle-container relative ${isDimmed ? 'node-dimmed' : ''} ${isHighlighted ? 'node-highlighted' : ''}`}>
         <Handle
           type="target"
           position={Position.Left}
-          className="!bg-[#f97316] !w-2 !h-2 !-left-1 !rounded-full"
+          className="!-left-1 !h-2 !w-2 !rounded-full !bg-brand"
         />
 
-        {/* Round Node Core */}
         <div
-          className={`w-11 h-11 rounded-full border-2 flex items-center justify-center transition-all cursor-pointer bg-[var(--bg-surface)] ${
+          className={`flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border-2 bg-card transition-all ${
             isHighlighted
-              ? 'border-[#f97316] text-[#f97316] shadow-[0_0_20px_rgba(249,115,22,0.7)] scale-110 ring-2 ring-[#f97316]'
-              : 'border-emerald-400 text-emerald-400 shadow-[0_0_12px_rgba(34,197,94,0.35)] hover:scale-105'
+              ? 'scale-110 border-brand text-brand shadow-lg shadow-brand/30 ring-2 ring-brand'
+              : 'border-emerald-400 text-emerald-400 shadow-md shadow-emerald-500/20 hover:scale-105'
           }`}
         >
           <CheckCircle2 className="h-5 w-5" />
         </div>
 
-        {/* Floating Label */}
-        <div className="absolute left-13 top-1/2 -translate-y-1/2 whitespace-nowrap pointer-events-none select-none">
+        <div className="pointer-events-none absolute left-13 top-1/2 -translate-y-1/2 select-none whitespace-nowrap">
           <div className="flex items-center gap-1.5">
-            <span className="text-[11px] font-mono font-bold text-[var(--text-primary)]">
+            <span className="font-mono text-xs font-bold text-foreground">
               {data.title as string}
             </span>
             {data.verdict ? (
-              <span className="badge-solid-white !text-[7px] !px-1 rounded-none uppercase">
+              <span className="badge-solid-white uppercase">
                 {String(data.verdict)}
               </span>
             ) : null}
           </div>
-          <div className="text-[9px] font-mono text-[var(--text-dim)]">
+          <div className="font-mono text-2xs text-dim">
             {data.sublabel ? String(data.sublabel) : 'RESULT · PREVIEW'}
           </div>
         </div>
@@ -637,44 +614,43 @@ export const ResultNode: React.FC<NodeProps> = ({ data, selected }) => {
     );
   }
 
-  // Image 1: Sharp Detailed Card Node Mode
   return (
     <div
-      className={`node-premium-card w-[190px] rounded-none p-3 transition-all ${
+      className={`node-premium-card w-47.5 rounded-lg p-3 transition-all ${
         isDimmed ? 'node-dimmed' : ''
       } ${
         isHighlighted
-          ? 'border-2 border-[#f97316] shadow-[0_0_25px_rgba(249,115,22,0.45)] node-highlighted'
-          : 'border border-[var(--border-primary)] hover:border-[var(--border-secondary)]'
+          ? 'node-highlighted border-2 border-brand shadow-lg shadow-brand/25'
+          : 'border border-border hover:border-border-strong'
       }`}
     >
       <Handle
         type="target"
         position={Position.Left}
-        className="!bg-[#f97316] !w-2.5 !h-2.5 !rounded-none"
+        className="!h-2.5 !w-2.5 !rounded-full !bg-brand"
       />
 
-      <div className="flex items-center justify-between mb-1">
-        <div className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-wider text-[#f97316]">
-          <span className="h-1.5 w-1.5 rounded-none bg-[#f97316] pulse-dot" />
+      <div className="mb-1 flex items-center justify-between">
+        <div className="flex items-center gap-1.5 font-mono text-2xs uppercase tracking-wider text-brand">
+          <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-brand" />
           <span className="font-bold">{data.sublabel ? String(data.sublabel) : 'RESULT · PREVIEW'}</span>
         </div>
-        <CheckCircle2 className="h-3.5 w-3.5 text-[#f97316]" />
+        <CheckCircle2 className="h-3.5 w-3.5 text-brand" />
       </div>
 
       <div className="flex items-center justify-between">
-        <span className="text-[12px] font-medium text-[var(--text-primary)] truncate mr-1">
+        <span className="mr-1 truncate text-xs font-medium text-foreground">
           {data.title as string}
         </span>
         {data.verdict ? (
-          <span className="badge-solid-white !text-[8px] !px-1 rounded-none uppercase">
+          <span className="badge-solid-white uppercase">
             {String(data.verdict)}
           </span>
         ) : null}
       </div>
 
-      <div className="mt-1 text-[10px] text-[var(--text-dim)] font-mono truncate">
-        {data.criteria as string || 'Deterministic arithmetic check'}
+      <div className="mt-1 truncate font-mono text-2xs text-dim">
+        {(data.criteria as string) || 'Deterministic arithmetic check'}
       </div>
     </div>
   );
@@ -689,37 +665,40 @@ export const NoteNode: React.FC<NodeProps> = ({ data, selected }) => {
   const isHighImportance =
     importanceTag && ['p0', 'critical', 'high', 'p1'].includes(importanceTag.label.toLowerCase());
 
-  // Image 2: Round Node Mode
   if (isCircle) {
     return (
       <div className={`node-circle-container relative ${isDimmed ? 'node-dimmed' : ''} ${isHighlighted ? 'node-highlighted' : ''}`}>
         <Handle
           type="target"
           position={Position.Left}
-          className="!bg-[#f97316] !w-2 !h-2 !-left-1 !rounded-full"
+          className="!-left-1 !h-2 !w-2 !rounded-full !bg-brand"
         />
 
-        <div className={`w-10 h-10 rounded-full border-2 bg-[var(--bg-surface)] text-amber-400 flex items-center justify-center shadow-md cursor-pointer hover:scale-105 ${
-          isHighImportance ? 'border-red-500 text-red-500 shadow-[0_0_12px_rgba(239,68,68,0.5)]' : 'border-amber-400'
-        }`}>
+        <div
+          className={`flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border-2 bg-card text-amber-400 shadow-md hover:scale-105 ${
+            isHighImportance ? 'border-red-500 text-red-500 shadow-md shadow-red-500/25' : 'border-amber-400'
+          }`}
+        >
           <FileText className="h-4 w-4" />
         </div>
 
-        <div className="absolute left-12 top-1/2 -translate-y-1/2 max-w-[140px] pointer-events-none select-none">
-          <div className="text-[9px] font-mono text-[var(--text-dim)] uppercase flex items-center gap-1">
+        <div className="pointer-events-none absolute left-12 top-1/2 max-w-35 -translate-y-1/2 select-none">
+          <div className="flex items-center gap-1 font-mono text-2xs uppercase text-dim">
             <span>NOTE</span>
             {importanceTag && (
-              <span className={`px-1 py-0.2 text-[8px] font-bold ${
-                isHighImportance ? 'text-red-400' : 'text-amber-400'
-              }`}>
+              <span
+                className={`px-1 py-0.5 text-2xs font-bold ${
+                  isHighImportance ? 'text-red-400' : 'text-amber-400'
+                }`}
+              >
                 [{importanceTag.label.toUpperCase()}]
               </span>
             )}
           </div>
-          <div className="text-[11px] font-bold text-[var(--text-primary)] truncate font-mono">
+          <div className="truncate font-mono text-xs font-bold text-foreground">
             {(data.title as string) || 'Note'}
           </div>
-          <div className="text-[10px] text-[var(--text-secondary)] truncate">
+          <div className="truncate text-2xs text-secondary-foreground">
             {(data.body as string) || (data.text as string) || ''}
           </div>
         </div>
@@ -727,48 +706,49 @@ export const NoteNode: React.FC<NodeProps> = ({ data, selected }) => {
     );
   }
 
-  // Image 1: Sharp Detailed Card Node Mode
   return (
     <div
-      className={`node-premium-card w-[200px] rounded-none p-3 transition-all ${
+      className={`node-premium-card w-50 rounded-lg p-3 transition-all ${
         isDimmed ? 'node-dimmed' : ''
       } ${
         isHighImportance
-          ? 'border-2 border-red-500/80 shadow-[0_0_20px_rgba(239,68,68,0.35)]'
+          ? 'border-2 border-red-500/80 shadow-lg shadow-red-500/20'
           : isHighlighted
-          ? 'border-2 border-[#f97316] shadow-[0_0_25px_rgba(249,115,22,0.45)] node-highlighted'
-          : 'border border-[var(--border-primary)] hover:border-amber-500/50'
+          ? 'node-highlighted border-2 border-brand shadow-lg shadow-brand/25'
+          : 'border border-border hover:border-amber-500/50'
       }`}
     >
       <Handle
         type="target"
         position={Position.Left}
-        className="!bg-[#f97316] !w-2.5 !h-2.5 !rounded-none"
+        className="!h-2.5 !w-2.5 !rounded-full !bg-brand"
       />
-      <div className="font-mono text-[9px] uppercase tracking-wider text-[var(--text-muted)] mb-1 flex items-center justify-between">
+      <div className="mb-1 flex items-center justify-between font-mono text-2xs uppercase tracking-wider text-muted-foreground">
         <span>AUDITOR NOTE</span>
         {importanceTag && (
-          <span className={`px-1 py-0.2 text-[8px] font-bold border ${
-            isHighImportance
-              ? 'border-red-500/40 bg-red-500/10 text-red-400'
-              : 'border-amber-500/40 bg-amber-500/10 text-amber-400'
-          }`}>
+          <span
+            className={`rounded-sm border px-1.5 py-0.5 text-2xs font-bold ${
+              isHighImportance
+                ? 'border-red-500/40 bg-red-500/10 text-red-400'
+                : 'border-amber-500/40 bg-amber-500/10 text-amber-400'
+            }`}
+          >
             {importanceTag.label.toUpperCase()}
           </span>
         )}
       </div>
-      <div className="text-[12px] font-bold text-[var(--text-primary)] truncate mb-1 font-mono">
+      <div className="mb-1 truncate font-mono text-xs font-bold text-foreground">
         {(data.title as string) || 'Note'}
       </div>
-      <div className="text-[11px] text-[var(--text-secondary)] leading-snug line-clamp-3 mb-2 font-mono">
+      <div className="mb-2 line-clamp-3 font-mono text-xs leading-snug text-secondary-foreground">
         {(data.body as string) || (data.text as string) || ''}
       </div>
       {tags.length > 0 && (
-        <div className="flex gap-1 flex-wrap pt-1.5 border-t border-[var(--border-primary)]">
+        <div className="flex flex-wrap gap-1 border-t border-border pt-1.5">
           {tags.slice(0, 3).map((t) => (
             <span
               key={t.label}
-              className={`px-1 py-0.2 text-[8px] font-mono ${
+              className={`rounded-sm px-1.5 py-0.5 font-mono text-2xs ${
                 t.category === 'topic'
                   ? 'border border-indigo-500/40 bg-indigo-500/10 text-indigo-400'
                   : t.category === 'importance'
@@ -780,7 +760,7 @@ export const NoteNode: React.FC<NodeProps> = ({ data, selected }) => {
             </span>
           ))}
           {tags.length > 3 && (
-            <span className="text-[8px] text-[var(--text-dim)] font-mono">
+            <span className="font-mono text-2xs text-dim">
               +{tags.length - 3}
             </span>
           )}

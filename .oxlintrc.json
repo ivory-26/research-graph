@@ -56,24 +56,11 @@
     },
     {
       "files": [
-        "src/components/canvas/**",
-        "src/components/modals/**",
-        "src/components/panels/AgentMonitorPage.tsx",
-        "src/components/panels/ApprovalModal.tsx",
-        "src/components/panels/ComparisonView.tsx",
-        "src/components/panels/ConsoleDrawer.tsx",
-        "src/components/panels/EvidencePanel.tsx",
-        "src/components/panels/ExperimentsPage.tsx",
-        "src/components/panels/ExportModal.tsx",
-        "src/components/panels/IngestionPanel.tsx",
-        "src/components/panels/LivePipelineTimeline.tsx",
-        "src/components/panels/NoteComposerModal.tsx"
+        "src/components/canvas/CustomEdges.tsx",
+        "src/components/canvas/MemoryNode.tsx"
       ],
       "rules": {
-        "shadcn/no-arbitrary-values": "warn",
-        "shadcn/no-inline-styles": "warn",
-        "shadcn/no-unknown-classes": "warn",
-        "shadcn/require-static-classes": "warn"
+        "shadcn/no-inline-styles": "off"
       }
     }
   ]

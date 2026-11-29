@@ -613,7 +613,7 @@ function CanvasInner({
   const gridDotColor = theme === 'dark' ? 'rgba(255, 255, 255, 0.07)' : 'rgba(0, 0, 0, 0.07)';
 
   return (
-    <div className="relative h-full w-full bg-[var(--canvas-bg)] select-none transition-colors duration-200">
+    <div className="relative h-full w-full bg-background select-none transition-colors duration-200">
       <ReactFlow
         nodes={nodes}
         edges={edges}
@@ -649,22 +649,21 @@ function CanvasInner({
             <div
               role="status"
               aria-live="polite"
-              className="flex items-center gap-2 border border-[var(--border-primary)] bg-[var(--bg-surface)] px-3 py-2 font-mono text-[11px] text-[var(--text-secondary)] shadow-xl backdrop-blur-md"
+              className="flex items-center gap-2 rounded-xl border border-border bg-card/95 px-3.5 py-2 font-mono text-xs text-muted-foreground shadow-xl backdrop-blur-md"
             >
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-[#f97316]" />
+              <Loader2 className="size-3.5 animate-spin text-brand" />
               <span>Loading workspace graph from database…</span>
             </div>
           </Panel>
         )}
 
-        {/* UNIFIED RESPONSIVE TOP BAR: SEARCH, FOCUS & TOOLBAR (Non-colliding layout) */}
-        <Panel position="top-left" className="m-3 flex items-center justify-between w-[calc(100%-24px)] pointer-events-none gap-2">
+        {/* Unified Top Bar: Search, Focus & Toolbar */}
+        <Panel position="top-left" className="m-3 flex items-center justify-between right-3 pointer-events-none gap-2">
           {/* Left: Quick Search Dock & Lineage Badge */}
           <div className="flex items-center gap-2 pointer-events-auto min-w-0">
-            {/* Node Quick Search Dock with Sharp Corners */}
             <div className="relative">
-              <div className="flex items-center gap-1.5 rounded-none border border-[var(--border-primary)] bg-[var(--bg-surface)] px-2.5 py-1.5 shadow-xl backdrop-blur-md">
-                <Search className="h-3.5 w-3.5 text-[var(--text-dim)]" />
+              <div className="flex items-center gap-2 rounded-xl border border-border bg-card/95 px-3 py-1.5 shadow-xl backdrop-blur-md">
+                <Search className="size-3.5 text-muted-foreground" />
                 <input
                   type="text"
                   placeholder="Jump to node..."
@@ -674,33 +673,35 @@ function CanvasInner({
                     setSearchQuery(e.target.value);
                     setIsSearchOpen(true);
                   }}
-                  className="w-32 sm:w-44 bg-transparent text-xs text-[var(--text-primary)] placeholder-[var(--text-dim)] outline-none font-mono"
+                  className="w-32 sm:w-44 bg-transparent text-xs text-foreground placeholder:text-muted-foreground outline-none font-mono"
                 />
                 {searchQuery && (
                   <button
+                    type="button"
                     onClick={() => {
                       setSearchQuery('');
                       setIsSearchOpen(false);
                     }}
-                    className="text-xs text-[var(--text-dim)] hover:text-[var(--text-primary)]"
+                    className="text-xs text-muted-foreground hover:text-foreground cursor-pointer"
                   >
                     ×
                   </button>
                 )}
               </div>
 
-              {/* Search Dropdown Results with Sharp Corners */}
               {isSearchOpen && matchingNodes.length > 0 && (
-                <div className="absolute left-0 top-11 z-50 w-72 rounded-none border border-[var(--border-primary)] bg-[var(--bg-surface)] p-2 shadow-2xl backdrop-blur-xl animate-fade-in space-y-1">
-                  <div className="px-2 py-1 l text-[9px]">Matching Nodes</div>
+                <div className="absolute left-0 top-11 z-50 w-72 rounded-xl border border-border bg-popover p-1.5 shadow-2xl backdrop-blur-xl animate-fade-in space-y-1">
+                  <div className="px-2 py-1 text-xs font-mono uppercase tracking-wider text-muted-foreground">
+                    Matching Nodes
+                  </div>
                   {matchingNodes.map((n) => (
                     <div
                       key={n.id}
                       onClick={() => handleJumpToNode(n)}
-                      className="flex items-center justify-between rounded-none px-2.5 py-1.5 text-xs text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] cursor-pointer transition"
+                      className="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs text-foreground hover:bg-surface-hover cursor-pointer transition-colors"
                     >
                       <div className="truncate font-medium">{n.title}</div>
-                      <span className="font-mono text-[9px] uppercase text-[var(--text-dim)] ml-2">
+                      <span className="font-mono text-xs uppercase text-muted-foreground ml-2 shrink-0">
                         {n.type}
                       </span>
                     </div>
@@ -709,56 +710,58 @@ function CanvasInner({
               )}
             </div>
 
-            {/* Lineage Focus Badge with Sharp Corners */}
             {hasLineage && (
-              <div className="flex items-center gap-1.5 rounded-none border border-[#f97316]/60 bg-[#f97316]/10 px-2.5 py-1.5 text-[11px] font-mono text-[#f97316] shadow-xl backdrop-blur-md animate-fade-in truncate max-w-[220px]">
-                <Zap className="h-3.5 w-3.5 text-[#f97316] flex-shrink-0" />
+              <div className="flex items-center gap-1.5 rounded-xl border border-brand/60 bg-brand-muted px-2.5 py-1.5 text-xs font-mono text-brand shadow-xl backdrop-blur-md animate-fade-in truncate max-w-56">
+                <Zap className="size-3.5 text-brand shrink-0" />
                 <span className="truncate">
-                  Focus: <strong className="text-[var(--text-primary)]">{selectedNodeTitle}</strong>
+                  Focus: <strong className="text-foreground">{selectedNodeTitle}</strong>
                 </span>
                 <button
+                  type="button"
                   onClick={() => {
                     onSelectNode(null);
                     setHoveredNodeId(null);
                   }}
-                  className="ml-1 rounded-none p-0.5 hover:bg-[#f97316]/20 text-[#f97316] flex-shrink-0"
+                  className="ml-1 rounded-md p-0.5 hover:bg-brand/20 text-brand shrink-0 cursor-pointer"
                   title="Clear focus"
                 >
-                  <X className="h-3 w-3" />
+                  <X className="size-3" />
                 </button>
               </div>
             )}
           </div>
 
           {/* Right: View Mode Switcher & Exploration Toolbar */}
-          <div className="flex items-center gap-1.5 pointer-events-auto flex-shrink-0">
-            {/* Switchable View Mode: CARDS (Image 1) vs MEMORY GRAPH (Image 2) */}
-            <div className="flex items-center gap-0.5 rounded-none border border-[var(--border-primary)] bg-[var(--bg-surface)] p-1 shadow-xl backdrop-blur-md">
+          <div className="flex items-center gap-1.5 pointer-events-auto shrink-0 flex-wrap justify-end">
+            <div className="flex items-center gap-0.5 rounded-xl border border-border bg-card/95 p-1 shadow-xl backdrop-blur-md">
               <button
+                type="button"
                 onClick={() => handleToggleViewMode('cards')}
-                className={`flex items-center gap-1.5 rounded-none px-2.5 py-1 text-[11px] font-mono tracking-wider transition ${viewMode === 'cards'
-                  ? 'bg-[var(--text-primary)] text-[var(--bg-primary)] font-bold shadow-sm'
-                  : 'text-[var(--text-dim)] hover:text-[var(--text-primary)]'
-                  }`}
+                className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-mono tracking-wider transition-colors cursor-pointer ${
+                  viewMode === 'cards'
+                    ? 'bg-foreground text-background font-bold shadow-xs'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
                 title="Structured Cards Pipeline View"
               >
-                <LayoutGrid className="h-3 w-3" />
+                <LayoutGrid className="size-3" />
                 <span>CARDS</span>
               </button>
               <button
+                type="button"
                 onClick={() => handleToggleViewMode('memory')}
-                className={`flex items-center gap-1.5 rounded-none px-2.5 py-1 text-[11px] font-mono tracking-wider transition ${viewMode === 'memory'
-                  ? 'bg-[#f97316] text-black font-bold shadow-[0_0_15px_rgba(249,115,22,0.55)]'
-                  : 'text-[var(--text-dim)] hover:text-[var(--text-primary)]'
-                  }`}
+                className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-mono tracking-wider transition-colors cursor-pointer ${
+                  viewMode === 'memory'
+                    ? 'bg-primary text-primary-foreground font-bold shadow-sm'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
                 title="Organic Force-Directed Memory Graph"
               >
-                <Share2 className="h-3 w-3" />
+                <Share2 className="size-3" />
                 <span>MEMORY GRAPH</span>
               </button>
             </div>
 
-            {/* VIEW MODE SPECIFIC CONTROLS */}
             {viewMode === 'memory' ? (
               <MemoryGraphToolbar
                 activeFilter={activeFilter}
@@ -774,77 +777,88 @@ function CanvasInner({
               />
             ) : (
               <>
-                {/* Cards Mode Category Filter Dock */}
-                <div className="flex items-center gap-1 rounded-none border border-[var(--border-primary)] bg-[var(--bg-surface)] p-1 shadow-xl backdrop-blur-md">
+                <div className="flex items-center gap-1 rounded-xl border border-border bg-card/95 p-1 shadow-xl backdrop-blur-md">
                   <button
+                    type="button"
                     onClick={() => setActiveFilter('all')}
-                    className={`rounded-none px-2.5 py-1 text-[11px] font-mono uppercase tracking-wider transition ${activeFilter === 'all'
-                      ? 'bg-[var(--text-primary)] text-[var(--bg-primary)] font-bold'
-                      : 'text-[var(--text-dim)] hover:text-[var(--text-primary)]'
-                      }`}
+                    className={`rounded-lg px-2.5 py-1 text-xs font-mono uppercase tracking-wider transition-colors cursor-pointer ${
+                      activeFilter === 'all'
+                        ? 'bg-foreground text-background font-bold'
+                        : 'text-muted-foreground hover:text-foreground'
+                    }`}
                   >
                     All
                   </button>
                   <button
+                    type="button"
                     onClick={() => setActiveFilter('sources')}
-                    className={`rounded-none px-2.5 py-1 text-[11px] font-mono uppercase tracking-wider transition ${activeFilter === 'sources'
-                      ? 'bg-[var(--text-primary)] text-[var(--bg-primary)] font-bold'
-                      : 'text-[var(--text-dim)] hover:text-[var(--text-primary)]'
-                      }`}
+                    className={`rounded-lg px-2.5 py-1 text-xs font-mono uppercase tracking-wider transition-colors cursor-pointer ${
+                      activeFilter === 'sources'
+                        ? 'bg-foreground text-background font-bold'
+                        : 'text-muted-foreground hover:text-foreground'
+                    }`}
                   >
                     Sources
                   </button>
                   <button
+                    type="button"
                     onClick={() => setActiveFilter('claims')}
-                    className={`rounded-none px-2.5 py-1 text-[11px] font-mono uppercase tracking-wider transition ${activeFilter === 'claims'
-                      ? 'bg-[#f97316] text-black font-bold'
-                      : 'text-[var(--text-dim)] hover:text-[var(--text-primary)]'
-                      }`}
+                    className={`rounded-lg px-2.5 py-1 text-xs font-mono uppercase tracking-wider transition-colors cursor-pointer ${
+                      activeFilter === 'claims'
+                        ? 'bg-primary text-primary-foreground font-bold'
+                        : 'text-muted-foreground hover:text-foreground'
+                    }`}
                   >
                     Claims
                   </button>
                   <button
+                    type="button"
                     onClick={() => setActiveFilter('methods')}
-                    className={`rounded-none px-2.5 py-1 text-[11px] font-mono uppercase tracking-wider transition ${activeFilter === 'methods'
-                      ? 'bg-[var(--text-primary)] text-[var(--bg-primary)] font-bold'
-                      : 'text-[var(--text-dim)] hover:text-[var(--text-primary)]'
-                      }`}
+                    className={`rounded-lg px-2.5 py-1 text-xs font-mono uppercase tracking-wider transition-colors cursor-pointer ${
+                      activeFilter === 'methods'
+                        ? 'bg-foreground text-background font-bold'
+                        : 'text-muted-foreground hover:text-foreground'
+                    }`}
                   >
                     Methods
                   </button>
                   <button
+                    type="button"
                     onClick={() => setActiveFilter('runs')}
-                    className={`rounded-none px-2.5 py-1 text-[11px] font-mono uppercase tracking-wider transition ${activeFilter === 'runs'
-                      ? 'bg-[var(--text-primary)] text-[var(--bg-primary)] font-bold'
-                      : 'text-[var(--text-dim)] hover:text-[var(--text-primary)]'
-                      }`}
+                    className={`rounded-lg px-2.5 py-1 text-xs font-mono uppercase tracking-wider transition-colors cursor-pointer ${
+                      activeFilter === 'runs'
+                        ? 'bg-foreground text-background font-bold'
+                        : 'text-muted-foreground hover:text-foreground'
+                    }`}
                   >
                     Runs
                   </button>
                   <button
+                    type="button"
                     onClick={() => setActiveFilter('notes')}
-                    className={`rounded-none px-2.5 py-1 text-[11px] font-mono uppercase tracking-wider transition ${activeFilter === 'notes'
-                      ? 'bg-amber-500 text-black font-bold'
-                      : 'text-[var(--text-dim)] hover:text-[var(--text-primary)]'
-                      }`}
+                    className={`rounded-lg px-2.5 py-1 text-xs font-mono uppercase tracking-wider transition-colors cursor-pointer ${
+                      activeFilter === 'notes'
+                        ? 'bg-status-warn text-primary-foreground font-bold'
+                        : 'text-muted-foreground hover:text-foreground'
+                    }`}
                   >
                     Notes
                   </button>
                 </div>
 
-                {/* Grid Mode Switcher with Sharp Corners */}
                 <button
+                  type="button"
                   onClick={() => {
                     if (gridVariant === BackgroundVariant.Dots) setGridVariant(BackgroundVariant.Lines);
                     else if (gridVariant === BackgroundVariant.Lines)
                       setGridVariant(BackgroundVariant.Cross);
                     else setGridVariant(BackgroundVariant.Dots);
                   }}
-                  className="flex items-center gap-1 rounded-none border border-[var(--border-primary)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs text-[var(--text-dim)] shadow-xl backdrop-blur-md hover:text-[var(--text-primary)] transition"
+                  className="flex items-center gap-1 rounded-xl border border-border bg-card/95 px-2.5 py-1.5 text-xs text-muted-foreground shadow-xl backdrop-blur-md hover:text-foreground transition-colors cursor-pointer"
                   title="Toggle Grid Type"
                 >
-                  <Grid className="h-3.5 w-3.5" />
-                  <span className="font-mono text-[10px] uppercase">
+                  <Grid className="size-3.5" />
+                  <span className="font-mono text-xs uppercase">
                     {gridVariant === BackgroundVariant.Dots
                       ? 'Dots'
                       : gridVariant === BackgroundVariant.Lines
@@ -855,39 +869,41 @@ function CanvasInner({
               </>
             )}
 
-            {/* Minimap Toggle with Sharp Corners */}
             <button
+              type="button"
               onClick={() => setShowMinimap(!showMinimap)}
-              className={`flex items-center gap-1 rounded-none border border-[var(--border-primary)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs transition shadow-xl backdrop-blur-md ${showMinimap
-                ? 'text-[#f97316]'
-                : 'text-[var(--text-dim)] hover:text-[var(--text-primary)]'
-                }`}
+              className={`flex items-center gap-1 rounded-xl border border-border bg-card/95 px-2.5 py-1.5 text-xs transition-colors shadow-xl backdrop-blur-md cursor-pointer ${
+                showMinimap ? 'text-brand' : 'text-muted-foreground hover:text-foreground'
+              }`}
               title="Toggle Map"
+              aria-label="Toggle Minimap"
             >
-              <MapPin className="h-3.5 w-3.5" />
+              <MapPin className="size-3.5" />
             </button>
 
-            {/* Topic Focus Filter */}
             {availableTopicTags.length > 0 && (
-              <div className="flex items-center gap-1.5 rounded-none border border-indigo-500/40 bg-[var(--bg-surface)] px-2 py-1 text-xs shadow-xl backdrop-blur-md">
-                <Tag className="h-3 w-3 text-indigo-400" />
-                <span className="font-mono text-[10px] text-indigo-400 uppercase font-bold">Topic:</span>
+              <div className="flex items-center gap-1.5 rounded-xl border border-brand/35 bg-card/95 px-2.5 py-1 text-xs shadow-xl backdrop-blur-md">
+                <Tag className="size-3 text-brand" />
+                <span className="font-mono text-xs text-brand uppercase font-semibold">Topic:</span>
                 <select
                   value={selectedTopicTag || ''}
                   onChange={(e) => setSelectedTopicTag(e.target.value || null)}
-                  className="bg-transparent font-mono text-[11px] text-[var(--text-primary)] outline-none cursor-pointer"
+                  className="bg-transparent font-mono text-xs text-foreground outline-none cursor-pointer"
                 >
-                  <option value="" className="bg-[var(--bg-surface)] text-[var(--text-primary)]">All Topics</option>
+                  <option value="" className="bg-card text-foreground">
+                    All Topics
+                  </option>
                   {availableTopicTags.map((tag) => (
-                    <option key={tag} value={tag} className="bg-[var(--bg-surface)] text-[var(--text-primary)]">
+                    <option key={tag} value={tag} className="bg-card text-foreground">
                       #{tag}
                     </option>
                   ))}
                 </select>
                 {selectedTopicTag && (
                   <button
+                    type="button"
                     onClick={() => setSelectedTopicTag(null)}
-                    className="text-[10px] text-indigo-400 hover:text-red-400 ml-1 font-bold"
+                    className="text-xs text-brand hover:text-destructive ml-1 font-bold cursor-pointer"
                     title="Clear topic focus"
                   >
                     ×
@@ -896,69 +912,62 @@ function CanvasInner({
               </div>
             )}
 
-            {/* Note Composer Trigger */}
             {onOpenNoteComposer && (
               <button
+                type="button"
                 onClick={handleOpenNoteComposer}
-                className="flex items-center gap-1.5 rounded-none border border-amber-500/50 bg-amber-500/10 px-2.5 py-1.5 text-xs text-amber-500 font-mono uppercase font-bold shadow-xl backdrop-blur-md hover:bg-amber-500 hover:text-black transition"
+                className="flex items-center gap-1.5 rounded-xl border border-status-warn/50 bg-status-warn/10 px-3 py-1.5 text-xs text-status-warn font-mono uppercase font-bold shadow-xl backdrop-blur-md hover:bg-status-warn hover:text-primary-foreground transition-colors cursor-pointer"
                 title="Add Auditor Note"
               >
-                <StickyNote className="h-3.5 w-3.5" />
+                <StickyNote className="size-3.5" />
                 <span>New Note</span>
               </button>
             )}
           </div>
         </Panel>
 
-        {/* BOTTOM-LEFT: MEMORY GRAPH CONSTELLATION OVERLAY (Obsidian / Kinetic AI Style) */}
+        {/* Bottom-left Constellation Status Overlay */}
         {viewMode === 'memory' && !isLoading && (
           <Panel
             position="bottom-left"
             className="m-3 ml-14 mb-3 select-none pointer-events-none animate-fade-in"
           >
-            <div className="space-y-1 font-mono text-xs backdrop-blur-md bg-[var(--bg-surface)]/90 border border-[var(--border-primary)] px-3 py-2 shadow-2xl">
-              <div className="flex items-center gap-2 text-sky-400 font-semibold tracking-wide">
-                <span className="inline-block h-2 w-2 rounded-full bg-sky-400 shadow-[0_0_10px_#38bdf8] animate-pulse" />
+            <div className="space-y-1 font-mono text-xs backdrop-blur-md bg-card/90 rounded-xl border border-border px-3.5 py-2.5 shadow-2xl">
+              <div className="flex items-center gap-2 text-brand font-semibold tracking-wide">
+                <span className="inline-block size-2 rounded-full bg-brand animate-pulse" />
                 <span>
-                  Memory Network: {initialNodes.length} nodes ·{' '}
-                  {initialEdges.length} edges
+                  Memory Network: {initialNodes.length} nodes · {initialEdges.length} edges
                 </span>
               </div>
-              <div className="text-[10px] text-[var(--text-dim)] truncate max-w-xs md:max-w-md">
-                <span className="text-[var(--text-muted)]">Mode:</span> Force-directed organic
-                clustering · Click node to inspect · Double-click to zoom
+              <div className="text-xs text-muted-foreground truncate max-w-xs md:max-w-md">
+                Mode: Force-directed clustering · Click node to inspect · Double-click to zoom
               </div>
             </div>
           </Panel>
         )}
 
-        {/* CONTROLS DOCK with Sharp Corners */}
+        {/* Controls Dock */}
         <Controls>
           <ControlButton
             onClick={() => setIsLocked(!isLocked)}
             title={isLocked ? 'Unlock canvas navigation' : 'Lock canvas navigation'}
           >
-            {isLocked ? (
-              <Lock className="h-3.5 w-3.5 text-[#f97316]" />
-            ) : (
-              <Unlock className="h-3.5 w-3.5" />
-            )}
+            {isLocked ? <Lock className="size-3.5 text-brand" /> : <Unlock className="size-3.5" />}
           </ControlButton>
           <ControlButton
             onClick={() => fitView({ padding: FIT_PADDING[viewMode], duration: 500 })}
             title="Reset View"
           >
-            <Sparkles className="h-3.5 w-3.5 text-[#f97316]" />
+            <Sparkles className="size-3.5 text-brand" />
           </ControlButton>
         </Controls>
 
-        {/* MINIMAP with Sharp Corners */}
+        {/* Minimap */}
         {showMinimap && (
           <MiniMap
             nodeStrokeWidth={2}
             zoomable
             pannable
-            className="!rounded-none"
             nodeColor={(n) => {
               if (theme === 'dark') {
                 switch (n.type) {

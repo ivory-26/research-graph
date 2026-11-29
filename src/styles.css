@@ -336,6 +336,19 @@ html.light .badge-orange-outline {
   animation: fadeIn 180ms cubic-bezier(0.23, 1, 0.32, 1) both;
 }
 
+@utility nodrag {
+  touch-action: none;
+}
+
+@utility nopan {
+  pointer-events: auto;
+}
+
+@utility text-2xs {
+  font-size: 0.625rem;
+  line-height: 0.875rem;
+}
+
 .pulse-dot {
   animation: pulseGlow 1.8s ease-in-out infinite;
 }

@@ -10,6 +10,7 @@ import {
   ChevronDown,
   ChevronUp,
 } from 'lucide-react';
+import { cn } from '../../lib/utils';
 
 export interface MemoryGraphSettings {
   repulsion: number;
@@ -56,118 +57,118 @@ export const MemoryGraphToolbar: React.FC<MemoryGraphToolbarProps> = ({
   const [isPhysicsOpen, setIsPhysicsOpen] = useState(false);
 
   const filters = [
-    { id: 'all', label: 'All', color: 'var(--text-primary)', count: nodeCounts.all },
-    { id: 'sources', label: 'Sources', color: '#38bdf8', count: nodeCounts.source },
-    { id: 'claims', label: 'Claims', color: '#f97316', count: nodeCounts.claim },
-    { id: 'methods', label: 'Methods', color: '#a855f7', count: nodeCounts.method },
-    { id: 'datasets', label: 'Datasets', color: '#ec4899', count: nodeCounts.dataset },
-    { id: 'runs', label: 'Runs', color: '#f59e0b', count: nodeCounts.run },
-    { id: 'results', label: 'Results', color: '#10b981', count: nodeCounts.result },
+    { id: 'all', label: 'All', dotClass: '', count: nodeCounts.all },
+    { id: 'sources', label: 'Sources', dotClass: 'bg-sky-400', count: nodeCounts.source },
+    { id: 'claims', label: 'Claims', dotClass: 'bg-brand', count: nodeCounts.claim },
+    { id: 'methods', label: 'Methods', dotClass: 'bg-violet-400', count: nodeCounts.method },
+    { id: 'datasets', label: 'Datasets', dotClass: 'bg-pink-400', count: nodeCounts.dataset },
+    { id: 'runs', label: 'Runs', dotClass: 'bg-status-warn', count: nodeCounts.run },
+    { id: 'results', label: 'Results', dotClass: 'bg-status-ok', count: nodeCounts.result },
   ];
 
   return (
     <div className="relative flex flex-col gap-1.5 pointer-events-auto select-none">
       {/* Top Bar: Category Filter Pills & Quick Actions */}
-      <div className="flex items-center gap-1.5 flex-wrap rounded-none border border-[var(--border-primary)] bg-[var(--bg-surface)] p-1 shadow-2xl backdrop-blur-xl">
-        {/* Category Pills */}
-        <div className="flex items-center gap-0.5">
+      <div className="flex items-center gap-1.5 flex-wrap rounded-xl border border-border bg-card/95 p-1 shadow-xl backdrop-blur-xl">
+        <div className="flex items-center gap-0.5 flex-wrap">
           {filters.map((f) => {
             const isActive = activeFilter === f.id;
             return (
               <button
                 key={f.id}
+                type="button"
                 onClick={() => onFilterChange(f.id)}
-                className={`flex items-center gap-1 px-2 py-1 text-[10px] font-mono rounded-none transition ${
+                className={cn(
+                  'flex items-center gap-1.5 px-2.5 py-1 text-xs font-mono rounded-lg transition-colors cursor-pointer',
                   isActive
-                    ? 'bg-[var(--text-primary)] text-[var(--bg-primary)] font-bold shadow-sm'
-                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)]'
-                }`}
-              >
-                {f.id !== 'all' && (
-                  <span
-                    className="w-1.5 h-1.5 rounded-full"
-                    style={{ backgroundColor: f.color }}
-                  />
+                    ? 'bg-foreground text-background font-bold shadow-xs'
+                    : 'text-muted-foreground hover:text-foreground hover:bg-surface-hover',
                 )}
+              >
+                {f.id !== 'all' && <span className={cn('size-1.5 rounded-full', f.dotClass)} />}
                 <span>{f.label}</span>
-                <span className="text-[8px] opacity-70">({f.count})</span>
+                <span className="text-xs opacity-70">({f.count})</span>
               </button>
             );
           })}
         </div>
 
-        <div className="h-4 w-[1px] bg-[var(--border-primary)] mx-0.5" />
+        <div className="h-4 w-px bg-border mx-0.5" />
 
-        {/* Physics Controls Toggle */}
         <button
+          type="button"
           onClick={() => setIsPhysicsOpen(!isPhysicsOpen)}
-          className={`flex items-center gap-1 px-2 py-1 text-[10px] font-mono border transition ${
+          className={cn(
+            'flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-mono border transition-colors cursor-pointer',
             isPhysicsOpen
-              ? 'border-[#f97316] text-[#f97316] bg-[#f97316]/10'
-              : 'border-[var(--border-primary)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-          }`}
+              ? 'border-brand text-brand bg-brand-muted'
+              : 'border-border text-muted-foreground hover:text-foreground',
+          )}
           title="Adjust Force Simulation Physics"
         >
-          <SlidersHorizontal className="h-3 w-3" />
+          <SlidersHorizontal className="size-3.5" />
           <span className="hidden sm:inline">Physics</span>
-          {isPhysicsOpen ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+          {isPhysicsOpen ? <ChevronUp className="size-3" /> : <ChevronDown className="size-3" />}
         </button>
 
-        {/* Re-simulate / Animate */}
         <button
+          type="button"
           onClick={onAnimateLayout}
-          className="flex items-center gap-1 px-2 py-1 text-[10px] font-mono border border-[var(--border-primary)] text-[var(--text-muted)] hover:text-[#f97316] hover:border-[#f97316]/50 transition"
+          className="flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-mono border border-border text-muted-foreground hover:text-brand hover:border-brand/50 transition-colors cursor-pointer"
           title="Animate Force Relaxation"
         >
-          <Sparkles className="h-3 w-3 text-[#f97316]" />
+          <Sparkles className="size-3.5 text-brand" />
           <span className="hidden sm:inline">Relax</span>
         </button>
 
-        {/* Reset Layout */}
         <button
+          type="button"
           onClick={onResetLayout}
-          className="p-1 border border-[var(--border-primary)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition"
+          className="rounded-lg p-1.5 border border-border text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
           title="Reset to Force-Directed Layout"
+          aria-label="Reset Layout"
         >
-          <RotateCcw className="h-3 w-3" />
+          <RotateCcw className="size-3.5" />
         </button>
 
-        {/* Lock / Unlock */}
         <button
+          type="button"
           onClick={onToggleLock}
-          className={`p-1 border border-[var(--border-primary)] transition ${
-            isLocked ? 'text-[#f97316] border-[#f97316]/60' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-          }`}
+          className={cn(
+            'rounded-lg p-1.5 border border-border transition-colors cursor-pointer',
+            isLocked ? 'text-brand border-brand/60' : 'text-muted-foreground hover:text-foreground',
+          )}
           title={isLocked ? 'Unlock canvas navigation' : 'Lock canvas navigation'}
+          aria-label={isLocked ? 'Unlock canvas navigation' : 'Lock canvas navigation'}
         >
-          {isLocked ? <Lock className="h-3 w-3" /> : <Unlock className="h-3 w-3" />}
+          {isLocked ? <Lock className="size-3.5" /> : <Unlock className="size-3.5" />}
         </button>
 
-        {/* Fit View */}
         <button
+          type="button"
           onClick={onFitView}
-          className="p-1 border border-[var(--border-primary)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition"
+          className="rounded-lg p-1.5 border border-border text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
           title="Fit view to graph"
+          aria-label="Fit view to graph"
         >
-          <Maximize2 className="h-3 w-3" />
+          <Maximize2 className="size-3.5" />
         </button>
       </div>
 
-      {/* Expandable Physics & Memory Exploration Drawer */}
+      {/* Expandable Physics & Exploration Drawer */}
       {isPhysicsOpen && (
-        <div className="rounded-none border border-[var(--border-primary)] bg-[var(--bg-surface)] p-3 shadow-2xl backdrop-blur-2xl animate-fade-in w-72 space-y-3 font-mono text-[10px]">
-          <div className="flex items-center justify-between border-b border-[var(--border-primary)] pb-1.5">
-            <span className="font-bold text-[var(--text-primary)] uppercase tracking-wider">
+        <div className="rounded-xl border border-border bg-card/95 p-3.5 shadow-2xl backdrop-blur-2xl animate-fade-in w-72 space-y-3 font-mono text-xs">
+          <div className="flex items-center justify-between border-b border-border pb-2">
+            <span className="font-bold text-foreground uppercase tracking-wider">
               Force Engine Tuning
             </span>
-            <span className="text-[9px] text-[var(--text-dim)]">Organic Dynamics</span>
+            <span className="text-xs text-muted-foreground">Dynamics</span>
           </div>
 
-          {/* Repulsion Slider */}
           <div className="space-y-1">
-            <div className="flex justify-between text-[var(--text-secondary)]">
+            <div className="flex justify-between text-muted-foreground">
               <span>Node Repulsion</span>
-              <span className="text-[var(--text-primary)]">{settings.repulsion}</span>
+              <span className="text-foreground">{settings.repulsion}</span>
             </div>
             <input
               type="range"
@@ -178,15 +179,14 @@ export const MemoryGraphToolbar: React.FC<MemoryGraphToolbarProps> = ({
               onChange={(e) =>
                 onSettingsChange({ ...settings, repulsion: Number(e.target.value) })
               }
-              className="w-full h-1 bg-[var(--bg-surface-hover)] appearance-none cursor-pointer accent-[#f97316]"
+              className="w-full h-1.5 rounded-full bg-secondary appearance-none cursor-pointer accent-brand"
             />
           </div>
 
-          {/* Link Distance Slider */}
           <div className="space-y-1">
-            <div className="flex justify-between text-[var(--text-secondary)]">
+            <div className="flex justify-between text-muted-foreground">
               <span>Link Distance</span>
-              <span className="text-[var(--text-primary)]">{settings.linkDistance}px</span>
+              <span className="text-foreground">{settings.linkDistance}px</span>
             </div>
             <input
               type="range"
@@ -197,15 +197,14 @@ export const MemoryGraphToolbar: React.FC<MemoryGraphToolbarProps> = ({
               onChange={(e) =>
                 onSettingsChange({ ...settings, linkDistance: Number(e.target.value) })
               }
-              className="w-full h-1 bg-[var(--bg-surface-hover)] appearance-none cursor-pointer accent-[#f97316]"
+              className="w-full h-1.5 rounded-full bg-secondary appearance-none cursor-pointer accent-brand"
             />
           </div>
 
-          {/* Node Size Scale Slider */}
           <div className="space-y-1">
-            <div className="flex justify-between text-[var(--text-secondary)]">
+            <div className="flex justify-between text-muted-foreground">
               <span>Node Scale</span>
-              <span className="text-[var(--text-primary)]">{settings.nodeSize.toFixed(1)}x</span>
+              <span className="text-foreground">{settings.nodeSize.toFixed(1)}x</span>
             </div>
             <input
               type="range"
@@ -216,15 +215,14 @@ export const MemoryGraphToolbar: React.FC<MemoryGraphToolbarProps> = ({
               onChange={(e) =>
                 onSettingsChange({ ...settings, nodeSize: Number(e.target.value) })
               }
-              className="w-full h-1 bg-[var(--bg-surface-hover)] appearance-none cursor-pointer accent-[#f97316]"
+              className="w-full h-1.5 rounded-full bg-secondary appearance-none cursor-pointer accent-brand"
             />
           </div>
 
-          {/* Link Thickness Slider */}
           <div className="space-y-1">
-            <div className="flex justify-between text-[var(--text-secondary)]">
+            <div className="flex justify-between text-muted-foreground">
               <span>Link Thickness</span>
-              <span className="text-[var(--text-primary)]">{settings.linkThickness}px</span>
+              <span className="text-foreground">{settings.linkThickness}px</span>
             </div>
             <input
               type="range"
@@ -235,28 +233,27 @@ export const MemoryGraphToolbar: React.FC<MemoryGraphToolbarProps> = ({
               onChange={(e) =>
                 onSettingsChange({ ...settings, linkThickness: Number(e.target.value) })
               }
-              className="w-full h-1 bg-[var(--bg-surface-hover)] appearance-none cursor-pointer accent-[#f97316]"
+              className="w-full h-1.5 rounded-full bg-secondary appearance-none cursor-pointer accent-brand"
             />
           </div>
 
-          {/* Label Visibility Switcher */}
-          <div className="space-y-1 pt-1 border-t border-[var(--border-primary)]">
-            <div className="flex items-center justify-between text-[var(--text-secondary)] mb-1">
-              <span className="flex items-center gap-1">
-                <Eye className="h-3 w-3" />
-                <span>Labels</span>
-              </span>
+          <div className="space-y-1.5 pt-2 border-t border-border">
+            <div className="flex items-center gap-1.5 text-muted-foreground">
+              <Eye className="size-3.5" />
+              <span>Labels</span>
             </div>
             <div className="grid grid-cols-3 gap-1">
               {(['selective', 'always', 'off'] as const).map((mode) => (
                 <button
                   key={mode}
+                  type="button"
                   onClick={() => onSettingsChange({ ...settings, labelVisibility: mode })}
-                  className={`py-1 text-center capitalize transition border ${
+                  className={cn(
+                    'rounded-lg py-1 text-center capitalize transition-colors border cursor-pointer',
                     settings.labelVisibility === mode
-                      ? 'border-[#f97316] bg-[#f97316]/15 text-[#f97316] font-bold'
-                      : 'border-[var(--border-primary)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-                  }`}
+                      ? 'border-brand bg-brand-muted text-brand font-bold'
+                      : 'border-border text-muted-foreground hover:text-foreground',
+                  )}
                 >
                   {mode === 'selective' ? 'Hubs/Hover' : mode}
                 </button>
@@ -264,21 +261,22 @@ export const MemoryGraphToolbar: React.FC<MemoryGraphToolbarProps> = ({
             </div>
           </div>
 
-          {/* Cluster Highlighting Glow Toggle */}
-          <div className="flex items-center justify-between pt-1 border-t border-[var(--border-primary)]">
-            <span className="text-[var(--text-secondary)]">Cluster Glow</span>
+          <div className="flex items-center justify-between pt-2 border-t border-border">
+            <span className="text-muted-foreground">Cluster Glow</span>
             <button
+              type="button"
               onClick={() =>
                 onSettingsChange({
                   ...settings,
                   clusterHighlighting: !settings.clusterHighlighting,
                 })
               }
-              className={`px-2 py-0.5 border text-[9px] transition ${
+              className={cn(
+                'rounded-md px-2 py-0.5 border text-xs transition-colors cursor-pointer',
                 settings.clusterHighlighting
-                  ? 'border-emerald-500 bg-emerald-500/10 text-emerald-400 font-bold'
-                  : 'border-[var(--border-primary)] text-[var(--text-dim)]'
-              }`}
+                  ? 'border-status-ok/50 bg-status-ok/15 text-status-ok font-bold'
+                  : 'border-border text-muted-foreground',
+              )}
             >
               {settings.clusterHighlighting ? 'ENABLED' : 'DISABLED'}
             </button>

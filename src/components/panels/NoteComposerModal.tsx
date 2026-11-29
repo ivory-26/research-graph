@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
-import { StickyNote, X, Plus } from 'lucide-react';
+import { StickyNote, Plus, X } from 'lucide-react';
 import type { NodeTag, TagCategory } from '../../shared/types';
+import { Button } from '../ui/button';
+import { Badge } from '../ui/badge';
 
 interface NoteComposerModalProps {
   isOpen: boolean;
@@ -68,110 +70,128 @@ export const NoteComposerModal: React.FC<NoteComposerModalProps> = ({
       setBody('');
       setTags([]);
       onClose();
-    } catch (err: any) {
-      setError(err?.message || 'Failed to create note');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to create note');
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-fade-in">
-      <div className="w-full max-w-lg border border-[var(--border-primary)] bg-[var(--bg-surface)] p-5 shadow-2xl rounded-none text-xs font-mono space-y-4">
-        <div className="flex items-center justify-between border-b border-[var(--border-primary)] pb-3">
-          <div className="flex items-center gap-2">
-            <StickyNote className="h-4 w-4 text-amber-500" />
-            <h2 className="text-sm font-bold uppercase tracking-wider text-[var(--text-primary)]">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Add Auditor Note"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm p-4 animate-fade-in"
+    >
+      <div className="w-full max-w-lg rounded-xl border border-border bg-card p-5 text-card-foreground shadow-2xl space-y-4">
+        <div className="flex items-center justify-between border-b border-border pb-3">
+          <div className="flex items-center gap-2.5">
+            <StickyNote className="size-4 text-status-warn" />
+            <h2 className="text-sm font-bold uppercase tracking-wider text-foreground">
               Add Auditor Note
             </h2>
           </div>
-          <button
-            onClick={onClose}
-            className="text-[var(--text-dim)] hover:text-[var(--text-primary)] text-sm font-bold px-1 transition"
-          >
-            ×
-          </button>
+          <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label="Close modal">
+            <X className="size-4" />
+          </Button>
         </div>
 
         {!isDatabaseWorkspace && (
-          <div className="p-2 border border-amber-500/40 bg-amber-500/10 text-amber-500 text-[10px] uppercase font-bold flex flex-col gap-0.5">
-            <span>Offline Fixture Mode</span>
-            <span className="text-[9px] text-[var(--text-dim)] normal-case font-normal">
+          <div className="rounded-lg border border-status-warn/40 bg-status-warn/10 p-3 flex flex-col gap-0.5">
+            <span className="text-xs font-mono uppercase font-bold text-status-warn">
+              Offline Fixture Mode
+            </span>
+            <span className="text-xs text-muted-foreground">
               Database workspace required to persist notes (in-memory only).
             </span>
           </div>
         )}
 
         {error && (
-          <div className="p-2 border border-red-500/40 bg-red-500/10 text-red-500 text-[11px]">
+          <div
+            role="alert"
+            className="rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive"
+          >
             {error}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-3">
-          <div>
-            <label className="block text-[10px] uppercase text-[var(--text-dim)] mb-1">
+        <form onSubmit={(e) => void handleSubmit(e)} className="space-y-3.5">
+          <div className="space-y-1">
+            <label
+              htmlFor="note-composer-title"
+              className="block text-xs font-mono uppercase tracking-wider text-muted-foreground"
+            >
               Note Title
             </label>
             <input
+              id="note-composer-title"
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Replication check note"
               maxLength={256}
-              className="w-full border border-[var(--border-primary)] bg-[var(--bg-primary)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] outline-none focus:border-amber-500"
+              className="w-full rounded-lg border border-input bg-secondary/50 px-3 py-2 text-sm text-foreground outline-none focus:border-ring focus:ring-2 focus:ring-ring/20"
               autoFocus
             />
           </div>
 
-          <div>
-            <label className="block text-[10px] uppercase text-[var(--text-dim)] mb-1">
+          <div className="space-y-1">
+            <label
+              htmlFor="note-composer-body"
+              className="block text-xs font-mono uppercase tracking-wider text-muted-foreground"
+            >
               Body / Annotation
             </label>
             <textarea
+              id="note-composer-body"
               value={body}
               onChange={(e) => setBody(e.target.value)}
               placeholder="Write observations, discrepancies or notes..."
               rows={4}
               maxLength={10000}
-              className="w-full border border-[var(--border-primary)] bg-[var(--bg-primary)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] outline-none focus:border-amber-500 resize-y"
+              className="w-full rounded-lg border border-input bg-secondary/50 px-3 py-2 text-sm text-foreground outline-none focus:border-ring focus:ring-2 focus:ring-ring/20 resize-y"
             />
           </div>
 
-          <div>
-            <label className="block text-[10px] uppercase text-[var(--text-dim)] mb-1">
+          <div className="space-y-2">
+            <label className="block text-xs font-mono uppercase tracking-wider text-muted-foreground">
               Tags & Categories
             </label>
-            <div className="flex gap-1.5 mb-2 flex-wrap">
-              {tags.map((t) => (
-                <span
-                  key={t.label}
-                  className={`inline-flex items-center gap-1 px-1.5 py-0.5 border text-[10px] font-mono ${
-                    t.category === 'topic'
-                      ? 'border-indigo-500/40 bg-indigo-500/10 text-indigo-400'
-                      : t.category === 'importance'
-                      ? 'border-amber-500/40 bg-amber-500/10 text-amber-400 font-bold'
-                      : 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400'
-                  }`}
-                >
-                  <span className="text-[8px] opacity-70 uppercase">{t.category}:</span>
-                  <span>{t.label}</span>
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveTag(t.label)}
-                    className="hover:text-red-400 ml-0.5"
+            {tags.length > 0 && (
+              <div className="flex gap-1.5 flex-wrap">
+                {tags.map((t) => (
+                  <Badge
+                    key={t.label}
+                    variant={
+                      t.category === 'importance'
+                        ? 'warning'
+                        : t.category === 'topic'
+                          ? 'brand'
+                          : 'success'
+                    }
                   >
-                    ×
-                  </button>
-                </span>
-              ))}
-            </div>
+                    <span className="uppercase opacity-75">{t.category}:</span>
+                    <span>{t.label}</span>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveTag(t.label)}
+                      className="ml-0.5 hover:opacity-75 cursor-pointer"
+                      aria-label={`Remove tag ${t.label}`}
+                    >
+                      ×
+                    </button>
+                  </Badge>
+                ))}
+              </div>
+            )}
 
-            <div className="flex gap-1">
+            <div className="flex gap-1.5">
               <select
                 value={newTagCategory}
                 onChange={(e) => setNewTagCategory(e.target.value as TagCategory)}
-                className="border border-[var(--border-primary)] bg-[var(--bg-primary)] px-2 py-1 text-[11px] text-[var(--text-primary)] outline-none"
+                className="rounded-lg border border-input bg-secondary/50 px-2.5 py-1.5 text-xs text-foreground outline-none"
               >
                 <option value="topic">Topic</option>
                 <option value="source_type">Source Type</option>
@@ -188,22 +208,23 @@ export const NoteComposerModal: React.FC<NoteComposerModalProps> = ({
                   }
                 }}
                 placeholder="tag-label"
-                className="flex-1 border border-[var(--border-primary)] bg-[var(--bg-primary)] px-2 py-1 text-[11px] text-[var(--text-primary)] outline-none focus:border-amber-500"
+                className="flex-1 rounded-lg border border-input bg-secondary/50 px-3 py-1.5 text-xs font-mono text-foreground outline-none focus:border-ring"
               />
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => handleAddTag()}
-                className="border border-[var(--border-primary)] bg-[var(--bg-surface-hover)] px-2.5 py-1 text-[11px] uppercase hover:border-amber-500 hover:text-amber-500 transition"
+                aria-label="Add tag"
               >
-                <Plus className="h-3 w-3" />
-              </button>
+                <Plus className="size-3.5" />
+              </Button>
             </div>
 
-            {/* Existing tag suggestions */}
             {existingTags.length > 0 && (
-              <div className="mt-2 text-[10px] text-[var(--text-dim)]">
-                <span className="mr-1">Suggestions:</span>
-                <div className="inline-flex gap-1 flex-wrap mt-1">
+              <div className="pt-1 text-xs text-muted-foreground">
+                <span className="mr-1.5">Suggestions:</span>
+                <div className="inline-flex gap-1.5 flex-wrap mt-1">
                   {existingTags
                     .filter((et) => !tags.some((t) => t.label === et.label))
                     .slice(0, 8)
@@ -212,7 +233,7 @@ export const NoteComposerModal: React.FC<NoteComposerModalProps> = ({
                         key={et.label}
                         type="button"
                         onClick={() => handleAddTag(et.label, et.category)}
-                        className="px-1.5 py-0.5 border border-[var(--border-primary)] bg-[var(--bg-primary)] hover:border-amber-500 transition text-[9px]"
+                        className="rounded-md border border-border bg-secondary/50 px-2 py-0.5 font-mono text-xs hover:border-brand hover:text-brand transition-colors cursor-pointer"
                       >
                         +{et.label}
                       </button>
@@ -222,22 +243,13 @@ export const NoteComposerModal: React.FC<NoteComposerModalProps> = ({
             )}
           </div>
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-[var(--border-primary)]">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={isSubmitting}
-              className="px-3 py-1.5 border border-[var(--border-primary)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] transition uppercase"
-            >
+          <div className="flex justify-end gap-2 pt-3 border-t border-border">
+            <Button type="button" variant="outline" size="sm" onClick={onClose} disabled={isSubmitting}>
               Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="px-4 py-1.5 bg-amber-500 text-black font-bold uppercase hover:bg-amber-400 transition"
-            >
+            </Button>
+            <Button type="submit" size="sm" disabled={isSubmitting}>
               {isSubmitting ? 'Creating…' : 'Create Note'}
-            </button>
+            </Button>
           </div>
         </form>
       </div>

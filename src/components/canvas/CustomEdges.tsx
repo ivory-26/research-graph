@@ -86,7 +86,7 @@ export const CustomEvidenceEdge: React.FC<EdgeProps> = ({
 
   return (
     <g
-      className="react-flow__edge-group cursor-pointer"
+      className="cursor-pointer"
       onMouseEnter={() => setIsEdgeHovered(true)}
       onMouseLeave={() => setIsEdgeHovered(false)}
       onClick={() => {
@@ -142,15 +142,15 @@ export const CustomEvidenceEdge: React.FC<EdgeProps> = ({
             }}
           >
             <div
-              className={`flex items-center gap-1 font-mono text-[9px] px-2 py-0.5 rounded-none shadow-xl border transition-all duration-150 ${
+              className={`flex items-center gap-1.5 font-mono text-xs px-2 py-0.5 rounded-md shadow-xl border transition-all duration-150 ${
                 isLineageActive || isEdgeHovered
-                  ? 'bg-[var(--bg-surface)] text-[#f97316] border-[#f97316] ring-1 ring-[#f97316]/40'
-                  : 'bg-[var(--bg-surface)] text-[var(--text-muted)] border-[var(--border-primary)]'
+                  ? 'bg-card text-brand border-brand ring-1 ring-brand/40'
+                  : 'bg-card text-muted-foreground border-border'
               }`}
             >
               <span className="uppercase tracking-wider font-semibold">{displayLabel}</span>
               {confidence && (
-                <span className="text-[8px] opacity-80 font-mono text-[var(--text-dim)]">
+                <span className="opacity-80 font-mono text-muted-foreground">
                   {Math.round(confidence * 100)}%
                 </span>
               )}

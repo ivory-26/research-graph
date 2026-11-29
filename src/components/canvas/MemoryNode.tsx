@@ -188,8 +188,9 @@ export const MemoryNode: React.FC<NodeProps> = ({ id, data, selected }) => {
 
   return (
     <div
-      className={`memory-node-wrapper relative flex items-center justify-center select-none cursor-pointer transition-opacity duration-200 ${isDimmed ? 'opacity-20 filter blur-[0.2px]' : 'opacity-100'
-        } ${isSelected ? 'z-40' : isHovered ? 'z-40' : isHighlighted ? 'z-30' : 'z-20'}`}
+      className={`memory-node-wrapper relative flex items-center justify-center select-none cursor-pointer transition-opacity duration-200 ${
+        isDimmed ? 'opacity-20' : 'opacity-100'
+      } ${isSelected ? 'z-40' : isHovered ? 'z-40' : isHighlighted ? 'z-30' : 'z-20'}`}
       onMouseEnter={() => {
         setIsHovered(true);
         if (typeof data?.onNodeHover === 'function') {
@@ -284,15 +285,13 @@ export const MemoryNode: React.FC<NodeProps> = ({ id, data, selected }) => {
 
       {/* Collision-Aware Compact Label (Never renders across node circles) */}
       {shouldRenderLabel && (
-        <div
-          className="absolute pointer-events-none transition-opacity duration-200 text-center z-30 top-[calc(100%+6px)]"
-          style={{ width: 'max-content', maxWidth: '130px' }}
-        >
+        <div className="absolute pointer-events-none transition-opacity duration-200 text-center z-30 top-full mt-1.5 w-max max-w-32.5">
           <div
-            className={`px-2 py-0.5 font-mono text-[9px] font-medium rounded-none backdrop-blur-md shadow-md border truncate leading-tight transition-colors ${isSelected
-              ? 'bg-[var(--bg-surface)] border-[#f97316] text-[#f97316] font-bold ring-1 ring-[#f97316]/40'
-              : 'bg-[var(--bg-surface)]/95 border-[var(--border-primary)] text-[var(--text-secondary)]'
-              }`}
+            className={`px-2 py-0.5 font-mono text-2xs font-medium rounded-md backdrop-blur-md shadow-md border truncate leading-tight transition-colors ${
+              isSelected
+                ? 'bg-card border-brand text-brand font-bold ring-1 ring-brand/40'
+                : 'bg-card/95 border-border text-secondary-foreground'
+            }`}
           >
             {title}
           </div>
@@ -301,15 +300,9 @@ export const MemoryNode: React.FC<NodeProps> = ({ id, data, selected }) => {
 
       {/* Unified Tooltip on Direct Hover (Reveals complete title & connection metadata) */}
       {isHovered && (
-        <div
-          className="absolute bottom-[calc(100%+10px)] left-1/2 -translate-x-1/2 z-50 pointer-events-none whitespace-nowrap animate-fade-in"
-          style={{ width: 'max-content' }}
-        >
+        <div className="absolute bottom-full mb-2.5 left-1/2 -translate-x-1/2 z-50 pointer-events-none whitespace-nowrap w-max animate-fade-in">
           <div
-            className={`flex flex-col gap-1 px-2.5 py-1.5 border shadow-2xl backdrop-blur-xl rounded-none ${isDark
-              ? 'bg-[#08090b]/98 border-[#1e2229] text-[var(--text-primary)]'
-              : 'bg-white/98 border-slate-200 text-slate-800 shadow-xl'
-              }`}
+            className="flex flex-col gap-1 px-2.5 py-1.5 border shadow-2xl backdrop-blur-xl rounded-xl bg-popover/95 border-border text-popover-foreground"
             style={{ borderLeft: `3px solid ${theme.color}` }}
           >
             <div className="flex items-center gap-2">
@@ -318,31 +311,31 @@ export const MemoryNode: React.FC<NodeProps> = ({ id, data, selected }) => {
                 style={{ backgroundColor: theme.color, boxShadow: `0 0 6px ${theme.color}` }}
               />
               <span
-                className="font-mono text-[9px] uppercase tracking-wider font-bold"
+                className="font-mono text-2xs uppercase tracking-wider font-bold"
                 style={{ color: theme.color }}
               >
                 {sublabel}
               </span>
-              <span className="font-mono text-[8px] text-[var(--text-dim)] border-l border-[var(--border-primary)] pl-2">
+              <span className="font-mono text-2xs text-muted-foreground border-l border-border pl-2">
                 {degree} {degree === 1 ? 'edge' : 'edges'}
               </span>
             </div>
-            <div className="text-[11px] font-semibold text-[var(--text-primary)] max-w-xs truncate font-mono">
+            <div className="text-xs font-semibold text-popover-foreground max-w-xs truncate font-mono">
               {title}
             </div>
             {nodeTags.length > 0 && (
-              <div className="flex gap-1 flex-wrap pt-1 border-t border-[var(--border-primary)]">
+              <div className="flex gap-1 flex-wrap pt-1 border-t border-border">
                 {nodeTags.map((t) => (
                   <span
                     key={t.label}
-                    className={`px-1 py-0.2 text-[8px] font-mono ${
+                    className={`px-1.5 py-0.5 rounded-sm text-2xs font-mono ${
                       t.category === 'topic'
-                        ? 'border border-indigo-500/40 bg-indigo-500/20 text-indigo-300'
+                        ? 'border border-indigo-500/40 bg-indigo-500/15 text-indigo-400'
                         : t.category === 'importance'
                         ? ['p0', 'critical', 'high', 'p1'].includes(t.label.toLowerCase())
-                          ? 'border border-red-500/40 bg-red-500/20 text-red-300 font-bold'
-                          : 'border border-amber-500/40 bg-amber-500/20 text-amber-300 font-bold'
-                        : 'border border-emerald-500/40 bg-emerald-500/20 text-emerald-300'
+                          ? 'border border-red-500/40 bg-red-500/15 text-red-400 font-bold'
+                          : 'border border-amber-500/40 bg-amber-500/15 text-amber-400 font-bold'
+                        : 'border border-emerald-500/40 bg-emerald-500/15 text-emerald-400'
                     }`}
                   >
                     #{t.label}
