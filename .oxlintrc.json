@@ -1,0 +1,72 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "jsPlugins": ["@shadcn/lint"],
+  "ignorePatterns": [
+    ".output/**",
+    ".nitro/**",
+    "dist/**",
+    "src/routeTree.gen.ts",
+    "src/routes/api/**",
+    "src/server/**",
+    "src/db/**",
+    "src/shared/**",
+    "src/utils/**",
+    "scripts/**",
+    "src/**/*.test.ts",
+    "src/**/*.test.tsx",
+    "src/components/dither-kit/**",
+    "src/components/react-bits/**"
+  ],
+  "settings": {
+    "shadcn": {
+      "ui": "@/components/ui",
+      "note": "Use semantic tokens in src/styles.css and UI primitives in src/components/ui/."
+    }
+  },
+  "rules": {
+    "shadcn/no-restyle": [
+      "error",
+      {
+        "allow": ["layout"],
+        "contracts": [
+          { "pattern": "^CardTitle$", "allow": ["layout", "typography"] },
+          { "pattern": "^CardDescription$", "allow": ["layout", "typography"] },
+          { "pattern": "^CardContent$", "allow": ["layout", "spacing"] },
+          { "pattern": "^CardHeader$", "allow": ["layout", "spacing"] },
+          { "pattern": "^CardFooter$", "allow": ["layout", "spacing"] },
+          { "pattern": "^Badge$", "allow": ["layout"] }
+        ]
+      }
+    ],
+    "shadcn/no-arbitrary-values": "error",
+    "shadcn/no-inline-styles": "error",
+    "shadcn/no-unknown-classes": "error",
+    "shadcn/require-static-classes": "error"
+  },
+  "overrides": [
+    {
+      "files": ["src/components/ui/**"],
+      "rules": {
+        "shadcn/no-restyle": "off",
+        "shadcn/no-arbitrary-values": "off",
+        "shadcn/no-unknown-classes": "off",
+        "shadcn/require-static-classes": "off"
+      }
+    },
+    {
+      "files": [
+        "src/components/canvas/**",
+        "src/components/layout/**",
+        "src/components/modals/**",
+        "src/components/panels/**",
+        "src/routes/**"
+      ],
+      "rules": {
+        "shadcn/no-arbitrary-values": "warn",
+        "shadcn/no-inline-styles": "warn",
+        "shadcn/no-unknown-classes": "warn",
+        "shadcn/require-static-classes": "warn"
+      }
+    }
+  ]
+}
