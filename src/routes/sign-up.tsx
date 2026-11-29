@@ -118,11 +118,11 @@ function SignUpPage() {
         <Card>
           <CardHeader className="pb-5">
             <div className="flex items-center gap-3">
-              <div className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-brand/35 bg-brand-muted text-brand">
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-machined border border-brand/35 bg-brand-muted text-brand">
                 <ShieldCheck className="size-5" />
               </div>
               <div>
-                <CardTitle className="text-lg font-bold tracking-tight">
+                <CardTitle className="font-serif text-2xl font-semibold tracking-tight">
                   ResearchGraph
                 </CardTitle>
                 <CardDescription className="text-xs">
@@ -138,7 +138,7 @@ function SignUpPage() {
             {errorMessage && (
               <div
                 role="alert"
-                className="flex items-center gap-2 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive"
+                className="flex items-center gap-2 rounded-specimen border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive"
               >
                 <AlertCircle className="size-4 shrink-0" />
                 <span>{errorMessage}</span>
@@ -146,7 +146,7 @@ function SignUpPage() {
             )}
 
             {verificationNotice && (
-              <div className="rounded-lg border border-status-ok/40 bg-status-ok/10 p-3 text-xs text-foreground space-y-2">
+              <div className="rounded-specimen border border-status-ok/40 bg-status-ok/10 p-3 text-xs text-foreground space-y-2">
                 <div>{verificationNotice}</div>
                 <Link
                   to="/sign-in"
@@ -203,7 +203,7 @@ function SignUpPage() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Dr. Claude Shannon"
-                  className="w-full rounded-lg border border-input bg-secondary/50 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/20 focus:outline-none transition-colors"
+                  className="w-full rounded-machined border border-input bg-secondary/50 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/20 focus:outline-none transition-colors"
                 />
               </div>
 
@@ -223,7 +223,7 @@ function SignUpPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="shannon@bell-labs.com"
-                  className="w-full rounded-lg border border-input bg-secondary/50 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/20 focus:outline-none transition-colors"
+                  className="w-full rounded-machined border border-input bg-secondary/50 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/20 focus:outline-none transition-colors"
                 />
               </div>
 
@@ -244,7 +244,7 @@ function SignUpPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
-                  className="w-full rounded-lg border border-input bg-secondary/50 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/20 focus:outline-none transition-colors"
+                  className="w-full rounded-machined border border-input bg-secondary/50 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/20 focus:outline-none transition-colors"
                 />
               </div>
 

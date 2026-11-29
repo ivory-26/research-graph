@@ -15,8 +15,7 @@ import type { AgentTaskStatus, TaskKind } from '../../shared/types';
 import { LivePipelineTimeline } from './LivePipelineTimeline';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
-import { Separator } from '../ui/separator';
+import { RegistrationCrosshair } from '../ui/registration-crosshair';
 import { cn } from '../../lib/utils';
 
 interface AgentMonitorPageProps {
@@ -83,7 +82,7 @@ export const AgentMonitorPage: React.FC<AgentMonitorPageProps> = ({
     return (
       <div className="space-y-0">
         <div className="max-w-7xl mx-auto px-6 pt-6">
-          <div className="rounded-xl border border-dashed border-border bg-card px-4 py-3 text-xs text-muted-foreground">
+          <div className="rounded-specimen border border-dashed border-border bg-card px-4 py-3 text-xs text-muted-foreground">
             <span className="font-mono uppercase text-xs font-bold tracking-wider text-foreground mr-2">
               Fixture workspace · offline demo
             </span>
@@ -123,115 +122,112 @@ const DemoAgentMonitorPage: React.FC = () => {
 
   return (
     <div className="mx-auto max-w-7xl p-6 space-y-6 animate-fade-in">
-      <div className="rounded-xl border border-status-warn/40 bg-status-warn/10 px-4 py-2.5 text-xs text-foreground">
-        <strong className="font-bold">Demo fixture · not measured.</strong> The tasks, latencies and
-        costs below are a recorded fixture, not rows from a database workspace.
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-4">
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="font-serif text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
+              Agent Monitor
+            </h1>
+            <Badge variant="warning">Demo fixture · not measured</Badge>
+          </div>
+          <p className="text-sm text-muted-foreground">
+            Tasks, latencies, and costs below reflect the recorded fixture, not live database rows.
+          </p>
+        </div>
       </div>
 
-      {/* 3 KPI Cards */}
-      <NumberFlowGroup>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Card>
-            <CardHeader className="pb-2">
-              <CardDescription className="text-xs font-mono uppercase tracking-wider">
+      {/* Architectural Hairline Telemetry Grid */}
+      <div className="relative border border-border bg-card rounded-specimen">
+        <RegistrationCrosshair className="absolute -top-1 -left-1 z-10" />
+        <RegistrationCrosshair className="absolute -top-1 -right-1 z-10" />
+        <RegistrationCrosshair className="absolute -bottom-1 -left-1 z-10" />
+        <RegistrationCrosshair className="absolute -bottom-1 -right-1 z-10" />
+
+        {/* 3 KPI Cells */}
+        <NumberFlowGroup>
+          <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-border border-b border-border">
+            <div className="p-5 sm:p-6">
+              <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
                 Pipeline Status
-              </CardDescription>
-              <CardTitle className="text-2xl font-extrabold font-mono">
-                <span className="text-status-ok">IDLE</span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-xs text-muted-foreground">No active execution</p>
-            </CardContent>
-          </Card>
+              </div>
+              <div className="mt-2 text-2xl font-bold font-mono text-status-ok">IDLE</div>
+              <p className="mt-1 text-xs text-muted-foreground">No active execution</p>
+            </div>
 
-          <Card>
-            <CardHeader className="pb-2">
-              <CardDescription className="text-xs font-mono uppercase tracking-wider">
+            <div className="p-5 sm:p-6">
+              <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
                 Agent Tasks
-              </CardDescription>
-              <CardTitle className="text-2xl font-extrabold font-mono tabular-nums">
+              </div>
+              <div className="mt-2 text-2xl font-bold font-mono tabular-nums text-foreground">
                 <NumberFlow value={totalTasks} respectMotionPreference willChange />
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-xs text-muted-foreground">Recorded attempts in demo fixture</p>
-            </CardContent>
-          </Card>
+              </div>
+              <p className="mt-1 text-xs text-muted-foreground">Recorded attempts in demo fixture</p>
+            </div>
 
-          <Card>
-            <CardHeader className="pb-2">
+            <div className="p-5 sm:p-6">
               <div className="flex items-center justify-between gap-2">
-                <CardDescription className="text-xs font-mono uppercase tracking-wider">
+                <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
                   Avg Latency
-                </CardDescription>
+                </span>
                 <Badge variant="brand">PREVIEW</Badge>
               </div>
-              <CardTitle className="text-2xl font-extrabold font-mono tabular-nums">
-                <span className="text-brand">
-                  <NumberFlow
-                    value={avgLatency}
-                    suffix="s"
-                    format={{ minimumFractionDigits: 1, maximumFractionDigits: 1 }}
-                    respectMotionPreference
-                    willChange
-                  />
-                </span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-xs text-muted-foreground">Mean task duration in demo fixture</p>
-            </CardContent>
-          </Card>
-        </div>
-      </NumberFlowGroup>
+              <div className="mt-2 text-2xl font-bold font-mono tabular-nums text-brand">
+                <NumberFlow
+                  value={avgLatency}
+                  suffix="s"
+                  format={{ minimumFractionDigits: 1, maximumFractionDigits: 1 }}
+                  respectMotionPreference
+                  willChange
+                />
+              </div>
+              <p className="mt-1 text-xs text-muted-foreground">Mean task duration in demo fixture</p>
+            </div>
+          </div>
+        </NumberFlowGroup>
 
-      {/* Pipeline & Seeded Spec */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Research Pipeline</CardTitle>
-            <CardDescription className="text-xs">
-              Configured agent execution stages
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-3.5">
-            {[
-              {
-                name: 'Source ingestion agent',
-                desc: 'Extract and normalize PDF content with unpdf',
-                status: 'STANDBY' as const,
-                tone: 'bg-status-ok',
-              },
-              {
-                name: 'Claim extraction agent',
-                desc: 'Identify testable empirical research claims',
-                status: 'STANDBY' as const,
-                tone: 'bg-status-ok',
-              },
-              {
-                name: 'Evidence validation agent',
-                desc: 'Verify verbatim quotes and chunk anchors',
-                status: 'STANDBY' as const,
-                tone: 'bg-status-ok',
-              },
-              {
-                name: 'Experiment planner',
-                desc: 'Generate an experiment specification',
-                status: 'WAITING' as const,
-                tone: 'bg-brand',
-              },
-              {
-                name: 'Sandbox runner',
-                desc: 'Execute approved Python script in E2B',
-                status: 'WAITING' as const,
-                tone: 'bg-muted-foreground',
-              },
-            ].map((stage, idx, arr) => (
-              <div key={stage.name}>
-                <div className="flex items-center justify-between gap-3">
+        {/* Pipeline & Seeded Spec */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-border">
+          <div className="p-5 sm:p-6 space-y-4">
+            <div>
+              <h2 className="text-base font-semibold text-foreground">Research Pipeline</h2>
+              <p className="text-xs text-muted-foreground">Configured agent execution stages</p>
+            </div>
+            <div className="divide-y divide-border border-t border-border">
+              {[
+                {
+                  name: 'Source ingestion agent',
+                  desc: 'Extract and normalize PDF content with unpdf',
+                  status: 'STANDBY' as const,
+                  tone: 'bg-status-ok',
+                },
+                {
+                  name: 'Claim extraction agent',
+                  desc: 'Identify testable empirical research claims',
+                  status: 'STANDBY' as const,
+                  tone: 'bg-status-ok',
+                },
+                {
+                  name: 'Evidence validation agent',
+                  desc: 'Verify verbatim quotes and chunk anchors',
+                  status: 'STANDBY' as const,
+                  tone: 'bg-status-ok',
+                },
+                {
+                  name: 'Experiment planner',
+                  desc: 'Generate an experiment specification',
+                  status: 'WAITING' as const,
+                  tone: 'bg-brand',
+                },
+                {
+                  name: 'Sandbox runner',
+                  desc: 'Execute approved Python script in E2B',
+                  status: 'WAITING' as const,
+                  tone: 'bg-muted-foreground',
+                },
+              ].map((stage) => (
+                <div key={stage.name} className="flex items-center justify-between gap-3 py-3">
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className={cn('size-2.5 rounded-full shrink-0', stage.tone)} />
+                    <span className={cn('size-2 rounded-specimen shrink-0', stage.tone)} />
                     <div className="min-w-0">
                       <div className="text-sm font-medium text-foreground">{stage.name}</div>
                       <div className="text-xs text-muted-foreground">{stage.desc}</div>
@@ -241,26 +237,25 @@ const DemoAgentMonitorPage: React.FC = () => {
                     {stage.status}
                   </Badge>
                 </div>
-                {idx < arr.length - 1 && <Separator className="mt-3.5" />}
-              </div>
-            ))}
-          </CardContent>
-        </Card>
+              ))}
+            </div>
+          </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Recorded Seed Task · extract_claims</CardTitle>
-            <CardDescription className="text-xs">
-              The seeded workspace records Meta&apos;s Contributor model; application runtime stays on
-              gemini-3.8-flash.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
+          <div className="p-5 sm:p-6 space-y-4">
+            <div>
+              <h2 className="text-base font-semibold text-foreground">
+                Recorded Seed Task · extract_claims
+              </h2>
+              <p className="text-xs text-muted-foreground">
+                Seeded record uses Contributor model; runtime runs on gemini-3.8-flash.
+              </p>
+            </div>
+
             <div className="space-y-1.5">
               <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
                 Task Input Spec
               </div>
-              <pre className="rounded-lg border border-border bg-secondary/40 p-3 text-xs font-mono text-foreground overflow-x-auto leading-relaxed">
+              <pre className="rounded-specimen border border-border bg-secondary/30 p-3 text-xs font-mono text-foreground overflow-x-auto leading-relaxed">
                 {`source_ids: ["src-1"]
 strategy: "sectioned"
 model: "muse-spark-1.3-contributor"
@@ -273,25 +268,23 @@ max_attempts: 2`}
                 Task Output Spec
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed">
-                Candidate claim extraction and evidence passage linking. Verbatim quote validation
-                requires 100% exact substring match against chunk anchors (e.g. chunk-1).
+                Candidate claim extraction with 100% verbatim substring validation against chunk
+                anchors (e.g. chunk-1).
               </p>
             </div>
 
-            <Separator />
-
-            <div className="space-y-2 text-xs">
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Status:</span>
+            <div className="border-t border-border divide-y divide-border text-xs">
+              <div className="flex justify-between items-center py-2.5">
+                <span className="text-muted-foreground">Status</span>
                 <Badge variant="secondary">STANDBY</Badge>
               </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Reproduction Mode:</span>
+              <div className="flex justify-between items-center py-2.5">
+                <span className="text-muted-foreground">Reproduction Mode</span>
                 <strong className="text-foreground font-mono">adapted</strong>
               </div>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -371,70 +364,54 @@ function KpiCards({ summary }: { summary: AgentTaskOverview }) {
 
   return (
     <NumberFlowGroup>
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription className="text-xs font-mono uppercase tracking-wider">
-              AGENT TASKS
-            </CardDescription>
-            <CardTitle className="text-2xl font-extrabold font-mono tabular-nums">
-              <NumberFlow value={summary.totalTasks} respectMotionPreference willChange />
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-xs text-muted-foreground">{breakdown}</p>
-          </CardContent>
-        </Card>
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 border border-border bg-card rounded-specimen divide-y md:divide-y-0 md:divide-x divide-border">
+        <div className="p-5">
+          <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
+            AGENT TASKS
+          </div>
+          <div className="mt-2 text-2xl font-bold font-mono tabular-nums text-foreground">
+            <NumberFlow value={summary.totalTasks} respectMotionPreference willChange />
+          </div>
+          <p className="mt-1 text-xs text-muted-foreground">{breakdown}</p>
+        </div>
 
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription className="text-xs font-mono uppercase tracking-wider">
-              AVG LATENCY
-            </CardDescription>
-            <CardTitle className="text-2xl font-extrabold font-mono tabular-nums">
-              <span className="text-brand">{formatLatency(summary.avgLatencyMs)}</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-xs text-muted-foreground">
-              {summary.latencySamples > 0
-                ? `Mean over ${summary.latencySamples} timed task${summary.latencySamples === 1 ? '' : 's'}`
-                : 'No latency recorded'}
-            </p>
-          </CardContent>
-        </Card>
+        <div className="p-5">
+          <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
+            AVG LATENCY
+          </div>
+          <div className="mt-2 text-2xl font-bold font-mono tabular-nums text-brand">
+            {formatLatency(summary.avgLatencyMs)}
+          </div>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {summary.latencySamples > 0
+              ? `Mean over ${summary.latencySamples} timed task${summary.latencySamples === 1 ? '' : 's'}`
+              : 'No latency recorded'}
+          </p>
+        </div>
 
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription className="text-xs font-mono uppercase tracking-wider">
-              ESTIMATED COST
-            </CardDescription>
-            <CardTitle className="text-2xl font-extrabold font-mono tabular-nums">
-              {formatCost(summary.totalCostUsd, summary.costSamples)}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-xs text-muted-foreground">
-              Sum of recorded cost_usd · estimate, not billing
-            </p>
-          </CardContent>
-        </Card>
+        <div className="p-5">
+          <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
+            ESTIMATED COST
+          </div>
+          <div className="mt-2 text-2xl font-bold font-mono tabular-nums text-foreground">
+            {formatCost(summary.totalCostUsd, summary.costSamples)}
+          </div>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Sum of recorded cost_usd · estimate only
+          </p>
+        </div>
 
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription className="text-xs font-mono uppercase tracking-wider">
-              MODELS OBSERVED
-            </CardDescription>
-            <CardTitle className="text-2xl font-extrabold font-mono tabular-nums">
-              <NumberFlow value={summary.models.length} respectMotionPreference willChange />
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-xs text-muted-foreground break-words">
-              {summary.models.length > 0 ? summary.models.join(' · ') : 'No model recorded'}
-            </p>
-          </CardContent>
-        </Card>
+        <div className="p-5">
+          <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
+            MODELS OBSERVED
+          </div>
+          <div className="mt-2 text-2xl font-bold font-mono tabular-nums text-foreground">
+            <NumberFlow value={summary.models.length} respectMotionPreference willChange />
+          </div>
+          <p className="mt-1 text-xs text-muted-foreground break-words">
+            {summary.models.length > 0 ? summary.models.join(' · ') : 'No model recorded'}
+          </p>
+        </div>
       </div>
     </NumberFlowGroup>
   );
@@ -448,164 +425,147 @@ function KindTable({
   onSelectTask: (taskId: string) => void;
 }) {
   return (
-    <Card>
-      <CardHeader className="pb-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <CardTitle className="text-base">Agent Tasks by Kind</CardTitle>
-          <span className="text-xs font-mono text-muted-foreground">
-            {summaries.length} kind{summaries.length === 1 ? '' : 's'} · click a row for latest task
-          </span>
-        </div>
-      </CardHeader>
+    <div className="p-5 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-base font-semibold text-foreground">Agent Tasks by Kind</h2>
+        <span className="text-xs font-mono text-muted-foreground">
+          {summaries.length} kind{summaries.length === 1 ? '' : 's'} · click row for detail
+        </span>
+      </div>
 
-      <CardContent>
-        {summaries.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-border bg-secondary/30 p-6 text-center space-y-1">
-            <div className="text-sm font-semibold text-foreground">No agent tasks yet</div>
-            <p className="text-xs text-muted-foreground">
-              Every model call writes exactly one agent_tasks row, including failures. Rows appear
-              here after the first ingestion or pipeline run.
-            </p>
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs font-mono">
-              <thead>
-                <tr className="border-b border-border text-xs text-muted-foreground uppercase tracking-wider">
-                  <th className="pb-2 font-medium">TASK KIND</th>
-                  <th className="pb-2 text-right font-medium">COUNT</th>
-                  <th className="pb-2 font-medium">LATEST STATUS</th>
-                  <th className="pb-2 font-medium">MODELS</th>
-                  <th className="pb-2 text-right font-medium">AVG LATENCY</th>
-                  <th className="pb-2 text-right font-medium">COST</th>
+      {summaries.length === 0 ? (
+        <div className="rounded-specimen border border-dashed border-border bg-secondary/25 p-6 text-center space-y-1">
+          <div className="text-sm font-semibold text-foreground">No agent tasks yet</div>
+          <p className="text-xs text-muted-foreground">
+            Rows appear after the first ingestion or pipeline run.
+          </p>
+        </div>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs font-mono tabular-nums">
+            <thead>
+              <tr className="border-b border-border text-xs text-muted-foreground uppercase tracking-wider">
+                <th className="pb-2 font-medium">TASK KIND</th>
+                <th className="pb-2 text-right font-medium">COUNT</th>
+                <th className="pb-2 font-medium">LATEST STATUS</th>
+                <th className="pb-2 font-medium">MODELS</th>
+                <th className="pb-2 text-right font-medium">AVG LATENCY</th>
+                <th className="pb-2 text-right font-medium">COST</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {summaries.map((summary) => (
+                <tr
+                  key={summary.taskKind}
+                  onClick={() => {
+                    if (summary.latestTaskId) onSelectTask(summary.latestTaskId);
+                  }}
+                  className="cursor-pointer hover:bg-surface-hover transition-colors"
+                  title={`Show the latest ${summary.taskKind} task`}
+                >
+                  <td className="py-3 font-semibold text-foreground">{summary.taskKind}</td>
+                  <td className="py-3 text-right text-foreground">{summary.count}</td>
+                  <td className="py-3">
+                    <Badge variant={statusBadgeVariant(summary.latestStatus)}>
+                      {summary.latestStatus.toUpperCase()}
+                    </Badge>
+                  </td>
+                  <td className="py-3 text-muted-foreground">
+                    {summary.models.length > 0 ? summary.models.join(' · ') : '—'}
+                  </td>
+                  <td className="py-3 text-right text-muted-foreground">
+                    {formatLatency(summary.avgLatencyMs)}
+                  </td>
+                  <td className="py-3 text-right text-muted-foreground">
+                    {formatCost(summary.totalCostUsd, summary.costSamples)}
+                  </td>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {summaries.map((summary) => (
-                  <tr
-                    key={summary.taskKind}
-                    onClick={() => {
-                      if (summary.latestTaskId) onSelectTask(summary.latestTaskId);
-                    }}
-                    className="cursor-pointer hover:bg-surface-hover transition-colors"
-                    title={`Show the latest ${summary.taskKind} task`}
-                  >
-                    <td className="py-3 font-semibold text-foreground">{summary.taskKind}</td>
-                    <td className="py-3 text-right text-foreground tabular-nums">
-                      {summary.count}
-                    </td>
-                    <td className="py-3">
-                      <Badge variant={statusBadgeVariant(summary.latestStatus)}>
-                        {summary.latestStatus.toUpperCase()}
-                      </Badge>
-                    </td>
-                    <td className="py-3 text-muted-foreground">
-                      {summary.models.length > 0 ? summary.models.join(' · ') : '—'}
-                    </td>
-                    <td className="py-3 text-right text-muted-foreground tabular-nums">
-                      {formatLatency(summary.avgLatencyMs)}
-                    </td>
-                    <td className="py-3 text-right text-muted-foreground tabular-nums">
-                      {formatCost(summary.totalCostUsd, summary.costSamples)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <div className="pt-3 text-xs text-muted-foreground">
-              Latest status is read from each kind&apos;s most recent agent_tasks row.
-            </div>
-          </div>
-        )}
-      </CardContent>
-    </Card>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
   );
 }
 
 function TaskDetail({ task }: { task: AgentTaskRow | null }) {
   return (
-    <Card>
-      <CardHeader className="pb-3">
-        <CardTitle className="text-base">
-          {task ? `Task detail · ${task.taskKind}` : 'Task detail'}
-        </CardTitle>
-      </CardHeader>
+    <div className="p-5 space-y-4">
+      <h2 className="text-base font-semibold text-foreground">
+        {task ? `Task detail · ${task.taskKind}` : 'Task detail'}
+      </h2>
 
-      <CardContent className="space-y-4">
-        {task === null ? (
-          <div className="rounded-lg border border-dashed border-border bg-secondary/30 p-6 text-center space-y-1">
-            <div className="text-sm font-semibold text-foreground">No task selected</div>
-            <p className="text-xs text-muted-foreground">
-              Once agent_tasks rows exist, the latest attempt is shown here with its model, latency,
-              cost and run attribution.
-            </p>
+      {task === null ? (
+        <div className="rounded-specimen border border-dashed border-border bg-secondary/25 p-6 text-center space-y-1">
+          <div className="text-sm font-semibold text-foreground">No task selected</div>
+          <p className="text-xs text-muted-foreground">
+            Latest attempt telemetry appears here once agent_tasks rows exist.
+          </p>
+        </div>
+      ) : (
+        <>
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-sm font-bold text-foreground">{task.taskKind}</span>
+            <Badge variant={statusBadgeVariant(task.status)}>{task.status.toUpperCase()}</Badge>
+            <Badge variant="secondary">{task.strategyId}</Badge>
           </div>
-        ) : (
-          <>
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-sm font-bold text-foreground">{task.taskKind}</span>
-              <Badge variant={statusBadgeVariant(task.status)}>{task.status.toUpperCase()}</Badge>
-              <Badge variant="secondary">{task.strategyId}</Badge>
+
+          <div className="border-t border-border divide-y divide-border text-xs">
+            <div className="flex justify-between gap-4 py-2">
+              <span className="text-muted-foreground">Model</span>
+              <strong className="text-foreground font-mono text-right break-all">
+                {task.model ?? '—'}
+              </strong>
             </div>
-
-            <Separator />
-
-            <div className="space-y-2 text-xs">
-              <div className="flex justify-between gap-4">
-                <span className="text-muted-foreground">Model:</span>
-                <strong className="text-foreground font-mono text-right break-all">
-                  {task.model ?? '—'}
-                </strong>
-              </div>
-              <div className="flex justify-between gap-4">
-                <span className="text-muted-foreground">Latency:</span>
-                <strong className="text-foreground font-mono">
-                  {formatLatency(task.latencyMs)}
-                </strong>
-              </div>
-              <div className="flex justify-between gap-4">
-                <span className="text-muted-foreground">Cost:</span>
-                <strong className="text-foreground font-mono">
-                  {task.costUsd !== null ? `$${task.costUsd.toFixed(6)}` : '—'}
-                </strong>
-              </div>
-              <div className="flex justify-between gap-4">
-                <span className="text-muted-foreground">Run:</span>
-                <strong
-                  className="text-foreground font-mono text-right break-all"
-                  title={task.runId ?? undefined}
-                >
-                  {task.runLabel ?? task.runId ?? UNATTRIBUTED_RUN_LABEL}
-                </strong>
-              </div>
-              {task.runLabel && task.runId && (
-                <div className="flex justify-between gap-4">
-                  <span className="text-muted-foreground">Run ID:</span>
-                  <span className="text-muted-foreground font-mono text-right break-all">
-                    {task.runId}
-                  </span>
-                </div>
-              )}
-              <div className="flex justify-between gap-4">
-                <span className="text-muted-foreground">Recorded:</span>
-                <span className="text-muted-foreground font-mono text-right">
-                  {formatRecordedAt(task.createdAt)}
+            <div className="flex justify-between gap-4 py-2">
+              <span className="text-muted-foreground">Latency</span>
+              <strong className="text-foreground font-mono tabular-nums">
+                {formatLatency(task.latencyMs)}
+              </strong>
+            </div>
+            <div className="flex justify-between gap-4 py-2">
+              <span className="text-muted-foreground">Cost</span>
+              <strong className="text-foreground font-mono tabular-nums">
+                {task.costUsd !== null ? `$${task.costUsd.toFixed(6)}` : '—'}
+              </strong>
+            </div>
+            <div className="flex justify-between gap-4 py-2">
+              <span className="text-muted-foreground">Run</span>
+              <strong
+                className="text-foreground font-mono text-right break-all"
+                title={task.runId ?? undefined}
+              >
+                {task.runLabel ?? task.runId ?? UNATTRIBUTED_RUN_LABEL}
+              </strong>
+            </div>
+            {task.runLabel && task.runId && (
+              <div className="flex justify-between gap-4 py-2">
+                <span className="text-muted-foreground">Run ID</span>
+                <span className="text-muted-foreground font-mono text-right break-all">
+                  {task.runId}
                 </span>
               </div>
-            </div>
-
-            {task.error && (
-              <div className="space-y-1.5 pt-2 border-t border-border">
-                <div className="text-xs font-mono uppercase text-muted-foreground">Error</div>
-                <pre className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive font-mono overflow-x-auto whitespace-pre-wrap leading-relaxed">
-                  {task.error}
-                </pre>
-              </div>
             )}
-          </>
-        )}
-      </CardContent>
-    </Card>
+            <div className="flex justify-between gap-4 py-2">
+              <span className="text-muted-foreground">Recorded</span>
+              <span className="text-muted-foreground font-mono text-right tabular-nums">
+                {formatRecordedAt(task.createdAt)}
+              </span>
+            </div>
+          </div>
+
+          {task.error && (
+            <div className="space-y-1.5 pt-2 border-t border-border">
+              <div className="text-xs font-mono uppercase text-muted-foreground">Error</div>
+              <pre className="rounded-specimen border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive font-mono overflow-x-auto whitespace-pre-wrap leading-relaxed">
+                {task.error}
+              </pre>
+            </div>
+          )}
+        </>
+      )}
+    </div>
   );
 }
 
@@ -709,17 +669,15 @@ const LiveAgentMonitorPage: React.FC<Omit<AgentMonitorPageProps, 'isLive'>> = ({
       </div>
 
       {status === 'loading' ? (
-        <Card>
-          <CardContent className="p-10">
-            <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
-              <Loader2 className="size-4 animate-spin text-brand" />
-              <span>Loading agent_tasks rows from the database…</span>
-            </div>
-          </CardContent>
-        </Card>
+        <div className="rounded-specimen border border-border bg-card p-10">
+          <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+            <Loader2 className="size-4 animate-spin text-brand" />
+            <span>Loading agent_tasks rows from the database…</span>
+          </div>
+        </div>
       ) : status === 'error' ? (
         <div className="space-y-4">
-          <div className="flex items-start justify-between gap-2 rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-xs">
+          <div className="flex items-start justify-between gap-2 rounded-specimen border border-destructive/40 bg-destructive/10 p-4 text-xs">
             <div className="flex items-start gap-2.5">
               <AlertTriangle className="size-4 mt-0.5 text-destructive shrink-0" />
               <div>
@@ -739,20 +697,17 @@ const LiveAgentMonitorPage: React.FC<Omit<AgentMonitorPageProps, 'isLive'>> = ({
               <span>Retry</span>
             </Button>
           </div>
-          <Card>
-            <CardContent className="p-8">
-              <p className="text-center text-xs text-muted-foreground">
-                No values are shown because this page never substitutes fixture data for a live
-                workspace.
-              </p>
-            </CardContent>
-          </Card>
+          <div className="rounded-specimen border border-border bg-card p-8">
+            <p className="text-center text-xs text-muted-foreground">
+              No values shown; live workspace never substitutes fixture data.
+            </p>
+          </div>
         </div>
       ) : (
         <>
           <KpiCards summary={summary} />
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 lg:grid-cols-2 border border-border bg-card rounded-specimen divide-y lg:divide-y-0 lg:divide-x divide-border overflow-hidden">
             <KindTable summaries={kindSummaries} onSelectTask={setSelectedTaskId} />
             <TaskDetail task={selectedTask} />
           </div>

@@ -217,7 +217,7 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
           <div className="flex items-center gap-2">
             <Layers className="size-4 text-brand" />
             <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
-              WORKSPACE & VARIABLES
+              WORKSPACE &amp; VARIABLES
             </div>
           </div>
           {onClose && (
@@ -234,22 +234,21 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
           )}
         </div>
 
-        <p className="text-xs text-muted-foreground leading-relaxed">
-          Click any node or edge on the Research Graph to inspect verbatim source chunks, variable
-          definitions, or accept / reject lineage edges.
+        <p className="text-sm text-muted-foreground leading-relaxed">
+          Select any node or edge to inspect source chunks, variables, or review lineage.
         </p>
 
         {datasetNode && (
-          <div className="rounded-xl border border-border bg-secondary/40 p-3.5 space-y-2.5 font-mono text-xs">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-muted-foreground">Dataset:</span>
+          <div className="rounded-specimen border border-border bg-secondary/30 divide-y divide-border font-mono text-xs tabular-nums">
+            <div className="flex items-center justify-between gap-2 px-3.5 py-2.5">
+              <span className="text-muted-foreground">Dataset</span>
               <span className="text-right text-foreground font-semibold">
                 {datasetNode.data.name || datasetNode.title}
               </span>
             </div>
             {datasetNode.data.rows != null && (
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-muted-foreground">Dimensions:</span>
+              <div className="flex items-center justify-between gap-2 px-3.5 py-2.5">
+                <span className="text-muted-foreground">Dimensions</span>
                 <span className="text-foreground">
                   {datasetNode.data.rows} rows
                   {datasetNode.data.features != null && ` × ${datasetNode.data.features} features`}
@@ -257,8 +256,8 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
               </div>
             )}
             {datasetNode.data.noiseColumns && (
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-muted-foreground">Noise variables:</span>
+              <div className="flex items-center justify-between gap-2 px-3.5 py-2.5">
+                <span className="text-muted-foreground">Noise variables</span>
                 <span className="text-right text-foreground">{datasetNode.data.noiseColumns}</span>
               </div>
             )}
@@ -270,16 +269,21 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
             <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
               GRAPH NODES ({allNodes.length})
             </div>
-            <div className="flex flex-col gap-1.5 max-h-60 overflow-y-auto pr-1">
+            <div className="border border-border rounded-specimen divide-y divide-border max-h-60 overflow-y-auto bg-background">
               {allNodes.map((n) => (
                 <button
                   key={n.id}
                   type="button"
                   onClick={() => onSelectNode?.(n.id)}
-                  className="rounded-lg border border-border bg-background hover:border-border-strong hover:bg-surface-hover transition-colors p-2 text-left flex items-center justify-between text-xs cursor-pointer"
+                  className="w-full hover:bg-surface-hover transition-colors px-3 py-2 text-left flex items-center justify-between text-xs cursor-pointer"
                 >
                   <div className="flex items-center gap-2 truncate">
-                    <span className={cn('size-2 rounded-full shrink-0', NODE_DOT_CLASS[n.type] ?? 'bg-brand')} />
+                    <span
+                      className={cn(
+                        'size-2 rounded-specimen shrink-0',
+                        NODE_DOT_CLASS[n.type] ?? 'bg-brand',
+                      )}
+                    />
                     <span className="text-foreground truncate max-w-52">{n.title}</span>
                   </div>
                   <span className="text-xs font-mono uppercase text-muted-foreground ml-2 shrink-0">
@@ -366,25 +370,32 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
         </div>
 
         <div>
-          <h3 className="text-sm font-bold text-foreground leading-snug">{node.title}</h3>
-          <div className="text-xs text-muted-foreground font-mono mt-1 flex items-center gap-2">
+          <h3
+            className={cn(
+              'text-base font-semibold text-foreground leading-snug',
+              nodeType === 'source' && 'font-serif',
+            )}
+          >
+            {node.title}
+          </h3>
+          <div className="text-xs text-muted-foreground font-mono mt-1 flex items-center gap-2 tabular-nums">
             <span className="truncate">ID: {node.id}</span>
             <span>·</span>
             <span>{totalConnections} edges</span>
           </div>
         </div>
 
-        {/* Details Card */}
-        <div className="rounded-xl border border-border bg-secondary/30 p-3.5 space-y-2.5">
+        {/* Details Spec Plate */}
+        <div className="rounded-specimen border border-border bg-secondary/25 p-3.5 space-y-2.5">
           {node.data?.text && (
-            <div className="text-xs leading-relaxed text-foreground">{node.data.text}</div>
+            <div className="text-sm leading-relaxed text-foreground">{node.data.text}</div>
           )}
           {node.data?.summary && (
             <div className="text-xs leading-relaxed text-muted-foreground">{node.data.summary}</div>
           )}
           {node.data?.doi && (
             <div className="flex items-center justify-between text-xs font-mono border-t border-border pt-2">
-              <span className="text-muted-foreground">DOI:</span>
+              <span className="text-muted-foreground">DOI</span>
               <a
                 href={node.data.url || `https://doi.org/${node.data.doi}`}
                 target="_blank"
@@ -412,27 +423,29 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
           )}
           {node.data?.library && (
             <div className="flex items-center justify-between text-xs font-mono border-t border-border pt-2">
-              <span className="text-muted-foreground">Library:</span>
+              <span className="text-muted-foreground">Library</span>
               <span className="text-foreground font-semibold">{node.data.library}</span>
             </div>
           )}
           {(node.data?.verdict || node.data?.isPreview) && (
             <div className="flex items-center justify-between text-xs font-mono border-t border-border pt-2">
-              <span className="text-muted-foreground">Status:</span>
-              <Badge variant="secondary">{String(node.data.verdict || 'PREVIEW').toUpperCase()}</Badge>
+              <span className="text-muted-foreground">Status</span>
+              <Badge variant="secondary">
+                {String(node.data.verdict || 'PREVIEW').toUpperCase()}
+              </Badge>
             </div>
           )}
 
           {node.data?.rows && (
-            <div className="border-t border-border pt-2 space-y-1 font-mono text-xs">
+            <div className="border-t border-border pt-2 space-y-1 font-mono text-xs tabular-nums">
               <div className="flex justify-between">
-                <span className="text-muted-foreground">Dataset:</span>
+                <span className="text-muted-foreground">Dataset</span>
                 <span className="text-foreground font-semibold">
                   {node.data.name || node.title}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-muted-foreground">Dimensions:</span>
+                <span className="text-muted-foreground">Dimensions</span>
                 <span className="text-foreground font-semibold">
                   {node.data.rows} rows
                   {node.data.features != null && ` × ${node.data.features} features`}
@@ -440,7 +453,7 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
               </div>
               {node.data.noiseColumns && (
                 <div className="flex justify-between">
-                  <span className="text-muted-foreground">Noise Variables:</span>
+                  <span className="text-muted-foreground">Noise Variables</span>
                   <span className="text-brand font-semibold">{node.data.noiseColumns}</span>
                 </div>
               )}
@@ -450,19 +463,19 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
           {node.data?.parameter && (
             <div className="border-t border-border pt-2 space-y-1.5 font-mono text-xs">
               <div className="flex justify-between">
-                <span className="text-muted-foreground">Importance Method:</span>
+                <span className="text-muted-foreground">Importance Method</span>
                 <span className="text-brand font-bold uppercase">
                   {node.data.parameter.importance_method}
                 </span>
               </div>
               {node.data.singleParamDiff && (
-                <div className="rounded-md text-xs text-brand bg-brand-muted p-1.5 border border-brand/30">
+                <div className="rounded-specimen text-xs text-brand bg-brand-muted p-2 border border-brand/30">
                   {node.data.singleParamDiff}
                 </div>
               )}
               {node.data.durationMs && node.data.sandboxId && (
-                <div className="flex justify-between text-xs">
-                  <span className="text-muted-foreground">Sandbox Execution:</span>
+                <div className="flex justify-between text-xs tabular-nums">
+                  <span className="text-muted-foreground">Sandbox Execution</span>
                   <span className="text-foreground">
                     {node.data.durationMs}ms ({node.data.sandboxId})
                   </span>
@@ -472,20 +485,19 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
           )}
 
           {node.data?.metrics && (
-            <div className="border-t border-border pt-2 space-y-1.5 font-mono text-xs">
-              <div className="text-foreground uppercase font-bold">Target Variables (Spec):</div>
-              {Object.entries(node.data.metrics).map(([k, v]) => (
-                <div
-                  key={k}
-                  className="flex justify-between rounded-md bg-background p-1.5 border border-border"
-                >
-                  <span className="text-muted-foreground">{k}:</span>
-                  <span className="text-status-ok font-bold">{String(v)}</span>
-                </div>
-              ))}
+            <div className="border-t border-border pt-2 space-y-1.5 font-mono text-xs tabular-nums">
+              <div className="text-foreground uppercase font-bold">Target Variables (Spec)</div>
+              <div className="border border-border rounded-specimen divide-y divide-border bg-background">
+                {Object.entries(node.data.metrics).map(([k, v]) => (
+                  <div key={k} className="flex justify-between px-2.5 py-1.5">
+                    <span className="text-muted-foreground">{k}</span>
+                    <span className="text-status-ok font-bold">{String(v)}</span>
+                  </div>
+                ))}
+              </div>
               {node.data.criteria && (
                 <div className="flex justify-between text-xs text-muted-foreground border-t border-border pt-1.5">
-                  <span>Criteria:</span>
+                  <span>Criteria</span>
                   <code className="text-status-ok font-bold">{node.data.criteria}</code>
                 </div>
               )}
@@ -495,7 +507,7 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
 
         {/* Auditor Note Editor */}
         {nodeType === 'note' && (
-          <div className="rounded-xl border border-status-warn/40 bg-status-warn/5 p-3.5 space-y-2.5">
+          <div className="rounded-specimen border border-status-warn/40 border-l-4 border-l-status-warn bg-status-warn/5 p-3.5 space-y-2.5">
             <div className="flex items-center justify-between">
               <span className="text-xs font-mono uppercase font-bold text-status-warn flex items-center gap-1.5">
                 <StickyNote className="size-3.5" />
@@ -519,7 +531,7 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
                 onChange={(e) => setNoteTitle(e.target.value)}
                 onBlur={handleInputBlur}
                 placeholder="Note title..."
-                className="w-full rounded-lg border border-input bg-background px-2.5 py-1.5 text-xs text-foreground outline-none focus:border-ring"
+                className="w-full rounded-machined border border-input bg-background px-2.5 py-1.5 text-xs text-foreground outline-none focus:border-ring"
               />
             </div>
 
@@ -533,7 +545,7 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
                 onBlur={handleInputBlur}
                 rows={4}
                 placeholder="Write observations..."
-                className="w-full rounded-lg border border-input bg-background px-2.5 py-1.5 text-xs text-foreground outline-none focus:border-ring resize-y"
+                className="w-full rounded-machined border border-input bg-background px-2.5 py-1.5 text-xs text-foreground outline-none focus:border-ring resize-y"
               />
             </div>
 
@@ -552,11 +564,11 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
         )}
 
         {/* Tags */}
-        <div className="rounded-xl border border-border bg-secondary/30 p-3.5 space-y-2.5 font-mono">
+        <div className="rounded-specimen border border-border bg-secondary/25 p-3.5 space-y-2.5 font-mono">
           <div className="flex items-center justify-between border-b border-border pb-1.5">
             <div className="text-xs uppercase text-muted-foreground flex items-center gap-1.5">
               <Tag className="size-3.5 text-status-warn" />
-              <span>TAGS & CATEGORIES ({displayTags.length})</span>
+              <span>TAGS &amp; CATEGORIES ({displayTags.length})</span>
             </div>
             {!isDatabaseWorkspace && <Badge variant="outline">Offline</Badge>}
           </div>
@@ -591,7 +603,9 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
                   <div className="text-xs uppercase text-status-warn font-bold">Importance</div>
                   <div className="flex flex-wrap gap-1.5">
                     {importanceTags.map((t) => {
-                      const isHigh = ['p0', 'critical', 'high', 'p1'].includes(t.label.toLowerCase());
+                      const isHigh = ['p0', 'critical', 'high', 'p1'].includes(
+                        t.label.toLowerCase(),
+                      );
                       return (
                         <Badge key={t.label} variant={isHigh ? 'destructive' : 'warning'}>
                           <span>{t.label.toUpperCase()}</span>
@@ -647,7 +661,7 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
                 <select
                   value={newTagCategory}
                   onChange={(e) => setNewTagCategory(e.target.value as TagCategory)}
-                  className="rounded-lg border border-input bg-background px-2 py-1 text-xs text-foreground outline-none"
+                  className="rounded-machined border border-input bg-background px-2 py-1 text-xs text-foreground outline-none"
                 >
                   <option value="topic">Topic</option>
                   <option value="importance">Importance</option>
@@ -664,7 +678,7 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
                     }
                   }}
                   placeholder="tag-label"
-                  className="flex-1 rounded-lg border border-input bg-background px-2 py-1 text-xs text-foreground outline-none focus:border-ring"
+                  className="flex-1 rounded-machined border border-input bg-background px-2 py-1 text-xs text-foreground outline-none focus:border-ring"
                 />
                 <Button
                   type="button"
@@ -685,7 +699,7 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
                       key={st.label}
                       type="button"
                       onClick={() => void handleAddTag(st.label, st.category)}
-                      className="rounded border border-border bg-background px-1.5 py-0.5 hover:border-brand hover:text-brand transition-colors cursor-pointer"
+                      className="rounded-specimen border border-border bg-background px-1.5 py-0.5 hover:border-brand hover:text-brand transition-colors cursor-pointer"
                     >
                       +{st.label}
                     </button>
@@ -709,7 +723,7 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
               <ArrowLeft className="size-3.5 text-brand" />
               <span>INCOMING RELATIONSHIPS ({incomingEdges.length})</span>
             </div>
-            <div className="space-y-1">
+            <div className="border border-border rounded-specimen divide-y divide-border bg-background">
               {incomingEdges.map((e) => {
                 const srcNode = allNodes.find((n) => n.id === e.source);
                 return (
@@ -717,7 +731,7 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
                     key={e.id}
                     type="button"
                     onClick={() => onSelectEdge?.(e.id)}
-                    className="w-full rounded-lg border border-border bg-background hover:border-border-strong hover:bg-surface-hover cursor-pointer transition-colors p-2 flex items-center justify-between text-xs font-mono text-left"
+                    className="w-full hover:bg-surface-hover cursor-pointer transition-colors px-3 py-2 flex items-center justify-between text-xs font-mono text-left tabular-nums"
                   >
                     <div className="flex items-center gap-1.5 truncate">
                       <span className="uppercase font-bold text-brand">{e.relation}</span>
@@ -744,7 +758,7 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
               <ArrowRight className="size-3.5 text-brand" />
               <span>OUTGOING RELATIONSHIPS ({outgoingEdges.length})</span>
             </div>
-            <div className="space-y-1">
+            <div className="border border-border rounded-specimen divide-y divide-border bg-background">
               {outgoingEdges.map((e) => {
                 const tgtNode = allNodes.find((n) => n.id === e.target);
                 return (
@@ -752,7 +766,7 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
                     key={e.id}
                     type="button"
                     onClick={() => onSelectEdge?.(e.id)}
-                    className="w-full rounded-lg border border-border bg-background hover:border-border-strong hover:bg-surface-hover cursor-pointer transition-colors p-2 flex items-center justify-between text-xs font-mono text-left"
+                    className="w-full hover:bg-surface-hover cursor-pointer transition-colors px-3 py-2 flex items-center justify-between text-xs font-mono text-left tabular-nums"
                   >
                     <div className="flex items-center gap-1.5 truncate">
                       <span className="uppercase font-bold text-status-ok">{e.relation}</span>
@@ -784,10 +798,13 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
                   key={nbr.id}
                   type="button"
                   onClick={() => onSelectNode?.(nbr.id)}
-                  className="flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-mono border border-border bg-background hover:border-border-strong hover:text-foreground transition-colors cursor-pointer"
+                  className="flex items-center gap-1.5 rounded-machined px-2 py-1 text-xs font-mono border border-border bg-background hover:border-border-strong hover:text-foreground transition-colors cursor-pointer"
                 >
                   <span
-                    className={cn('size-2 rounded-full shrink-0', NODE_DOT_CLASS[nbr.type] ?? 'bg-brand')}
+                    className={cn(
+                      'size-2 rounded-specimen shrink-0',
+                      NODE_DOT_CLASS[nbr.type] ?? 'bg-brand',
+                    )}
                   />
                   <span className="truncate max-w-32">{nbr.title}</span>
                 </button>
@@ -816,7 +833,7 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
       {/* Header */}
       <div className="flex items-center justify-between border-b border-border pb-3">
         <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
-          CITATION & EVIDENCE INSPECTOR
+          CITATION &amp; EVIDENCE INSPECTOR
         </div>
         <div className="flex items-center gap-2">
           <Badge variant={isAccepted ? 'success' : isRejected ? 'destructive' : 'secondary'}>
@@ -848,7 +865,7 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
 
       {/* Persisted Edge Review Information */}
       {(edge?.reviewedBy || edge?.reviewedAt) && (
-        <div className="flex items-center gap-2 rounded-lg border border-status-ok/35 bg-status-ok/10 p-2.5 text-xs font-mono text-foreground">
+        <div className="flex items-center gap-2 rounded-specimen border border-status-ok/35 bg-status-ok/10 p-2.5 text-xs font-mono text-foreground">
           <UserCheck className="size-3.5 text-status-ok shrink-0" />
           <div className="truncate">
             <span>Reviewed by </span>
@@ -872,14 +889,14 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
 
       {/* Source evidence chunk or run evidence */}
       {evidence.kind === 'quote' ? (
-        <div className="rounded-xl border border-border border-l-4 border-l-brand bg-secondary/30 p-4 space-y-3">
+        <div className="rounded-specimen border border-border border-l-4 border-l-brand bg-secondary/25 p-4 space-y-3">
           {evidence.sourceTitle && (
             <div className="text-xs font-semibold text-muted-foreground">{evidence.sourceTitle}</div>
           )}
           <div className="text-sm leading-relaxed text-foreground font-serif italic">
             &ldquo;{evidence.quote}&rdquo;
           </div>
-          <div className="font-mono text-xs text-muted-foreground border-t border-border pt-2.5 flex items-center justify-between gap-2">
+          <div className="font-mono text-xs text-muted-foreground border-t border-border pt-2.5 flex items-center justify-between gap-2 tabular-nums">
             <span>
               EVIDENCE CHUNK · PAGE {evidence.page}
               {evidence.chunkNumber !== null && ` · #${evidence.chunkNumber}`}
@@ -908,7 +925,7 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
           </div>
         </div>
       ) : evidence.kind === 'run' ? (
-        <div className="rounded-xl border border-border border-l-4 border-l-status-warn bg-secondary/30 p-4 space-y-2 font-mono">
+        <div className="rounded-specimen border border-border border-l-4 border-l-status-warn bg-secondary/25 p-4 space-y-2 font-mono">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-bold uppercase text-status-warn flex items-center gap-1.5">
               <Play className="size-3 fill-current" />
@@ -950,7 +967,7 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
           )}
         </div>
       ) : (
-        <div className="rounded-xl bg-destructive/10 border border-destructive/40 p-4 text-xs font-mono space-y-1.5">
+        <div className="rounded-specimen bg-destructive/10 border border-destructive/40 p-4 text-xs font-mono space-y-1.5">
           <div className="font-bold uppercase text-destructive flex items-center gap-1.5">
             <XIcon className="size-3.5" />
             <span>Evidence unavailable</span>

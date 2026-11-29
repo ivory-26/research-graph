@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import {
   ChevronDown,
-  ChevronRight,
   Download,
   Terminal,
   PanelRight,
@@ -144,7 +143,7 @@ export function Navbar({
           </Button>
         )}
 
-        {/* Workspace Switcher Dropdown */}
+        {/* Machined Workspace Switcher Dropdown */}
         <div className="relative min-w-0" ref={dropdownRef}>
           <button
             type="button"
@@ -152,11 +151,15 @@ export function Navbar({
             aria-expanded={dropdownOpen}
             aria-haspopup="listbox"
             className={cn(
-              'flex max-w-full items-center gap-1.5 rounded-lg border border-transparent px-2 py-1 text-sm font-medium text-foreground transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring',
-              dropdownOpen ? 'border-border bg-accent' : 'hover:bg-accent/70'
+              'flex max-w-full items-center gap-1.5 rounded-machined border px-2.5 py-1 text-sm font-medium text-foreground transition-colors duration-150 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              dropdownOpen
+                ? 'border-border-strong bg-accent'
+                : 'border-border bg-secondary/40 hover:bg-accent/70'
             )}
           >
-            <span className="truncate max-w-28 sm:max-w-44 font-semibold">{workspaceDisplayName}</span>
+            <span className="truncate max-w-28 sm:max-w-44 font-semibold">
+              {workspaceDisplayName}
+            </span>
             <ChevronDown
               className={cn(
                 'size-3.5 shrink-0 text-muted-foreground transition-transform duration-150',
@@ -169,7 +172,7 @@ export function Navbar({
             <div
               role="listbox"
               aria-label="Workspaces"
-              className="absolute left-0 top-full z-50 mt-1.5 w-72 rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-xl animate-fade-in"
+              className="absolute left-0 top-full z-50 mt-1.5 w-72 rounded-specimen border border-border bg-popover p-1.5 text-popover-foreground shadow-md animate-fade-in"
             >
               <div className="px-2.5 py-1.5 text-xs font-mono uppercase tracking-wider text-muted-foreground">
                 Switch Workspace
@@ -188,7 +191,7 @@ export function Navbar({
                         setDropdownOpen(false);
                       }}
                       className={cn(
-                        'flex w-full items-start justify-between gap-2 rounded-lg px-2.5 py-2 text-left transition-colors cursor-pointer',
+                        'flex w-full items-start justify-between gap-2 rounded-machined px-2.5 py-2 text-left transition-colors cursor-pointer',
                         isSelected
                           ? 'bg-accent text-accent-foreground'
                           : 'text-foreground hover:bg-accent/60'
@@ -211,13 +214,16 @@ export function Navbar({
           )}
         </div>
 
-        {/* Breadcrumb separator & Active Page Title */}
-        <ChevronRight className="hidden sm:inline size-3.5 shrink-0 text-dim" />
+        {/* Hairline Breadcrumb Divider & Active Page Title */}
+        <span
+          aria-hidden="true"
+          className="hidden sm:inline-block h-4 w-px shrink-0 bg-border"
+        />
         <span className="hidden sm:inline truncate text-sm font-medium text-muted-foreground">
           {pageTitle}
         </span>
 
-        {/* Data Mode Indicator Badge */}
+        {/* Data Mode Specimen Stamp */}
         <Badge variant={statusInfo.variant} className="hidden lg:inline-flex shrink-0">
           {statusInfo.label}
         </Badge>
@@ -264,14 +270,14 @@ export function Navbar({
           </Button>
 
           {menuOpen && (
-            <div className="absolute right-0 top-full z-50 mt-1.5 w-52 rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-xl animate-fade-in">
+            <div className="absolute right-0 top-full z-50 mt-1.5 w-52 rounded-specimen border border-border bg-popover p-1.5 text-popover-foreground shadow-md animate-fade-in">
               <button
                 type="button"
                 onClick={() => {
                   onToggleConsole();
                   setMenuOpen(false);
                 }}
-                className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-foreground hover:bg-accent transition-colors cursor-pointer"
+                className="flex w-full items-center gap-2.5 rounded-machined px-2.5 py-2 text-sm text-foreground hover:bg-accent transition-colors cursor-pointer"
               >
                 <Terminal className="size-4 text-muted-foreground" />
                 <span>Console</span>
@@ -284,7 +290,7 @@ export function Navbar({
                     onToggleInspector();
                     setMenuOpen(false);
                   }}
-                  className="flex w-full items-center justify-between gap-2.5 rounded-lg px-2.5 py-2 text-sm text-foreground hover:bg-accent transition-colors cursor-pointer"
+                  className="flex w-full items-center justify-between gap-2.5 rounded-machined px-2.5 py-2 text-sm text-foreground hover:bg-accent transition-colors cursor-pointer"
                 >
                   <span className="flex items-center gap-2.5">
                     <PanelRight className="size-4 text-muted-foreground" />
@@ -307,7 +313,7 @@ export function Navbar({
                   onOpenExport();
                   setMenuOpen(false);
                 }}
-                className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-foreground hover:bg-accent transition-colors cursor-pointer"
+                className="flex w-full items-center gap-2.5 rounded-machined px-2.5 py-2 text-sm text-foreground hover:bg-accent transition-colors cursor-pointer"
               >
                 <Download className="size-4 text-muted-foreground" />
                 <span>Export workspace…</span>
@@ -318,7 +324,7 @@ export function Navbar({
               <button
                 type="button"
                 onClick={() => toggleTheme()}
-                className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-sm text-foreground hover:bg-accent transition-colors cursor-pointer"
+                className="flex w-full items-center justify-between rounded-machined px-2.5 py-2 text-sm text-foreground hover:bg-accent transition-colors cursor-pointer"
               >
                 <span className="flex items-center gap-2.5">
                   {theme === 'dark' ? (
@@ -342,7 +348,7 @@ export function Navbar({
                       setMenuOpen(false);
                       onSignOut();
                     }}
-                    className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
+                    className="flex w-full items-center gap-2.5 rounded-machined px-2.5 py-2 text-sm text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
                   >
                     <LogOut className="size-4" />
                     <span>Sign out</span>

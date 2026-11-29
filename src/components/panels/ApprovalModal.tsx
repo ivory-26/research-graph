@@ -13,6 +13,8 @@ import {
 } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
+import { RegistrationCrosshair } from '../ui/registration-crosshair';
+import HoldButton from '../react-bits/HoldButton';
 
 interface ApprovalModalProps {
   isOpen: boolean;
@@ -49,6 +51,7 @@ export const ApprovalModal: React.FC<ApprovalModalProps> = ({
 }) => {
   const [inputExperimentId, setInputExperimentId] = useState('');
   const [uuidError, setUuidError] = useState<string | null>(null);
+  const [tapHint, setTapHint] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
@@ -86,16 +89,21 @@ export const ApprovalModal: React.FC<ApprovalModalProps> = ({
       aria-label="Human Approval Gate"
       className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-4 backdrop-blur-md animate-fade-in"
     >
-      <div className="flex max-h-screen w-full max-w-3xl flex-col rounded-xl border border-border bg-card text-card-foreground shadow-2xl overflow-hidden">
+      <div className="relative flex max-h-screen w-full max-w-3xl flex-col rounded-specimen border border-border bg-card text-card-foreground shadow-2xl">
+        <RegistrationCrosshair className="absolute -top-1 -left-1 z-10" />
+        <RegistrationCrosshair className="absolute -top-1 -right-1 z-10" />
+        <RegistrationCrosshair className="absolute -bottom-1 -left-1 z-10" />
+        <RegistrationCrosshair className="absolute -bottom-1 -right-1 z-10" />
+
         {/* Header */}
         <div className="flex items-start justify-between gap-4 border-b border-border p-5">
           <div className="flex items-start gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-brand/35 bg-brand-muted text-brand">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-specimen border border-brand/35 bg-brand-muted text-brand">
               <ShieldCheck className="size-5" />
             </div>
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-base font-bold tracking-tight text-foreground">
+                <h2 className="font-serif text-xl font-semibold tracking-tight text-foreground">
                   Human Approval Gate: Experiment Plan
                 </h2>
                 <Badge variant={hasLiveGate ? (repair ? 'warning' : 'brand') : 'outline'}>
@@ -106,14 +114,14 @@ export const ApprovalModal: React.FC<ApprovalModalProps> = ({
                     : 'FIXTURE PREVIEW · NO LIVE GATE'}
                 </Badge>
               </div>
-              <p className="text-xs font-mono text-muted-foreground">
+              <p className="text-xs font-mono text-muted-foreground tabular-nums">
                 {hasLiveGate ? (
                   <>
                     Experiment: <span className="text-brand font-semibold">{experimentId}</span> ·
-                    Gate Seq: #{gateSeq} · Python sandbox specification
+                    Gate #{gateSeq} · Python sandbox specification
                   </>
                 ) : (
-                  'Showing HERO_EXPERIMENT_SPEC_RUN_A fixture preview. Open a pipeline stream for a live experiment ID to approve or reject.'
+                  'Showing HERO_EXPERIMENT_SPEC_RUN_A fixture preview. Open a pipeline stream for a live gate.'
                 )}
               </p>
             </div>
@@ -128,7 +136,7 @@ export const ApprovalModal: React.FC<ApprovalModalProps> = ({
           {errorMessage && (
             <div
               role="alert"
-              className="flex items-center gap-2 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-xs font-mono text-destructive"
+              className="flex items-center gap-2 rounded-specimen border border-destructive/40 bg-destructive/10 p-3 text-xs font-mono text-destructive"
             >
               <AlertCircle className="size-4 shrink-0" />
               <span>{errorMessage}</span>
@@ -136,20 +144,20 @@ export const ApprovalModal: React.FC<ApprovalModalProps> = ({
           )}
 
           {hasLiveGate && repair && (
-            <div className="flex items-start gap-2.5 rounded-lg border border-status-warn/40 bg-status-warn/10 p-3.5 text-xs font-mono text-foreground">
+            <div className="flex items-start gap-2.5 rounded-specimen border border-status-warn/40 border-l-4 border-l-status-warn bg-status-warn/10 p-3.5 text-xs font-mono text-foreground">
               <AlertCircle className="size-4 text-status-warn shrink-0 mt-0.5" />
               <span>
                 Repair candidate for failed run{' '}
                 <span className="font-semibold text-status-warn">{repair.parentRunId}</span>
                 {typeof repair.attempt === 'number' ? ` · next attempt ${repair.attempt}` : ''}.
-                {' '}Only import, column-name and dataset-path edits are auto-approved; any other
-                script change needs this decision.
+                {' '}Only import, column-name and dataset-path edits auto-approve; script changes
+                require human authorization.
               </span>
             </div>
           )}
 
           {!hasLiveGate && onStartStream && (
-            <div className="rounded-xl border border-border bg-secondary/40 p-3.5 space-y-2 text-xs font-mono">
+            <div className="rounded-specimen border border-border bg-secondary/30 p-3.5 space-y-2 text-xs font-mono">
               <div className="flex flex-wrap items-center gap-2">
                 <input
                   id="approval-experiment-uuid"
@@ -162,7 +170,7 @@ export const ApprovalModal: React.FC<ApprovalModalProps> = ({
                     setUuidError(null);
                   }}
                   placeholder="Enter experiment UUID to stream..."
-                  className="flex-1 min-w-52 rounded-lg border border-input bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/20 focus:outline-none"
+                  className="flex-1 min-w-52 rounded-machined border border-input bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/20 focus:outline-none"
                 />
                 <Button
                   type="button"
@@ -186,9 +194,9 @@ export const ApprovalModal: React.FC<ApprovalModalProps> = ({
             </div>
           )}
 
-          {/* Resource & Isolation Boundary Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="rounded-xl border border-border bg-secondary/40 p-3.5 flex items-center gap-3">
+          {/* Hairline Isolation & Compute Boundary Strip */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 border border-border rounded-specimen divide-y sm:divide-y-0 sm:divide-x divide-border bg-secondary/25">
+            <div className="p-3.5 flex items-center gap-3">
               <WifiOff className="size-5 text-brand shrink-0" />
               <div className="min-w-0">
                 <div className="text-xs font-mono uppercase tracking-wider text-brand">
@@ -200,19 +208,19 @@ export const ApprovalModal: React.FC<ApprovalModalProps> = ({
               </div>
             </div>
 
-            <div className="rounded-xl border border-border bg-secondary/40 p-3.5 flex items-center gap-3">
+            <div className="p-3.5 flex items-center gap-3">
               <Cpu className="size-5 text-foreground shrink-0" />
               <div className="min-w-0">
                 <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
                   Compute Limit
                 </div>
-                <div className="font-mono text-xs font-semibold text-foreground truncate">
+                <div className="font-mono text-xs font-semibold text-foreground truncate tabular-nums">
                   {spec.cpuCount} vCPU · {spec.memoryMb}MB RAM
                 </div>
               </div>
             </div>
 
-            <div className="rounded-xl border border-border bg-secondary/40 p-3.5 flex items-center gap-3">
+            <div className="p-3.5 flex items-center gap-3">
               <HardDrive className="size-5 text-foreground shrink-0" />
               <div className="min-w-0">
                 <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
@@ -226,37 +234,33 @@ export const ApprovalModal: React.FC<ApprovalModalProps> = ({
             </div>
           </div>
 
-          {/* Dataset Lock & Spec */}
-          <div className="rounded-xl border border-border bg-secondary/30 p-4 text-xs space-y-2">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-mono uppercase tracking-wider text-muted-foreground">
+          {/* Dataset Lock & Spec Table */}
+          <div className="border border-border rounded-specimen divide-y divide-border bg-secondary/20 text-xs font-mono">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
+              <span className="uppercase tracking-wider text-muted-foreground">
                 Dataset Reference
               </span>
-              <span className="font-mono font-semibold text-foreground">
+              <span className="font-semibold text-foreground">
                 {primaryDataset?.name} ({primaryDataset?.path})
               </span>
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-mono uppercase tracking-wider text-muted-foreground">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
+              <span className="uppercase tracking-wider text-muted-foreground">
                 Dataset Source
               </span>
-              <span className="font-mono text-brand truncate max-w-md">
-                {primaryDataset?.url}
-              </span>
+              <span className="text-brand truncate max-w-md">{primaryDataset?.url}</span>
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-mono uppercase tracking-wider text-muted-foreground">
-                Dataset Size
-              </span>
-              <span className="font-mono text-foreground">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
+              <span className="uppercase tracking-wider text-muted-foreground">Dataset Size</span>
+              <span className="text-foreground tabular-nums">
                 {primaryDataset?.bytes != null ? `${primaryDataset.bytes} bytes` : 'unknown until fetched'}
               </span>
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-mono uppercase tracking-wider text-muted-foreground">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
+              <span className="uppercase tracking-wider text-muted-foreground">
                 Target Assertions
               </span>
-              <span className="font-mono text-foreground">{criteriaText}</span>
+              <span className="text-foreground">{criteriaText}</span>
             </div>
           </div>
 
@@ -264,43 +268,92 @@ export const ApprovalModal: React.FC<ApprovalModalProps> = ({
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
-                Generated Entrypoint: {spec.entrypoint}
+                Entrypoint: {spec.entrypoint}
               </span>
               <Badge variant="outline">Timeout = {spec.timeoutSeconds}s</Badge>
             </div>
-            <pre className="max-h-60 overflow-y-auto rounded-xl border border-border bg-background p-4 font-mono text-xs text-foreground leading-relaxed">
+            <pre className="max-h-60 overflow-y-auto rounded-specimen border border-border bg-background p-4 font-mono text-xs text-foreground leading-relaxed">
               <code>{entrypointScript}</code>
             </pre>
           </div>
         </div>
 
         {/* Footer Actions */}
-        <div className="flex items-center justify-end gap-3 border-t border-border bg-secondary/30 p-4">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => hasLiveGate && experimentId && gateSeq != null && onReject(experimentId, gateSeq)}
-            disabled={!hasLiveGate || isSubmitting}
-            title={
-              !hasLiveGate ? 'Open a live pipeline stream to receive an approval gate' : undefined
-            }
-          >
-            Reject Plan
-          </Button>
-          <Button
-            type="button"
-            variant="default"
-            size="sm"
-            onClick={() => hasLiveGate && experimentId && gateSeq != null && onApprove(experimentId, gateSeq)}
-            disabled={!hasLiveGate || isSubmitting}
-            title={
-              !hasLiveGate ? 'Open a live pipeline stream to receive an approval gate' : undefined
-            }
-          >
-            <span>{isSubmitting ? 'Posting Approval...' : 'Confirm Plan Specification'}</span>
-            {!isSubmitting && <CornerDownLeft className="size-3.5 opacity-80" />}
-          </Button>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-secondary/30 p-4">
+          <div className="text-xs font-mono text-muted-foreground">
+            {tapHint ? (
+              <span className="text-brand">{tapHint}</span>
+            ) : hasLiveGate ? (
+              <span>Hold 0.8s to authorize offline sandbox execution.</span>
+            ) : (
+              <span>Open a live pipeline stream to decide gates.</span>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2.5 ml-auto">
+            {hasLiveGate ? (
+              <>
+                <Button
+                  type="button"
+                  variant="destructive"
+                  size="sm"
+                  onClick={() =>
+                    experimentId && gateSeq != null && onReject(experimentId, gateSeq)
+                  }
+                  disabled={isSubmitting}
+                >
+                  Reject &amp; Cancel Pipeline
+                </Button>
+                <HoldButton
+                  size="sm"
+                  holdTime={850}
+                  releaseTime={200}
+                  radius={3}
+                  backgroundColor="var(--secondary)"
+                  fillColor="var(--primary)"
+                  textColor="var(--foreground)"
+                  fillTextColor="var(--primary-foreground)"
+                  disabled={isSubmitting}
+                  doneLabel="Authorized"
+                  onHold={() => {
+                    setTapHint(null);
+                    if (experimentId && gateSeq != null) onApprove(experimentId, gateSeq);
+                  }}
+                  onTap={() =>
+                    setTapHint('Press & hold 0.8s to authorize offline sandbox execution')
+                  }
+                >
+                  {isSubmitting
+                    ? 'Posting Approval...'
+                    : repair
+                      ? 'Approve Repair & Execute'
+                      : 'Approve & Execute'}
+                </HoldButton>
+              </>
+            ) : (
+              <>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled
+                  title="Open a live pipeline stream to receive an approval gate"
+                >
+                  Reject Plan
+                </Button>
+                <Button
+                  type="button"
+                  variant="default"
+                  size="sm"
+                  disabled
+                  title="Open a live pipeline stream to receive an approval gate"
+                >
+                  <span>Confirm Plan Specification</span>
+                  <CornerDownLeft className="size-3.5 opacity-80" />
+                </Button>
+              </>
+            )}
+          </div>
         </div>
       </div>
     </div>

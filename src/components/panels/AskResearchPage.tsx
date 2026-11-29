@@ -3,8 +3,7 @@ import { Send, BookOpen, CheckCircle, Sparkles, Quote } from 'lucide-react';
 import { DEMO_CHUNKS } from '../../data/demoWorkspace';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
-import { Separator } from '../ui/separator';
+import { RegistrationCrosshair } from '../ui/registration-crosshair';
 import { cn } from '../../lib/utils';
 
 interface Message {
@@ -50,7 +49,9 @@ export function retrieveDemoCitations(query: string) {
     return {
       answer:
         'Conditional variable importance permutes features only within strata defined by correlated predictors. This preserves the conditional association and avoids artificially inflating importance scores among blocks of correlated predictors.',
-      citations: [citeChunk('chunk-4', 'Conditional permutation importance compared with marginal importance')],
+      citations: [
+        citeChunk('chunk-4', 'Conditional permutation importance compared with marginal importance'),
+      ],
     };
   }
 
@@ -67,7 +68,7 @@ export function retrieveDemoCitations(query: string) {
 export const demoWelcomeMessage: Message = {
   id: 'm1',
   sender: 'ai',
-  text: 'Ask evidence-grounded questions across workspace research papers (Strobl 2007, Strobl 2008, Kursa 2010). Citations link to verbatim passages in workspace chunks.',
+  text: 'Ask evidence-grounded questions across workspace papers (Strobl 2007, Strobl 2008, Kursa 2010). Citations anchor to verbatim chunk passages.',
   citations: [citeChunk('chunk-1', 'Gini importance favors predictors with many categories')],
 };
 
@@ -112,33 +113,36 @@ export const AskResearchPage: React.FC = () => {
 
   return (
     <div className="mx-auto flex h-full max-w-5xl flex-col p-6 gap-4 animate-fade-in">
-      <Card className="flex flex-1 flex-col overflow-hidden">
-        <CardHeader className="pb-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <CardTitle className="text-base">
-              <span className="inline-flex items-center gap-2">
-                <Sparkles className="size-4 text-brand" />
-                <span>Ask Ingested Sources</span>
-              </span>
-            </CardTitle>
-            <Badge variant="brand">Citation Preview</Badge>
+      <div className="relative flex flex-1 flex-col rounded-specimen border border-border bg-card overflow-hidden">
+        <RegistrationCrosshair className="absolute -top-1 -left-1 z-10" />
+        <RegistrationCrosshair className="absolute -top-1 -right-1 z-10" />
+
+        {/* Header */}
+        <div className="border-b border-border px-6 py-4 flex flex-wrap items-center justify-between gap-3 bg-secondary/25">
+          <div className="space-y-0.5">
+            <div className="flex items-center gap-2.5">
+              <Sparkles className="size-4 text-brand" />
+              <h1 className="font-serif text-2xl font-semibold tracking-tight text-foreground">
+                Ask Ingested Sources
+              </h1>
+            </div>
+            <p className="text-sm text-muted-foreground">
+              Literature inquiry over workspace passages with verbatim page quotes.
+            </p>
           </div>
-          <CardDescription className="text-sm">
-            Literature inquiry over workspace passages with verbatim page-level quotes.
-          </CardDescription>
-        </CardHeader>
-        <Separator />
+          <Badge variant="brand">Citation Preview</Badge>
+        </div>
 
         {/* Messages Area */}
-        <CardContent className="flex-1 overflow-y-auto space-y-4 p-5">
+        <div className="flex-1 overflow-y-auto space-y-4 p-5">
           {messages.map((m) => (
             <div
               key={m.id}
               className={cn(
-                'max-w-3xl rounded-xl border p-4 text-sm leading-relaxed',
+                'max-w-3xl rounded-specimen border p-4 text-sm leading-relaxed',
                 m.sender === 'user'
                   ? 'ml-auto border-brand/40 bg-brand-muted text-foreground'
-                  : 'border-border bg-secondary/40 text-foreground',
+                  : 'border-border border-l-2 border-l-brand bg-secondary/25 text-foreground',
               )}
             >
               <div className="mb-1.5 flex items-center justify-between text-xs font-mono uppercase text-muted-foreground">
@@ -168,22 +172,22 @@ export const AskResearchPage: React.FC = () => {
                             type="button"
                             onClick={() => setExpandedCitation(isExpanded ? null : citKey)}
                             aria-expanded={isExpanded}
-                            className="inline-flex items-center gap-2 rounded-md border border-brand/40 bg-brand-muted px-2.5 py-1.5 text-xs text-brand hover:bg-brand/20 transition-colors text-left cursor-pointer"
+                            className="inline-flex items-center gap-2 rounded-machined border border-brand/40 bg-brand-muted px-2.5 py-1.5 text-xs text-brand hover:bg-brand/20 transition-colors text-left cursor-pointer"
                           >
                             <BookOpen className="size-3.5 shrink-0" />
                             <span className="font-semibold">{c.sourceTitle}</span>
-                            <span className="font-mono text-muted-foreground">
+                            <span className="font-mono text-muted-foreground tabular-nums">
                               · p.{c.page} · {c.chunkId}
                             </span>
                           </button>
 
                           {isExpanded && (
-                            <div className="rounded-lg border border-brand/35 bg-card p-3 text-xs space-y-2 shadow-lg max-w-xl animate-fade-in">
+                            <div className="rounded-specimen border border-brand/35 bg-card p-3 text-xs space-y-2 shadow-lg max-w-xl animate-fade-in">
                               <div className="flex items-center gap-1.5 font-mono text-xs font-semibold uppercase text-brand">
                                 <Quote className="size-3.5" />
                                 <span>Verbatim Quote in Document</span>
                               </div>
-                              <blockquote className="italic border-l-2 border-brand pl-3 text-foreground leading-relaxed">
+                              <blockquote className="font-serif italic border-l-2 border-brand pl-3 text-sm text-foreground leading-relaxed">
                                 &ldquo;{c.quote}&rdquo;
                               </blockquote>
                               <div className="font-mono text-xs text-muted-foreground">
@@ -202,15 +206,15 @@ export const AskResearchPage: React.FC = () => {
           ))}
 
           {isSearching && (
-            <div className="max-w-lg rounded-xl border border-border bg-secondary/40 p-4 text-xs text-muted-foreground flex items-center gap-2">
-              <span className="inline-block size-2 rounded-full bg-brand animate-pulse" />
-              <span>Retrieving sample citations for query…</span>
+            <div className="max-w-lg rounded-specimen border border-border bg-secondary/30 p-4 text-xs text-muted-foreground flex items-center gap-2">
+              <span className="inline-block size-2 rounded-specimen bg-brand animate-pulse" />
+              <span>Retrieving citations for query…</span>
             </div>
           )}
-        </CardContent>
+        </div>
 
         {/* Suggested Queries + Input Footer */}
-        <div className="border-t border-border bg-card p-4 space-y-3">
+        <div className="border-t border-border bg-secondary/20 p-4 space-y-3">
           <div className="flex flex-wrap gap-2">
             {SUGGESTED_QUERIES.map((prompt) => (
               <Button
@@ -232,8 +236,8 @@ export const AskResearchPage: React.FC = () => {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && void handleSend()}
-              placeholder="Ask a question across workspace papers (e.g. Why does Gini importance favor noise?)..."
-              className="flex-1 rounded-lg border border-input bg-secondary/50 px-3.5 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/20 focus:outline-none transition-colors"
+              placeholder="Ask a question across workspace papers..."
+              className="flex-1 rounded-machined border border-input bg-background px-3.5 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/20 focus:outline-none transition-colors"
             />
             <Button
               type="button"
@@ -245,7 +249,7 @@ export const AskResearchPage: React.FC = () => {
             </Button>
           </div>
         </div>
-      </Card>
+      </div>
     </div>
   );
 };

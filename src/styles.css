@@ -1,16 +1,17 @@
-@import url("https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&family=Geist+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Serif+4:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
 @import "@xyflow/react/dist/style.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  --font-sans: "Geist", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: "Geist Mono", "JetBrains Mono", monospace;
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --font-serif: "Source Serif 4", Georgia, serif;
+  --font-sans: "IBM Plex Sans", "Geist", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "IBM Plex Mono", "Geist Mono", monospace;
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 4px;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -51,7 +52,7 @@
 }
 
 :root {
-  --radius: 0.5rem;
+  --radius: 0.1875rem;
   --ease-out-snappy: cubic-bezier(0.23, 1, 0.32, 1);
   --background: #08090b;
   --foreground: #f8fafc;
@@ -202,7 +203,7 @@ body,
   margin: 0;
   background: var(--bg-primary);
   color: var(--text-secondary);
-  font-family: "Geist", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-sans);
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
@@ -228,15 +229,17 @@ html.light #app {
 
 /* Technical Monospace & Numeral Scaling */
 .m {
-  font-family: "Geist Mono", "JetBrains Mono", monospace;
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
-/* Micro badges with softened precision corners */
+/* Micro badges with specimen corners */
 .b {
-  font: 600 10px "Geist Mono", "JetBrains Mono", monospace;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 10px;
   padding: 2px 7px;
-  border-radius: 4px;
+  border-radius: 2px;
   border: 1px solid;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -251,11 +254,13 @@ html.light #app {
   background-color: var(--text-primary);
   color: var(--bg-primary);
   border: 1px solid var(--text-primary);
-  font: 700 9px "Geist Mono", monospace;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 9px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   padding: 1px 6px;
-  border-radius: 4px;
+  border-radius: 2px;
   transition: background-color 150ms var(--ease-out-snappy), color 150ms var(--ease-out-snappy);
 }
 
@@ -269,11 +274,13 @@ html.light .badge-solid-white {
   border: 1px solid rgba(249, 115, 22, 0.55);
   background-color: rgba(249, 115, 22, 0.08);
   color: var(--accent-orange);
-  font: 600 9px "Geist Mono", monospace;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 9px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   padding: 1px 6px;
-  border-radius: 4px;
+  border-radius: 2px;
 }
 
 html.light .badge-orange-outline {
@@ -286,7 +293,7 @@ html.light .badge-orange-outline {
 .c {
   background: var(--card-bg);
   border: 1px solid var(--card-border);
-  border-radius: 10px;
+  border-radius: 2px;
   box-shadow: var(--card-shadow);
   transition: background-color 150ms var(--ease-out-snappy), border-color 150ms var(--ease-out-snappy), box-shadow 150ms var(--ease-out-snappy);
 }
@@ -303,7 +310,9 @@ html.light .badge-orange-outline {
 }
 
 .l {
-  font: 600 10px "Geist Mono", "JetBrains Mono", monospace;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 10px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--text-dim);
@@ -349,6 +358,31 @@ html.light .badge-orange-outline {
   line-height: 0.875rem;
 }
 
+@utility rounded-specimen {
+  border-radius: 2px;
+}
+
+@utility rounded-machined {
+  border-radius: 3px;
+}
+
+@utility chamfer-plate {
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+}
+
+@utility chamfer-stamp {
+  clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%);
+}
+
+@utility machined-bevel {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+@utility transition-width {
+  transition-property: width;
+  transition-timing-function: var(--ease-out-snappy);
+}
+
 .pulse-dot {
   animation: pulseGlow 1.8s ease-in-out infinite;
 }
@@ -356,7 +390,7 @@ html.light .badge-orange-outline {
 /* Precision Node Cards */
 .node-premium-card {
   position: relative;
-  border-radius: 8px !important;
+  border-radius: 2px !important;
   transition: transform 200ms var(--ease-out-snappy), box-shadow 200ms var(--ease-out-snappy), border-color 200ms var(--ease-out-snappy);
   box-shadow: var(--card-shadow);
   backdrop-filter: blur(16px);
@@ -415,8 +449,8 @@ html.dark .node-premium-card:hover {
 }
 
 .react-flow__node {
-  border-radius: 8px !important;
-  font-family: "Geist", "Inter", sans-serif;
+  border-radius: 2px !important;
+  font-family: var(--font-sans);
   z-index: 10 !important;
 }
 
@@ -452,7 +486,7 @@ html.dark .node-premium-card:hover {
 .react-flow__controls {
   background-color: var(--card-bg) !important;
   border: 1px solid var(--card-border) !important;
-  border-radius: 8px !important;
+  border-radius: 3px !important;
   box-shadow: var(--card-shadow) !important;
   backdrop-filter: blur(12px) !important;
   overflow: hidden;
@@ -480,7 +514,7 @@ html.dark .node-premium-card:hover {
 .react-flow__minimap {
   background-color: var(--card-bg) !important;
   border: 1px solid var(--card-border) !important;
-  border-radius: 8px !important;
+  border-radius: 2px !important;
   box-shadow: var(--card-shadow) !important;
   backdrop-filter: blur(12px) !important;
   overflow: hidden;

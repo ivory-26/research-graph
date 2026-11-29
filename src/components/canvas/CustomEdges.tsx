@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { BaseEdge, EdgeLabelRenderer, getBezierPath, getStraightPath } from '@xyflow/react';
 import type { EdgeProps } from '@xyflow/react';
 import { useTheme } from '../../context/ThemeContext';
+import { cn } from '../../lib/utils';
 
 export const CustomEvidenceEdge: React.FC<EdgeProps> = ({
   id,
@@ -78,8 +79,6 @@ export const CustomEvidenceEdge: React.FC<EdgeProps> = ({
   if (relation === 'derived_from') displayLabel = 'what-if';
   if (relation === 'contradicts') displayLabel = 'contradicts';
 
-  // In Memory Graph mode: only show edge label pill if specifically hovered or individually selected.
-  // In Cards mode: show label when lineage active or hovered.
   const showEdgeBadge = isMemoryMode
     ? isEdgeHovered || selected
     : isLineageActive || isEdgeHovered || selected;
@@ -104,7 +103,7 @@ export const CustomEvidenceEdge: React.FC<EdgeProps> = ({
         className="cursor-pointer"
       />
 
-      {/* Main Solid Edge Connection (Simple, Clean, and Solid - Zero Flashing Animations) */}
+      {/* Main Solid Edge Connection */}
       <BaseEdge
         id={id}
         path={edgePath}
@@ -116,14 +115,14 @@ export const CustomEvidenceEdge: React.FC<EdgeProps> = ({
           strokeWidth: isLineageActive
             ? 2.0
             : isMemoryMode
-            ? 1.2
-            : linkThickness,
+              ? 1.2
+              : linkThickness,
           opacity: isDimmed ? 0.05 : isLineageActive ? 0.95 : isMemoryMode ? 0.35 : 0.75,
           transition: 'stroke 0.2s ease, stroke-width 0.2s ease, opacity 0.2s ease',
         }}
       />
 
-      {/* Interactive Relation Pill / Label (Only shown on edge hover/selection to avoid crowding) */}
+      {/* Interactive Relation Specimen Tag */}
       {showEdgeBadge && (
         <EdgeLabelRenderer>
           <div
@@ -142,15 +141,16 @@ export const CustomEvidenceEdge: React.FC<EdgeProps> = ({
             }}
           >
             <div
-              className={`flex items-center gap-1.5 font-mono text-xs px-2 py-0.5 rounded-md shadow-xl border transition-all duration-150 ${
+              className={cn(
+                'flex items-center gap-1.5 font-mono text-xs px-2 py-0.5 rounded-specimen shadow-lg border transition-colors duration-150',
                 isLineageActive || isEdgeHovered
                   ? 'bg-card text-brand border-brand ring-1 ring-brand/40'
-                  : 'bg-card text-muted-foreground border-border'
-              }`}
+                  : 'bg-card text-muted-foreground border-border',
+              )}
             >
               <span className="uppercase tracking-wider font-semibold">{displayLabel}</span>
               {confidence && (
-                <span className="opacity-80 font-mono text-muted-foreground">
+                <span className="opacity-80 font-mono text-muted-foreground tabular-nums">
                   {Math.round(confidence * 100)}%
                 </span>
               )}

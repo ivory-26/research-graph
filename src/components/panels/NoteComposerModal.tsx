@@ -3,6 +3,7 @@ import { StickyNote, Plus, X } from 'lucide-react';
 import type { NodeTag, TagCategory } from '../../shared/types';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
+import { RegistrationCrosshair } from '../ui/registration-crosshair';
 
 interface NoteComposerModalProps {
   isOpen: boolean;
@@ -84,11 +85,16 @@ export const NoteComposerModal: React.FC<NoteComposerModalProps> = ({
       aria-label="Add Auditor Note"
       className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm p-4 animate-fade-in"
     >
-      <div className="w-full max-w-lg rounded-xl border border-border bg-card p-5 text-card-foreground shadow-2xl space-y-4">
+      <div className="relative w-full max-w-lg rounded-specimen border border-border bg-card p-5 text-card-foreground shadow-2xl space-y-4">
+        <RegistrationCrosshair className="absolute -top-1 -left-1 z-10" />
+        <RegistrationCrosshair className="absolute -top-1 -right-1 z-10" />
+        <RegistrationCrosshair className="absolute -bottom-1 -left-1 z-10" />
+        <RegistrationCrosshair className="absolute -bottom-1 -right-1 z-10" />
+
         <div className="flex items-center justify-between border-b border-border pb-3">
           <div className="flex items-center gap-2.5">
             <StickyNote className="size-4 text-status-warn" />
-            <h2 className="text-sm font-bold uppercase tracking-wider text-foreground">
+            <h2 className="font-serif text-lg font-semibold tracking-tight text-foreground">
               Add Auditor Note
             </h2>
           </div>
@@ -98,7 +104,7 @@ export const NoteComposerModal: React.FC<NoteComposerModalProps> = ({
         </div>
 
         {!isDatabaseWorkspace && (
-          <div className="rounded-lg border border-status-warn/40 bg-status-warn/10 p-3 flex flex-col gap-0.5">
+          <div className="rounded-specimen border border-status-warn/40 border-l-4 border-l-status-warn bg-status-warn/10 p-3 flex flex-col gap-0.5">
             <span className="text-xs font-mono uppercase font-bold text-status-warn">
               Offline Fixture Mode
             </span>
@@ -111,7 +117,7 @@ export const NoteComposerModal: React.FC<NoteComposerModalProps> = ({
         {error && (
           <div
             role="alert"
-            className="rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive"
+            className="rounded-specimen border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive"
           >
             {error}
           </div>
@@ -132,7 +138,7 @@ export const NoteComposerModal: React.FC<NoteComposerModalProps> = ({
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Replication check note"
               maxLength={256}
-              className="w-full rounded-lg border border-input bg-secondary/50 px-3 py-2 text-sm text-foreground outline-none focus:border-ring focus:ring-2 focus:ring-ring/20"
+              className="w-full rounded-machined border border-input bg-secondary/40 px-3 py-2 text-sm text-foreground outline-none focus:border-ring focus:ring-2 focus:ring-ring/20"
               autoFocus
             />
           </div>
@@ -151,13 +157,13 @@ export const NoteComposerModal: React.FC<NoteComposerModalProps> = ({
               placeholder="Write observations, discrepancies or notes..."
               rows={4}
               maxLength={10000}
-              className="w-full rounded-lg border border-input bg-secondary/50 px-3 py-2 text-sm text-foreground outline-none focus:border-ring focus:ring-2 focus:ring-ring/20 resize-y"
+              className="w-full rounded-machined border border-input bg-secondary/40 px-3 py-2 text-sm text-foreground outline-none focus:border-ring focus:ring-2 focus:ring-ring/20 resize-y"
             />
           </div>
 
           <div className="space-y-2">
             <label className="block text-xs font-mono uppercase tracking-wider text-muted-foreground">
-              Tags & Categories
+              Tags &amp; Categories
             </label>
             {tags.length > 0 && (
               <div className="flex gap-1.5 flex-wrap">
@@ -191,7 +197,7 @@ export const NoteComposerModal: React.FC<NoteComposerModalProps> = ({
               <select
                 value={newTagCategory}
                 onChange={(e) => setNewTagCategory(e.target.value as TagCategory)}
-                className="rounded-lg border border-input bg-secondary/50 px-2.5 py-1.5 text-xs text-foreground outline-none"
+                className="rounded-machined border border-input bg-secondary/40 px-2.5 py-1.5 text-xs text-foreground outline-none"
               >
                 <option value="topic">Topic</option>
                 <option value="source_type">Source Type</option>
@@ -208,7 +214,7 @@ export const NoteComposerModal: React.FC<NoteComposerModalProps> = ({
                   }
                 }}
                 placeholder="tag-label"
-                className="flex-1 rounded-lg border border-input bg-secondary/50 px-3 py-1.5 text-xs font-mono text-foreground outline-none focus:border-ring"
+                className="flex-1 rounded-machined border border-input bg-secondary/40 px-3 py-1.5 text-xs font-mono text-foreground outline-none focus:border-ring"
               />
               <Button
                 type="button"
@@ -233,7 +239,7 @@ export const NoteComposerModal: React.FC<NoteComposerModalProps> = ({
                         key={et.label}
                         type="button"
                         onClick={() => handleAddTag(et.label, et.category)}
-                        className="rounded-md border border-border bg-secondary/50 px-2 py-0.5 font-mono text-xs hover:border-brand hover:text-brand transition-colors cursor-pointer"
+                        className="rounded-specimen border border-border bg-secondary/40 px-2 py-0.5 font-mono text-xs hover:border-brand hover:text-brand transition-colors cursor-pointer"
                       >
                         +{et.label}
                       </button>
@@ -244,7 +250,13 @@ export const NoteComposerModal: React.FC<NoteComposerModalProps> = ({
           </div>
 
           <div className="flex justify-end gap-2 pt-3 border-t border-border">
-            <Button type="button" variant="outline" size="sm" onClick={onClose} disabled={isSubmitting}>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={onClose}
+              disabled={isSubmitting}
+            >
               Cancel
             </Button>
             <Button type="submit" size="sm" disabled={isSubmitting}>

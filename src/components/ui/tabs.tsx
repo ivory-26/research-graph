@@ -2,46 +2,90 @@
 
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "../../lib/utils"
+import { motion, useReducedMotion } from "motion/react"
 import { Tabs as TabsPrimitive } from "radix-ui"
+import { cn } from "../../lib/utils"
+
+interface TabsContextValue {
+  activeValue: string | undefined
+  layoutId: string
+  orientation: "horizontal" | "vertical"
+}
+
+const TabsContext = React.createContext<TabsContextValue | null>(null)
 
 function Tabs({
   className,
   orientation = "horizontal",
+  value,
+  defaultValue,
+  onValueChange,
   ...props
 }: React.ComponentProps<typeof TabsPrimitive.Root>) {
+  const reactId = React.useId()
+  const [uncontrolledValue, setUncontrolledValue] = React.useState<
+    string | undefined
+  >(defaultValue)
+
+  const activeValue = value !== undefined ? value : uncontrolledValue
+  const resolvedOrientation = orientation === "vertical" ? "vertical" : "horizontal"
+
+  const handleValueChange = React.useCallback(
+    (nextValue: string) => {
+      if (value === undefined) {
+        setUncontrolledValue(nextValue)
+      }
+      onValueChange?.(nextValue)
+    },
+    [value, onValueChange]
+  )
+
+  const contextValue = React.useMemo<TabsContextValue>(
+    () => ({
+      activeValue,
+      layoutId: `tabs-underline-${reactId}`,
+      orientation: resolvedOrientation,
+    }),
+    [activeValue, reactId, resolvedOrientation]
+  )
+
   return (
-    <TabsPrimitive.Root
-      data-slot="tabs"
-      data-orientation={orientation}
-      orientation={orientation}
-      className={cn(
-        "group/tabs flex gap-2 data-[orientation=horizontal]:flex-col",
-        className
-      )}
-      {...props}
-    />
+    <TabsContext.Provider value={contextValue}>
+      <TabsPrimitive.Root
+        data-slot="tabs"
+        data-orientation={resolvedOrientation}
+        orientation={resolvedOrientation}
+        value={value}
+        defaultValue={defaultValue}
+        onValueChange={handleValueChange}
+        className={cn(
+          "group/tabs flex gap-3 data-[orientation=horizontal]:flex-col",
+          className
+        )}
+        {...props}
+      />
+    </TabsContext.Provider>
   )
 }
 
 const tabsListVariants = cva(
-  "group/tabs-list inline-flex w-fit items-center justify-center rounded-lg p-[3px] text-muted-foreground group-data-[orientation=horizontal]/tabs:h-9 group-data-[orientation=vertical]/tabs:h-fit group-data-[orientation=vertical]/tabs:flex-col data-[variant=line]:rounded-none",
+  "group/tabs-list inline-flex w-fit text-muted-foreground bg-transparent group-data-[orientation=horizontal]/tabs:items-center group-data-[orientation=horizontal]/tabs:gap-6 group-data-[orientation=horizontal]/tabs:border-b group-data-[orientation=horizontal]/tabs:border-border group-data-[orientation=vertical]/tabs:flex-col group-data-[orientation=vertical]/tabs:items-stretch group-data-[orientation=vertical]/tabs:gap-1 group-data-[orientation=vertical]/tabs:border-r group-data-[orientation=vertical]/tabs:border-border",
   {
     variants: {
       variant: {
-        default: "bg-muted",
-        line: "gap-1 bg-transparent",
+        default: "",
+        line: "",
       },
     },
     defaultVariants: {
-      variant: "default",
+      variant: "line",
     },
   }
 )
 
 function TabsList({
   className,
-  variant = "default",
+  variant = "line",
   ...props
 }: React.ComponentProps<typeof TabsPrimitive.List> &
   VariantProps<typeof tabsListVariants>) {
@@ -57,20 +101,44 @@ function TabsList({
 
 function TabsTrigger({
   className,
+  children,
+  value,
   ...props
 }: React.ComponentProps<typeof TabsPrimitive.Trigger>) {
+  const ctx = React.useContext(TabsContext)
+  const shouldReduce = useReducedMotion()
+  const isActive = ctx !== null && value !== undefined && ctx.activeValue === value
+  const isVertical = ctx?.orientation === "vertical"
+
   return (
     <TabsPrimitive.Trigger
       data-slot="tabs-trigger"
+      value={value}
       className={cn(
-        "relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-sm font-medium whitespace-nowrap text-foreground/60 transition-all group-data-[orientation=vertical]/tabs:w-full group-data-[orientation=vertical]/tabs:justify-start hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 group-data-[variant=default]/tabs-list:data-[state=active]:shadow-sm group-data-[variant=line]/tabs-list:data-[state=active]:shadow-none dark:text-muted-foreground dark:hover:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-        "group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-[state=active]:bg-transparent dark:group-data-[variant=line]/tabs-list:data-[state=active]:border-transparent dark:group-data-[variant=line]/tabs-list:data-[state=active]:bg-transparent",
-        "data-[state=active]:bg-background data-[state=active]:text-foreground dark:data-[state=active]:border-input dark:data-[state=active]:bg-input/30 dark:data-[state=active]:text-foreground",
-        "after:absolute after:bg-foreground after:opacity-0 after:transition-opacity group-data-[orientation=horizontal]/tabs:after:inset-x-0 group-data-[orientation=horizontal]/tabs:after:bottom-[-5px] group-data-[orientation=horizontal]/tabs:after:h-0.5 group-data-[orientation=vertical]/tabs:after:inset-y-0 group-data-[orientation=vertical]/tabs:after:-right-1 group-data-[orientation=vertical]/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-[state=active]:after:opacity-100",
+        "relative inline-flex items-center justify-center gap-1.5 pt-1.5 pb-2.5 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors duration-150 cursor-pointer outline-none hover:text-foreground focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:rounded-specimen disabled:pointer-events-none disabled:opacity-50 data-[state=active]:text-foreground group-data-[orientation=vertical]/tabs:justify-start group-data-[orientation=vertical]/tabs:px-3 group-data-[orientation=vertical]/tabs:py-2 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       {...props}
-    />
+    >
+      {children}
+      {isActive && ctx && (
+        <motion.span
+          layoutId={ctx.layoutId}
+          aria-hidden="true"
+          transition={
+            shouldReduce
+              ? { duration: 0 }
+              : { type: "spring", stiffness: 420, damping: 34 }
+          }
+          className={cn(
+            "pointer-events-none absolute bg-brand",
+            isVertical
+              ? "inset-y-0 -right-px w-0.5"
+              : "inset-x-0 -bottom-px h-0.5"
+          )}
+        />
+      )}
+    </TabsPrimitive.Trigger>
   )
 }
 

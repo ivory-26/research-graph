@@ -17,11 +17,11 @@ export const ConsoleDrawer: React.FC<ConsoleDrawerProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="border-t border-border h-45 bg-card p-3 overflow-y-auto flex-none font-mono text-xs select-text animate-fade-in z-20">
+    <div className="border-t border-border h-45 bg-card p-3 overflow-y-auto flex-none font-mono text-xs tabular-nums select-text animate-fade-in z-20">
       <div className="flex items-center justify-between border-b border-border pb-2 mb-2">
         <div className="flex items-center gap-2">
           <Terminal className="size-3.5 text-brand" />
-          <strong className="text-foreground tracking-wide uppercase">
+          <strong className="text-foreground tracking-wider uppercase">
             Execution Console
           </strong>
         </div>

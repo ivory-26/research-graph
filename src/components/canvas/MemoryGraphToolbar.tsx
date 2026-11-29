@@ -68,9 +68,9 @@ export const MemoryGraphToolbar: React.FC<MemoryGraphToolbarProps> = ({
 
   return (
     <div className="relative flex max-w-full flex-col gap-1.5 pointer-events-auto select-none">
-      {/* Top Bar: Category Filter Pills & Quick Actions */}
-      <div className="flex max-w-full items-center gap-1.5 flex-wrap rounded-xl border border-border bg-card/95 p-1 shadow-xl backdrop-blur-xl">
-        <div className="flex items-center gap-0.5 flex-wrap">
+      {/* Hairline-Divided Segmented Toolbar */}
+      <div className="flex max-w-full flex-wrap items-stretch rounded-machined border border-border bg-card/95 divide-x divide-border shadow-xl backdrop-blur-xl overflow-hidden">
+        <div className="flex flex-wrap items-center divide-x divide-border">
           {filters.map((f) => {
             const isActive = activeFilter === f.id;
             return (
@@ -79,30 +79,28 @@ export const MemoryGraphToolbar: React.FC<MemoryGraphToolbarProps> = ({
                 type="button"
                 onClick={() => onFilterChange(f.id)}
                 className={cn(
-                  'flex items-center gap-1.5 px-2.5 py-1 text-xs font-mono rounded-lg transition-colors cursor-pointer',
+                  'flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-mono tabular-nums transition-colors cursor-pointer',
                   isActive
-                    ? 'bg-foreground text-background font-bold shadow-xs'
+                    ? 'bg-foreground text-background font-bold'
                     : 'text-muted-foreground hover:text-foreground hover:bg-surface-hover',
                 )}
               >
-                {f.id !== 'all' && <span className={cn('size-1.5 rounded-full', f.dotClass)} />}
+                {f.id !== 'all' && <span className={cn('size-1.5 rounded-specimen', f.dotClass)} />}
                 <span>{f.label}</span>
-                <span className="text-xs opacity-70">({f.count})</span>
+                <span className="opacity-70">({f.count})</span>
               </button>
             );
           })}
         </div>
 
-        <div className="h-4 w-px bg-border mx-0.5" />
-
         <button
           type="button"
           onClick={() => setIsPhysicsOpen(!isPhysicsOpen)}
           className={cn(
-            'flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-mono border transition-colors cursor-pointer',
+            'flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-mono transition-colors cursor-pointer',
             isPhysicsOpen
-              ? 'border-brand text-brand bg-brand-muted'
-              : 'border-border text-muted-foreground hover:text-foreground',
+              ? 'bg-brand-muted text-brand font-semibold'
+              : 'text-muted-foreground hover:text-foreground hover:bg-surface-hover',
           )}
           title="Adjust Force Simulation Physics"
         >
@@ -114,7 +112,7 @@ export const MemoryGraphToolbar: React.FC<MemoryGraphToolbarProps> = ({
         <button
           type="button"
           onClick={onAnimateLayout}
-          className="flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-mono border border-border text-muted-foreground hover:text-brand hover:border-brand/50 transition-colors cursor-pointer"
+          className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-mono text-muted-foreground hover:text-brand hover:bg-surface-hover transition-colors cursor-pointer"
           title="Animate Force Relaxation"
         >
           <Sparkles className="size-3.5 text-brand" />
@@ -124,7 +122,7 @@ export const MemoryGraphToolbar: React.FC<MemoryGraphToolbarProps> = ({
         <button
           type="button"
           onClick={onResetLayout}
-          className="rounded-lg p-1.5 border border-border text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+          className="px-2 py-1.5 text-muted-foreground hover:text-foreground hover:bg-surface-hover transition-colors cursor-pointer"
           title="Reset to Force-Directed Layout"
           aria-label="Reset Layout"
         >
@@ -135,8 +133,8 @@ export const MemoryGraphToolbar: React.FC<MemoryGraphToolbarProps> = ({
           type="button"
           onClick={onToggleLock}
           className={cn(
-            'rounded-lg p-1.5 border border-border transition-colors cursor-pointer',
-            isLocked ? 'text-brand border-brand/60' : 'text-muted-foreground hover:text-foreground',
+            'px-2 py-1.5 transition-colors cursor-pointer hover:bg-surface-hover',
+            isLocked ? 'text-brand' : 'text-muted-foreground hover:text-foreground',
           )}
           title={isLocked ? 'Unlock canvas navigation' : 'Lock canvas navigation'}
           aria-label={isLocked ? 'Unlock canvas navigation' : 'Lock canvas navigation'}
@@ -147,7 +145,7 @@ export const MemoryGraphToolbar: React.FC<MemoryGraphToolbarProps> = ({
         <button
           type="button"
           onClick={onFitView}
-          className="rounded-lg p-1.5 border border-border text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+          className="px-2 py-1.5 text-muted-foreground hover:text-foreground hover:bg-surface-hover transition-colors cursor-pointer"
           title="Fit view to graph"
           aria-label="Fit view to graph"
         >
@@ -157,7 +155,7 @@ export const MemoryGraphToolbar: React.FC<MemoryGraphToolbarProps> = ({
 
       {/* Expandable Physics & Exploration Drawer */}
       {isPhysicsOpen && (
-        <div className="rounded-xl border border-border bg-card/95 p-3.5 shadow-2xl backdrop-blur-2xl animate-fade-in w-72 space-y-3 font-mono text-xs">
+        <div className="rounded-specimen border border-border bg-card/95 p-3.5 shadow-2xl backdrop-blur-2xl animate-fade-in w-72 space-y-3 font-mono text-xs">
           <div className="flex items-center justify-between border-b border-border pb-2">
             <span className="font-bold text-foreground uppercase tracking-wider">
               Force Engine Tuning
@@ -166,7 +164,7 @@ export const MemoryGraphToolbar: React.FC<MemoryGraphToolbarProps> = ({
           </div>
 
           <div className="space-y-1">
-            <div className="flex justify-between text-muted-foreground">
+            <div className="flex justify-between text-muted-foreground tabular-nums">
               <span>Node Repulsion</span>
               <span className="text-foreground">{settings.repulsion}</span>
             </div>
@@ -179,12 +177,12 @@ export const MemoryGraphToolbar: React.FC<MemoryGraphToolbarProps> = ({
               onChange={(e) =>
                 onSettingsChange({ ...settings, repulsion: Number(e.target.value) })
               }
-              className="w-full h-1.5 rounded-full bg-secondary appearance-none cursor-pointer accent-brand"
+              className="w-full h-1.5 rounded-specimen bg-secondary appearance-none cursor-pointer accent-brand"
             />
           </div>
 
           <div className="space-y-1">
-            <div className="flex justify-between text-muted-foreground">
+            <div className="flex justify-between text-muted-foreground tabular-nums">
               <span>Link Distance</span>
               <span className="text-foreground">{settings.linkDistance}px</span>
             </div>
@@ -197,12 +195,12 @@ export const MemoryGraphToolbar: React.FC<MemoryGraphToolbarProps> = ({
               onChange={(e) =>
                 onSettingsChange({ ...settings, linkDistance: Number(e.target.value) })
               }
-              className="w-full h-1.5 rounded-full bg-secondary appearance-none cursor-pointer accent-brand"
+              className="w-full h-1.5 rounded-specimen bg-secondary appearance-none cursor-pointer accent-brand"
             />
           </div>
 
           <div className="space-y-1">
-            <div className="flex justify-between text-muted-foreground">
+            <div className="flex justify-between text-muted-foreground tabular-nums">
               <span>Node Scale</span>
               <span className="text-foreground">{settings.nodeSize.toFixed(1)}x</span>
             </div>
@@ -215,12 +213,12 @@ export const MemoryGraphToolbar: React.FC<MemoryGraphToolbarProps> = ({
               onChange={(e) =>
                 onSettingsChange({ ...settings, nodeSize: Number(e.target.value) })
               }
-              className="w-full h-1.5 rounded-full bg-secondary appearance-none cursor-pointer accent-brand"
+              className="w-full h-1.5 rounded-specimen bg-secondary appearance-none cursor-pointer accent-brand"
             />
           </div>
 
           <div className="space-y-1">
-            <div className="flex justify-between text-muted-foreground">
+            <div className="flex justify-between text-muted-foreground tabular-nums">
               <span>Link Thickness</span>
               <span className="text-foreground">{settings.linkThickness}px</span>
             </div>
@@ -233,7 +231,7 @@ export const MemoryGraphToolbar: React.FC<MemoryGraphToolbarProps> = ({
               onChange={(e) =>
                 onSettingsChange({ ...settings, linkThickness: Number(e.target.value) })
               }
-              className="w-full h-1.5 rounded-full bg-secondary appearance-none cursor-pointer accent-brand"
+              className="w-full h-1.5 rounded-specimen bg-secondary appearance-none cursor-pointer accent-brand"
             />
           </div>
 
@@ -242,17 +240,17 @@ export const MemoryGraphToolbar: React.FC<MemoryGraphToolbarProps> = ({
               <Eye className="size-3.5" />
               <span>Labels</span>
             </div>
-            <div className="grid grid-cols-3 gap-1">
+            <div className="grid grid-cols-3 rounded-machined border border-border divide-x divide-border overflow-hidden">
               {(['selective', 'always', 'off'] as const).map((mode) => (
                 <button
                   key={mode}
                   type="button"
                   onClick={() => onSettingsChange({ ...settings, labelVisibility: mode })}
                   className={cn(
-                    'rounded-lg py-1 text-center capitalize transition-colors border cursor-pointer',
+                    'py-1.5 text-center capitalize transition-colors cursor-pointer',
                     settings.labelVisibility === mode
-                      ? 'border-brand bg-brand-muted text-brand font-bold'
-                      : 'border-border text-muted-foreground hover:text-foreground',
+                      ? 'bg-brand-muted text-brand font-bold'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-surface-hover',
                   )}
                 >
                   {mode === 'selective' ? 'Hubs/Hover' : mode}
@@ -272,7 +270,7 @@ export const MemoryGraphToolbar: React.FC<MemoryGraphToolbarProps> = ({
                 })
               }
               className={cn(
-                'rounded-md px-2 py-0.5 border text-xs transition-colors cursor-pointer',
+                'rounded-specimen px-2 py-0.5 border text-xs transition-colors cursor-pointer',
                 settings.clusterHighlighting
                   ? 'border-status-ok/50 bg-status-ok/15 text-status-ok font-bold'
                   : 'border-border text-muted-foreground',

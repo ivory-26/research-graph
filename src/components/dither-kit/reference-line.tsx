@@ -11,11 +11,13 @@ import { useChartPart } from "./chart-context"
 export function ReferenceLine({
   y = 0,
   label,
+  labelAlign = "right",
   strokeDasharray = "4 4",
   className = "stroke-muted-foreground/60",
 }: {
   y?: number
   label?: string
+  labelAlign?: "left" | "right"
   strokeDasharray?: string
   className?: string
 }) {
@@ -37,9 +39,9 @@ export function ReferenceLine({
       />
       {label ? (
         <text
-          x={width - 2}
-          y={py - 3}
-          textAnchor="end"
+          x={labelAlign === "left" ? 4 : width - 2}
+          y={py - 4}
+          textAnchor={labelAlign === "left" ? "start" : "end"}
           className="fill-muted-foreground font-mono text-[10px]"
         >
           {label}

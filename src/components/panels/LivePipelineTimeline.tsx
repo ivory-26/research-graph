@@ -35,6 +35,7 @@ import {
 } from './pipeline-timeline';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
+import HoldButton from '../react-bits/HoldButton';
 import { cn } from '../../lib/utils';
 
 export const EXPERIMENT_UUID_RE =
@@ -269,6 +270,7 @@ export const InlineApprovalCard: React.FC<InlineApprovalCardProps> = ({
   onApprove,
   onReject,
 }) => {
+  const [tapHint, setTapHint] = useState<string | null>(null);
   const { spec, repair } = gate;
   const primaryScript = pickPrimaryScript(spec);
   const actionsDisabled = isSubmitting || alreadyDecided;
@@ -276,7 +278,7 @@ export const InlineApprovalCard: React.FC<InlineApprovalCardProps> = ({
   return (
     <div
       data-testid="inline-approval-card"
-      className="rounded-xl border border-brand/50 bg-brand-muted p-5 space-y-4 shadow-lg"
+      className="rounded-specimen border border-brand/50 border-l-4 border-l-brand bg-brand-muted p-5 space-y-4"
     >
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div className="space-y-1">
@@ -289,11 +291,11 @@ export const InlineApprovalCard: React.FC<InlineApprovalCardProps> = ({
             ) : (
               <Badge variant="brand">AWAIT_APPROVAL</Badge>
             )}
-            <span className="text-xs font-mono text-muted-foreground uppercase">
+            <span className="text-xs font-mono text-muted-foreground uppercase tabular-nums">
               Gate #{gate.seq} · {formatTimestamp(gate.requestedAt)}
             </span>
           </div>
-          <h3 className="text-sm font-bold text-foreground">
+          <h3 className="font-serif text-base font-semibold text-foreground">
             {repair
               ? `Repair candidate for failed run ${repair.parentRunId}`
               : 'Human approval required before sandbox execution'}
@@ -311,53 +313,53 @@ export const InlineApprovalCard: React.FC<InlineApprovalCardProps> = ({
       </div>
 
       {errorMessage && (
-        <div className="flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+        <div className="flex items-start gap-2 rounded-specimen border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive">
           <AlertTriangle className="size-4 mt-0.5 shrink-0" />
           <span>{errorMessage}</span>
         </div>
       )}
 
-      {/* Offered Spec Summary */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 border-t border-b border-border py-3 text-xs">
-        <div>
-          <div className="text-xs font-mono uppercase text-muted-foreground">Mode & Runner</div>
-          <div className="text-foreground font-semibold uppercase">
+      {/* Offered Spec Hairline Strip */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-y border-border divide-y sm:divide-y-0 sm:divide-x divide-border text-xs">
+        <div className="py-3 sm:pr-3">
+          <div className="text-xs font-mono uppercase text-muted-foreground">Mode &amp; Runner</div>
+          <div className="text-foreground font-semibold uppercase mt-0.5">
             {spec.mode} · {spec.language}
           </div>
           <div className="text-xs text-dim truncate font-mono" title={spec.image}>
             Image {spec.image}
           </div>
         </div>
-        <div>
+        <div className="py-3 sm:px-3">
           <div className="text-xs font-mono uppercase text-muted-foreground">
-            Isolation & Compute
+            Isolation &amp; Compute
           </div>
-          <div className="text-status-ok font-semibold uppercase">
+          <div className="text-status-ok font-semibold uppercase mt-0.5">
             Network: {spec.network === 'none' ? 'DISABLED (none)' : spec.network}
           </div>
-          <div className="text-xs text-muted-foreground font-mono">
+          <div className="text-xs text-muted-foreground font-mono tabular-nums">
             {spec.cpuCount} vCPU · {spec.memoryMb} MB · {spec.timeoutSeconds}s TTL
           </div>
         </div>
-        <div>
+        <div className="py-3 sm:px-3">
           <div className="text-xs font-mono uppercase text-muted-foreground">Datasets</div>
           {spec.datasets.length === 0 ? (
-            <div className="text-muted-foreground">None declared</div>
+            <div className="text-muted-foreground mt-0.5">None declared</div>
           ) : (
-            <div className="space-y-0.5">
+            <div className="space-y-0.5 mt-0.5">
               {spec.datasets.map((dataset) => (
-                <div key={dataset.path} className="text-foreground font-mono truncate">
+                <div key={dataset.path} className="text-foreground font-mono truncate tabular-nums">
                   {dataset.name} ({formatBytes(dataset.bytes)})
                 </div>
               ))}
             </div>
           )}
         </div>
-        <div>
+        <div className="py-3 sm:pl-3">
           <div className="text-xs font-mono uppercase text-muted-foreground">
             Criteria ({spec.criteria.mode})
           </div>
-          <div className="space-y-0.5 font-mono">
+          <div className="space-y-0.5 font-mono mt-0.5">
             {spec.criteria.checks.map((check) => (
               <div key={`${check.metric}-${check.op}`} className="text-foreground">
                 {check.metric} {formatOp(check.op)} {check.value}
@@ -386,21 +388,24 @@ export const InlineApprovalCard: React.FC<InlineApprovalCardProps> = ({
       {primaryScript && (
         <details className="text-xs">
           <summary className="cursor-pointer font-mono text-muted-foreground hover:text-foreground">
-            Inspect offered script ({primaryScript.path} · {Object.keys(spec.files).length} file
+            Inspect script ({primaryScript.path} · {Object.keys(spec.files).length} file
             {Object.keys(spec.files).length === 1 ? '' : 's'})
           </summary>
-          <pre className="mt-2 max-h-48 overflow-auto rounded-lg border border-border bg-card p-3 font-mono text-xs text-muted-foreground whitespace-pre-wrap">
+          <pre className="mt-2 max-h-48 overflow-auto rounded-specimen border border-border bg-card p-3 font-mono text-xs text-muted-foreground whitespace-pre-wrap">
             {primaryScript.code}
           </pre>
         </details>
       )}
 
       <div className="flex items-center justify-between gap-3 flex-wrap pt-1">
-        <p className="text-xs text-muted-foreground">
-          Approving runs the frozen spec in an isolated sandbox. Rejecting cancels the pipeline at
-          the gate without executing code.
+        <p className="text-xs text-muted-foreground font-mono">
+          {tapHint ? (
+            <span className="text-brand">{tapHint}</span>
+          ) : (
+            'Hold 0.8s to authorize offline sandbox execution. Reject cancels at gate.'
+          )}
         </p>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
           <Button
             type="button"
             variant="destructive"
@@ -410,16 +415,31 @@ export const InlineApprovalCard: React.FC<InlineApprovalCardProps> = ({
           >
             {isSubmitting ? 'Sending...' : 'Reject & Cancel Pipeline'}
           </Button>
-          <Button type="button" variant="default" size="sm" disabled={actionsDisabled} onClick={onApprove}>
-            {isSubmitting && <Loader2 className="size-3.5 animate-spin" />}
-            <span>
-              {isSubmitting
-                ? 'Submitting...'
-                : repair
-                  ? 'Approve Repair & Execute'
-                  : 'Approve & Execute'}
-            </span>
-          </Button>
+          <HoldButton
+            size="sm"
+            holdTime={850}
+            releaseTime={200}
+            radius={3}
+            backgroundColor="var(--secondary)"
+            fillColor="var(--primary)"
+            textColor="var(--foreground)"
+            fillTextColor="var(--primary-foreground)"
+            disabled={actionsDisabled}
+            doneLabel="Authorized"
+            onHold={() => {
+              setTapHint(null);
+              onApprove();
+            }}
+            onTap={() =>
+              setTapHint('Press & hold 0.8s to authorize offline sandbox execution')
+            }
+          >
+            {isSubmitting
+              ? 'Submitting...'
+              : repair
+                ? 'Approve Repair & Execute'
+                : 'Approve & Execute'}
+          </HoldButton>
         </div>
       </div>
     </div>
@@ -432,13 +452,13 @@ export interface TimelineStageListProps {
 
 export const TimelineStageList: React.FC<TimelineStageListProps> = ({ stages }) => {
   return (
-    <div className="rounded-xl border border-border bg-card divide-y divide-border overflow-hidden">
+    <div className="rounded-specimen border border-border bg-card divide-y divide-border overflow-hidden">
       <div className="px-4 py-3 flex items-center justify-between gap-2 bg-secondary/40 flex-wrap">
-        <span className="text-xs font-bold uppercase tracking-wide text-foreground">
+        <span className="text-xs font-mono font-bold uppercase tracking-wider text-foreground">
           Pipeline stages (fixed order)
         </span>
         <span className="text-xs font-mono text-muted-foreground">
-          Numbers shown are measured from stream events and agent_tasks rows only
+          Measured from stream events and agent_tasks rows
         </span>
       </div>
 
@@ -448,9 +468,12 @@ export const TimelineStageList: React.FC<TimelineStageListProps> = ({ stages }) 
             <div className="flex items-center gap-3 min-w-0">
               <span
                 aria-hidden="true"
-                className={cn('inline-block size-2.5 rounded-full shrink-0', stagePipClass(row.status))}
+                className={cn(
+                  'inline-block size-2.5 rounded-specimen shrink-0',
+                  stagePipClass(row.status),
+                )}
               />
-              <span className="text-xs font-mono text-muted-foreground w-5">
+              <span className="text-xs font-mono text-muted-foreground w-5 tabular-nums">
                 {String(index + 1).padStart(2, '0')}
               </span>
               <div className="min-w-0">
@@ -465,7 +488,7 @@ export const TimelineStageList: React.FC<TimelineStageListProps> = ({ stages }) 
             </div>
 
             <div className="flex items-center gap-2.5">
-              <span className="inline-flex items-center gap-1 text-xs font-mono text-muted-foreground">
+              <span className="inline-flex items-center gap-1 text-xs font-mono text-muted-foreground tabular-nums">
                 <Clock className="size-3" />
                 {row.status === 'running' ? 'running…' : formatDurationMs(row.durationMs)}
               </span>
@@ -474,28 +497,32 @@ export const TimelineStageList: React.FC<TimelineStageListProps> = ({ stages }) 
           </div>
 
           {row.task ? (
-            <div className="ml-8 grid grid-cols-2 sm:grid-cols-5 gap-2 rounded-lg border border-border bg-secondary/30 px-3 py-2 text-xs font-mono">
-              <div>
+            <div className="ml-8 grid grid-cols-2 sm:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-border rounded-specimen border border-border bg-secondary/30 text-xs font-mono">
+              <div className="px-3 py-2">
                 <div className="text-muted-foreground uppercase">Model</div>
                 <div className="text-foreground font-semibold break-all">{row.task.model}</div>
               </div>
-              <div>
+              <div className="px-3 py-2">
                 <div className="text-muted-foreground uppercase">Strategy</div>
                 <div className="text-foreground">{row.task.strategyId ?? '—'}</div>
               </div>
-              <div>
+              <div className="px-3 py-2">
                 <div className="text-muted-foreground uppercase">Tokens</div>
-                <div className="text-foreground">
+                <div className="text-foreground tabular-nums">
                   {formatTaskTokens(row.task.promptTokens, row.task.completionTokens)}
                 </div>
               </div>
-              <div>
+              <div className="px-3 py-2">
                 <div className="text-muted-foreground uppercase">Cost</div>
-                <div className="text-foreground">{formatTaskCostUsd(row.task.costUsd)}</div>
+                <div className="text-foreground tabular-nums">
+                  {formatTaskCostUsd(row.task.costUsd)}
+                </div>
               </div>
-              <div>
+              <div className="px-3 py-2">
                 <div className="text-muted-foreground uppercase">Latency</div>
-                <div className="text-foreground">{formatDurationMs(row.task.latencyMs)}</div>
+                <div className="text-foreground tabular-nums">
+                  {formatDurationMs(row.task.latencyMs)}
+                </div>
               </div>
             </div>
           ) : row.taskId ? (
@@ -510,7 +537,7 @@ export const TimelineStageList: React.FC<TimelineStageListProps> = ({ stages }) 
               <summary className="cursor-pointer text-destructive hover:opacity-80 font-medium">
                 Stage error details
               </summary>
-              <pre className="mt-1.5 rounded-lg border border-destructive/30 bg-destructive/10 p-2.5 font-mono text-xs text-destructive whitespace-pre-wrap">
+              <pre className="mt-1.5 rounded-specimen border border-destructive/30 bg-destructive/10 p-2.5 font-mono text-xs text-destructive whitespace-pre-wrap">
                 {row.error}
               </pre>
             </details>
@@ -574,17 +601,17 @@ export const PipelineTimelineBody: React.FC<PipelineTimelineBodyProps> = ({
   return (
     <div className="space-y-4">
       {/* Timeline Header Bar */}
-      <div className="rounded-xl border border-border bg-card p-4 flex items-center justify-between gap-3 flex-wrap">
+      <div className="rounded-specimen border border-border bg-card p-4 flex items-center justify-between gap-3 flex-wrap">
         <div className="space-y-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <Badge variant={pipelineBadgeVariant(timeline.status)}>{timeline.status}</Badge>
             {timeline.mode && <Badge variant="brand">{timeline.mode.toUpperCase()}</Badge>}
-            <span className="text-xs font-mono text-muted-foreground">
+            <span className="text-xs font-mono text-muted-foreground tabular-nums">
               Stream: <strong className="text-foreground uppercase">{streamStatus}</strong>
               {timeline.lastSeq > 0 ? ` · seq #${timeline.lastSeq}` : ''}
             </span>
           </div>
-          <div className="text-sm font-bold text-foreground truncate">
+          <div className="text-sm font-semibold text-foreground truncate">
             {experimentMeta?.claimTitle ?? `Experiment ${experimentId}`}
           </div>
           {timeline.failureError && (
@@ -605,7 +632,7 @@ export const PipelineTimelineBody: React.FC<PipelineTimelineBodyProps> = ({
                 variant="outline"
                 size="sm"
                 onClick={onDetach}
-                title="Disconnects this EventSource. Under ADR 0003, if this connection claimed execution start (owner), closing it aborts the server run; if following another owner tab, the owner keeps running."
+                title="Disconnects this EventSource. If this connection owns execution start, closing it aborts the server run."
               >
                 <Unplug className="size-3.5" />
                 <span>Detach</span>
@@ -625,7 +652,7 @@ export const PipelineTimelineBody: React.FC<PipelineTimelineBodyProps> = ({
       </div>
 
       {streamError && (
-        <div className="flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+        <div className="flex items-start gap-2 rounded-specimen border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive">
           <AlertTriangle className="size-4 mt-0.5 shrink-0" />
           <span>{streamError}</span>
         </div>
@@ -647,24 +674,24 @@ export const PipelineTimelineBody: React.FC<PipelineTimelineBodyProps> = ({
       {/* Eight Fixed Pipeline Stages */}
       <TimelineStageList stages={timeline.stages} />
 
-      {/* Additional recorded tasks (e.g. repair_script candidates) */}
+      {/* Additional recorded tasks */}
       {unlinkedTasks.length > 0 && (
-        <div className="rounded-xl border border-border bg-card p-4 space-y-2.5">
-          <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
+        <div className="rounded-specimen border border-border bg-card overflow-hidden">
+          <div className="border-b border-border bg-secondary/30 px-4 py-2.5 text-xs font-mono uppercase tracking-wider text-muted-foreground">
             Additional recorded tasks ({unlinkedTasks.length})
           </div>
-          <div className="space-y-2">
+          <div className="divide-y divide-border">
             {unlinkedTasks.map((task) => (
               <div
                 key={task.id}
-                className="flex items-center justify-between gap-3 flex-wrap rounded-lg border border-border bg-secondary/40 px-3 py-2 text-xs font-mono"
+                className="flex items-center justify-between gap-3 flex-wrap px-4 py-2.5 text-xs font-mono"
               >
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="font-bold text-foreground">{task.taskKind}</span>
                   <span className="text-muted-foreground">{task.model}</span>
                   <span className="text-dim">strategy {task.strategyId ?? '—'}</span>
                 </div>
-                <div className="flex items-center gap-3 text-muted-foreground">
+                <div className="flex items-center gap-3 text-muted-foreground tabular-nums">
                   <span>{formatTaskTokens(task.promptTokens, task.completionTokens)}</span>
                   <span>{formatTaskCostUsd(task.costUsd)}</span>
                   <span>{formatDurationMs(task.latencyMs)}</span>
@@ -677,15 +704,17 @@ export const PipelineTimelineBody: React.FC<PipelineTimelineBodyProps> = ({
 
       {/* Verdict & Run Output */}
       {(activeRun || timeline.verdict) && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 lg:grid-cols-2 border border-border bg-card rounded-specimen divide-y lg:divide-y-0 lg:divide-x divide-border overflow-hidden">
           {/* Active / Latest Run */}
-          <div className="rounded-xl border border-border bg-card p-5 space-y-3">
+          <div className="p-5 space-y-3">
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              <div className="text-xs font-bold uppercase tracking-wide text-foreground flex items-center gap-1.5">
+              <div className="text-xs font-mono font-bold uppercase tracking-wider text-foreground flex items-center gap-1.5">
                 <Terminal className="size-4 text-brand" />
-                {activeRun
-                  ? `Run · Attempt ${activeRun.attempt !== null ? activeRun.attempt : '—'}`
-                  : 'Run output'}
+                <span>
+                  {activeRun
+                    ? `Run · Attempt ${activeRun.attempt !== null ? activeRun.attempt : '—'}`
+                    : 'Run output'}
+                </span>
               </div>
               {activeRun && (
                 <Badge
@@ -704,7 +733,7 @@ export const PipelineTimelineBody: React.FC<PipelineTimelineBodyProps> = ({
 
             {activeRun ? (
               <>
-                <div className="grid grid-cols-2 gap-2 text-xs font-mono border-t border-border pt-2">
+                <div className="grid grid-cols-2 gap-2 text-xs font-mono border-t border-border pt-2.5 tabular-nums">
                   <div>
                     <span className="text-muted-foreground">Sandbox: </span>
                     <code className="text-foreground">{activeRun.sandboxId ?? 'pending'}</code>
@@ -718,21 +747,21 @@ export const PipelineTimelineBody: React.FC<PipelineTimelineBodyProps> = ({
                 </div>
 
                 {activeRun.error && (
-                  <pre className="rounded-lg border border-destructive/30 bg-destructive/10 p-2.5 text-xs font-mono text-destructive whitespace-pre-wrap">
+                  <pre className="rounded-specimen border border-destructive/30 bg-destructive/10 p-2.5 text-xs font-mono text-destructive whitespace-pre-wrap">
                     {activeRun.error}
                   </pre>
                 )}
 
                 <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs font-mono text-muted-foreground">
+                  <div className="flex items-center justify-between text-xs font-mono text-muted-foreground tabular-nums">
                     <span>
-                      Stdout tail (last {activeRun.stdoutTail.length} / {MAX_STDOUT_LINES} lines)
+                      Stdout tail ({activeRun.stdoutTail.length} / {MAX_STDOUT_LINES} lines)
                     </span>
                     {activeRun.truncatedStdoutLines > 0 && (
-                      <span>{activeRun.truncatedStdoutLines} earlier lines trimmed</span>
+                      <span>{activeRun.truncatedStdoutLines} earlier trimmed</span>
                     )}
                   </div>
-                  <pre className="max-h-56 overflow-auto rounded-lg border border-border bg-background p-3 font-mono text-xs text-muted-foreground whitespace-pre-wrap">
+                  <pre className="max-h-56 overflow-auto rounded-specimen border border-border bg-background p-3 font-mono text-xs text-muted-foreground whitespace-pre-wrap">
                     {activeRun.stdoutTail.length > 0
                       ? activeRun.stdoutTail.join('\n')
                       : 'No stdout captured yet.'}
@@ -745,10 +774,10 @@ export const PipelineTimelineBody: React.FC<PipelineTimelineBodyProps> = ({
           </div>
 
           {/* Verdict, Measured Metrics & Run Artifacts */}
-          <div className="rounded-xl border border-border bg-card p-5 space-y-3">
+          <div className="p-5 space-y-3">
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              <div className="text-xs font-bold uppercase tracking-wide text-foreground">
-                Verdict & Measured Metrics
+              <div className="text-xs font-mono font-bold uppercase tracking-wider text-foreground">
+                Verdict &amp; Measured Metrics
               </div>
               {timeline.verdict && (
                 <Badge variant={verdictBadgeVariant(timeline.verdict.verdict)}>
@@ -758,7 +787,7 @@ export const PipelineTimelineBody: React.FC<PipelineTimelineBodyProps> = ({
             </div>
 
             {timeline.verdict ? (
-              <div className="space-y-3 border-t border-border pt-2">
+              <div className="space-y-3 border-t border-border pt-2.5">
                 {timeline.verdict.detail.explanation && (
                   <p className="text-xs text-muted-foreground leading-relaxed">
                     {timeline.verdict.detail.explanation}
@@ -770,7 +799,7 @@ export const PipelineTimelineBody: React.FC<PipelineTimelineBodyProps> = ({
                     <div className="text-xs font-mono uppercase text-muted-foreground">
                       Criteria checks
                     </div>
-                    <table className="w-full text-xs font-mono">
+                    <table className="w-full text-xs font-mono tabular-nums">
                       <tbody>
                         {timeline.verdict.detail.checks.map((check) => (
                           <tr
@@ -798,8 +827,8 @@ export const PipelineTimelineBody: React.FC<PipelineTimelineBodyProps> = ({
                 )}
               </div>
             ) : (
-              <div className="text-xs text-muted-foreground border-t border-border pt-2">
-                Verdict will appear once EVALUATE completes.
+              <div className="text-xs text-muted-foreground border-t border-border pt-2.5">
+                Verdict appears once EVALUATE completes.
               </div>
             )}
 
@@ -808,7 +837,7 @@ export const PipelineTimelineBody: React.FC<PipelineTimelineBodyProps> = ({
                 <div className="text-xs font-mono uppercase text-muted-foreground">
                   Measured run metrics
                 </div>
-                <table className="w-full text-xs font-mono">
+                <table className="w-full text-xs font-mono tabular-nums">
                   <tbody>
                     {Object.entries(activeRun.metrics).map(([key, value]) => (
                       <tr key={key} className="border-b border-border/60">
@@ -854,7 +883,7 @@ export const PipelineTimelineBody: React.FC<PipelineTimelineBodyProps> = ({
                     {artifactManifest.artifacts.map((artifact) => (
                       <div
                         key={artifact.id}
-                        className="flex items-center justify-between gap-2 text-xs font-mono"
+                        className="flex items-center justify-between gap-2 text-xs font-mono tabular-nums"
                       >
                         <span className="text-muted-foreground truncate">
                           {artifact.path} ({formatBytes(artifact.bytes)})
@@ -877,7 +906,7 @@ export const PipelineTimelineBody: React.FC<PipelineTimelineBodyProps> = ({
                     {matchingStoredRun.artifacts.map((artifact) => (
                       <div
                         key={artifact.id}
-                        className="flex items-center justify-between gap-2 text-xs font-mono"
+                        className="flex items-center justify-between gap-2 text-xs font-mono tabular-nums"
                       >
                         <span className="text-muted-foreground truncate">
                           {artifact.path} ({formatBytes(artifact.bytes)})
@@ -894,7 +923,7 @@ export const PipelineTimelineBody: React.FC<PipelineTimelineBodyProps> = ({
                     ))}
                   </div>
                 ) : activeRun.artifacts.length > 0 ? (
-                  <div className="text-xs font-mono text-muted-foreground">
+                  <div className="text-xs font-mono text-muted-foreground tabular-nums">
                     {activeRun.artifacts
                       .map((artifact) => `${artifact.path} (${formatBytes(artifact.bytes)})`)
                       .join(' · ')}
@@ -911,8 +940,8 @@ export const PipelineTimelineBody: React.FC<PipelineTimelineBodyProps> = ({
       )}
 
       {/* Compact Event Log */}
-      <details className="rounded-xl border border-border bg-card p-4 text-xs">
-        <summary className="cursor-pointer font-bold uppercase text-xs text-foreground">
+      <details className="rounded-specimen border border-border bg-card p-4 text-xs">
+        <summary className="cursor-pointer font-mono font-bold uppercase text-xs text-foreground">
           Event log ({timeline.events.length} event{timeline.events.length === 1 ? '' : 's'})
           {timeline.droppedEventLogCount > 0
             ? ` · ${timeline.droppedEventLogCount} older trimmed`
@@ -921,11 +950,11 @@ export const PipelineTimelineBody: React.FC<PipelineTimelineBodyProps> = ({
         {timeline.events.length === 0 ? (
           <div className="pt-2 text-xs text-muted-foreground">Waiting for pipeline events…</div>
         ) : (
-          <div className="mt-3 max-h-56 overflow-auto divide-y divide-border/60 rounded-lg border border-border bg-background font-mono">
+          <div className="mt-3 max-h-56 overflow-auto divide-y divide-border/60 rounded-specimen border border-border bg-background font-mono">
             {timeline.events.map((entry) => (
               <div
                 key={`${entry.seq}-${entry.type}`}
-                className="px-3 py-1.5 flex items-center justify-between gap-3 text-xs"
+                className="px-3 py-1.5 flex items-center justify-between gap-3 text-xs tabular-nums"
               >
                 <div className="flex items-center gap-2 min-w-0">
                   <span className="text-brand font-bold">#{entry.seq}</span>
@@ -1025,7 +1054,6 @@ export const LivePipelineTimeline: React.FC<LivePipelineTimelineProps> = ({
     void loadExperiments();
   }, [loadExperiments]);
 
-  // Clear local selection when workspace changes in uncontrolled mode
   const prevWorkspaceRef = useRef(workspaceId);
   useEffect(() => {
     if (prevWorkspaceRef.current !== workspaceId) {
@@ -1045,7 +1073,6 @@ export const LivePipelineTimeline: React.FC<LivePipelineTimelineProps> = ({
     : null;
 
   useEffect(() => {
-    // Always close any prior monitor connection before opening another.
     if (streamCleanupRef.current) {
       streamCleanupRef.current();
       streamCleanupRef.current = null;
@@ -1145,7 +1172,6 @@ export const LivePipelineTimeline: React.FC<LivePipelineTimelineProps> = ({
     };
   }, [activeExperimentId, streamNonce, loadExperiments]);
 
-  // Fetch the authorized run artifact manifest when a run succeeds/completes.
   const activeRun = selectActiveRun(timeline);
   const completedRunIdForManifest =
     activeRun && activeRun.status === 'succeeded' ? activeRun.runId : null;
@@ -1234,16 +1260,15 @@ export const LivePipelineTimeline: React.FC<LivePipelineTimelineProps> = ({
 
   return (
     <div className="space-y-4">
-      {/* Experiment Picker Card */}
-      <div className="rounded-xl border border-border bg-card p-5 space-y-4">
-        <div className="flex items-center justify-between gap-3 flex-wrap">
-          <div>
-            <div className="text-sm font-bold uppercase tracking-wide text-foreground">
+      {/* Experiment Picker Plate */}
+      <div className="rounded-specimen border border-border bg-card p-5 space-y-4">
+        <div className="flex items-start justify-between gap-3 flex-wrap">
+          <div className="space-y-1">
+            <h1 className="font-serif text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
               Live per-experiment pipeline timeline
-            </div>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Select a workspace experiment to follow its 8 pipeline stages live, approve or reject
-              gates inline, or replay a completed run from durable events.
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              Follow the 8 pipeline stages live, authorize execution gates, or replay durable runs.
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -1267,25 +1292,24 @@ export const LivePipelineTimeline: React.FC<LivePipelineTimelineProps> = ({
         </div>
 
         {listError && (
-          <div className="flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+          <div className="flex items-start gap-2 rounded-specimen border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive">
             <AlertTriangle className="size-4 mt-0.5 shrink-0" />
             <span>{listError}</span>
           </div>
         )}
 
         {isLoadingList && experiments.length === 0 ? (
-          <div className="rounded-xl border border-border bg-secondary/40 p-5 flex items-center justify-center gap-2 text-xs text-muted-foreground">
+          <div className="rounded-specimen border border-border bg-secondary/40 p-5 flex items-center justify-center gap-2 text-xs text-muted-foreground">
             <Loader2 className="size-4 animate-spin text-brand" />
             <span>Loading experiments from database…</span>
           </div>
         ) : experiments.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-border bg-secondary/30 p-5 text-center space-y-2">
-            <div className="text-sm font-bold text-foreground">
+          <div className="rounded-specimen border border-dashed border-border bg-secondary/25 p-5 text-center space-y-1.5">
+            <div className="text-sm font-semibold text-foreground">
               No experiments in this workspace yet
             </div>
             <p className="text-xs text-muted-foreground">
-              Create an experiment in the Experiments tab first, then select it here to inspect its
-              live timeline and approve inline.
+              Create an experiment in Experiments first, then select it here to monitor and approve.
             </p>
           </div>
         ) : (
@@ -1305,7 +1329,7 @@ export const LivePipelineTimeline: React.FC<LivePipelineTimelineProps> = ({
                   shouldResumeRef.current = false;
                   setSelectedExperimentId(value ? value : null);
                 }}
-                className="flex-1 min-w-60 rounded-lg border border-input bg-background px-3 py-2 text-xs text-foreground outline-none focus:border-ring"
+                className="flex-1 min-w-60 rounded-machined border border-input bg-background px-3 py-2 text-xs text-foreground outline-none focus:border-ring"
               >
                 <option value="">Select an experiment to stream or replay…</option>
                 {experiments.map((exp) => {
@@ -1329,7 +1353,7 @@ export const LivePipelineTimeline: React.FC<LivePipelineTimelineProps> = ({
                     shouldResumeRef.current = false;
                     setStreamNonce((n) => n + 1);
                   }}
-                  title="Reopen stream from event #1 (replays persisted events)"
+                  title="Reopen stream from event #1"
                 >
                   <Play className="size-3.5" />
                   <span>Replay</span>
@@ -1338,7 +1362,7 @@ export const LivePipelineTimeline: React.FC<LivePipelineTimelineProps> = ({
             </div>
 
             {selectedExperimentId && !isValidExperimentUuid(selectedExperimentId) && (
-              <div className="rounded-lg border border-status-warn/40 bg-status-warn/10 px-3 py-2 text-xs text-status-warn">
+              <div className="rounded-specimen border border-status-warn/40 bg-status-warn/10 px-3 py-2 text-xs text-status-warn">
                 Live timeline requires a valid experiment UUID.
               </div>
             )}

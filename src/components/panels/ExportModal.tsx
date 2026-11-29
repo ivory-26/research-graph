@@ -16,6 +16,7 @@ import {
 import { isDatabaseWorkspaceId } from '../../utils/graphClient';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
+import { RegistrationCrosshair } from '../ui/registration-crosshair';
 
 /** The run an export is being made from, when a live database run is active. */
 export interface ExportRunContext {
@@ -145,7 +146,7 @@ function buildReproducibleNotebook(spec = HERO_EXPERIMENT_SPEC_RUN_A) {
       nbformat_minor: 2,
     },
     null,
-    2
+    2,
   );
 }
 
@@ -197,8 +198,6 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   const [workspaceDownloading, setWorkspaceDownloading] = useState(false);
 
   const liveRunId = activeRun?.runId ?? null;
-  // A fixture workspace id (for example `research-graph`) is not a database
-  // workspace; it must never be fetched as if it were one.
   const liveWorkspaceId = isDatabaseWorkspaceId(workspaceId) ? workspaceId : null;
   const isDemo = liveRunId === null && liveWorkspaceId === null;
 
@@ -238,7 +237,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
     downloadBlob(
       JSON.stringify(rawWorkspace, null, 2),
       'application/json',
-      'researchgraph-workspace.json'
+      'researchgraph-workspace.json',
     );
     onShowToast('Downloaded the demo workspace.json fixture (not a live workspace)');
     onClose();
@@ -248,7 +247,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
     downloadBlob(
       buildReproducibleNotebook(),
       'application/x-ipynb+json',
-      'strobl_rf_reproducibility.ipynb'
+      'strobl_rf_reproducibility.ipynb',
     );
     onShowToast('Downloaded the demo reproducible notebook (.ipynb, not a measured run)');
     onClose();
@@ -287,12 +286,12 @@ export const ExportModal: React.FC<ExportModalProps> = ({
       downloadBlob(
         JSON.stringify(payload, null, 2),
         'application/json',
-        `researchgraph-${liveWorkspaceId}.json`
+        `researchgraph-${liveWorkspaceId}.json`,
       );
       onShowToast('Downloaded the live workspace graph');
     } catch (err) {
       onShowToast(
-        `Could not download the live workspace: ${err instanceof Error ? err.message : String(err)}`
+        `Could not download the live workspace: ${err instanceof Error ? err.message : String(err)}`,
       );
     } finally {
       setWorkspaceDownloading(false);
@@ -312,16 +311,23 @@ export const ExportModal: React.FC<ExportModalProps> = ({
       aria-label="Export Workspace"
       className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-4 backdrop-blur-md animate-fade-in"
     >
-      <div className="w-full max-w-lg max-h-screen overflow-y-auto rounded-xl border border-border bg-card text-card-foreground shadow-2xl">
+      <div className="relative w-full max-w-lg max-h-screen overflow-y-auto rounded-specimen border border-border bg-card text-card-foreground shadow-2xl">
+        <RegistrationCrosshair className="absolute -top-1 -left-1 z-10" />
+        <RegistrationCrosshair className="absolute -top-1 -right-1 z-10" />
+        <RegistrationCrosshair className="absolute -bottom-1 -left-1 z-10" />
+        <RegistrationCrosshair className="absolute -bottom-1 -right-1 z-10" />
+
         <div className="flex items-center justify-between border-b border-border p-4">
           <div>
-            <h3 className="text-sm font-bold text-foreground uppercase">
+            <h3 className="font-serif text-lg font-semibold tracking-tight text-foreground">
               Export Workspace
             </h3>
-            <p className="text-xs text-muted-foreground mt-0.5">
+            <p className="text-xs font-mono text-muted-foreground mt-0.5">
               {runLabel
                 ? `Run artifacts for ${runLabel}`
-                : isDemo ? 'Demo fixture export' : 'Export the current workspace graph'}
+                : isDemo
+                  ? 'Demo fixture export'
+                  : 'Export the current workspace graph'}
             </p>
           </div>
           <Button variant="ghost" size="icon-xs" onClick={onClose} aria-label="Close export modal">
@@ -332,92 +338,94 @@ export const ExportModal: React.FC<ExportModalProps> = ({
         <div className="p-5 space-y-3.5">
           {isDemo ? (
             <>
-              <div className="rounded-lg border border-status-warn/40 bg-status-warn/10 px-3 py-2 text-xs text-foreground">
-                Demo mode: the notebook and workspace JSON below come from
-                <code className="mx-1 font-mono">fixtures/</code>, not from a run row. Open a live
-                experiment to export its persisted notebook and artifacts.
+              <div className="rounded-specimen border border-status-warn/40 border-l-4 border-l-status-warn bg-status-warn/10 px-3 py-2 text-xs text-foreground">
+                Demo mode: files below come from <code className="font-mono">fixtures/</code>. Open
+                a live experiment to export persisted run artifacts.
               </div>
 
-              {/* Option 1: Jupyter Notebook */}
-              <div className="flex items-center justify-between rounded-xl border border-border bg-secondary/40 hover:border-border-strong transition-colors p-3.5 gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="flex size-10 items-center justify-center rounded-lg border border-brand/40 bg-brand-muted text-brand font-mono font-bold text-xs shrink-0">
-                    IPYNB
-                  </div>
-                  <div>
-                    <div className="text-sm font-semibold text-foreground">
-                      Demo Reproducibility Notebook
+              <div className="border border-border rounded-specimen divide-y divide-border bg-secondary/25">
+                {/* Option 1: Jupyter Notebook */}
+                <div className="flex items-center justify-between p-3.5 gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className="flex size-10 items-center justify-center rounded-specimen border border-brand/40 bg-brand-muted text-brand font-mono font-bold text-xs shrink-0">
+                      IPYNB
                     </div>
-                    <div className="text-xs text-muted-foreground mt-0.5">
-                      Fixture specification · not a measured run
+                    <div>
+                      <div className="text-sm font-semibold text-foreground">
+                        Demo Reproducibility Notebook
+                      </div>
+                      <div className="text-xs text-muted-foreground mt-0.5">
+                        Fixture specification · not a measured run
+                      </div>
                     </div>
                   </div>
+                  <Button size="sm" onClick={handleDownloadNotebook}>
+                    <Download className="size-3.5" />
+                    <span>Export</span>
+                  </Button>
                 </div>
-                <Button size="sm" onClick={handleDownloadNotebook}>
-                  <Download className="size-3.5" />
-                  <span>Export</span>
-                </Button>
-              </div>
 
-              {/* Option 2: Workspace JSON */}
-              <div className="flex items-center justify-between rounded-xl border border-border bg-secondary/40 hover:border-border-strong transition-colors p-3.5 gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="flex size-10 items-center justify-center rounded-lg border border-border bg-background text-foreground font-mono font-bold text-xs shrink-0">
-                    JSON
-                  </div>
-                  <div>
-                    <div className="text-sm font-semibold text-foreground">
-                      Workspace JSON Fixture
+                {/* Option 2: Workspace JSON */}
+                <div className="flex items-center justify-between p-3.5 gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className="flex size-10 items-center justify-center rounded-specimen border border-border bg-background text-foreground font-mono font-bold text-xs shrink-0">
+                      JSON
                     </div>
-                    <div className="text-xs text-muted-foreground mt-0.5">
-                      Complete demo graph: sources, claims, methods, datasets, runs
+                    <div>
+                      <div className="text-sm font-semibold text-foreground">
+                        Workspace JSON Fixture
+                      </div>
+                      <div className="text-xs text-muted-foreground mt-0.5">
+                        Complete demo graph: sources, claims, methods, runs
+                      </div>
                     </div>
                   </div>
+                  <Button variant="outline" size="sm" onClick={handleDownloadJson}>
+                    <Download className="size-3.5" />
+                    <span>Export</span>
+                  </Button>
                 </div>
-                <Button variant="outline" size="sm" onClick={handleDownloadJson}>
-                  <Download className="size-3.5" />
-                  <span>Export</span>
-                </Button>
               </div>
             </>
           ) : (
             <>
               {!liveRunId && (
                 <p className="text-xs text-muted-foreground">
-                  To download a notebook, select Export run artifacts on a run in Experiments.
+                  Select Export run artifacts on a completed run in Experiments to download a
+                  notebook.
                 </p>
               )}
               {isLoading && (
-                <div className="flex items-center gap-2 rounded-lg border border-border bg-secondary/40 p-3 text-xs text-muted-foreground">
+                <div className="flex items-center gap-2 rounded-specimen border border-border bg-secondary/30 p-3 text-xs text-muted-foreground">
                   <Loader2 className="size-4 animate-spin text-brand" />
                   <span>Loading artifact manifest for {liveRunId}…</span>
                 </div>
               )}
 
               {error && (
-                <div className="flex items-center gap-2 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive">
+                <div className="flex items-center gap-2 rounded-specimen border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive">
                   <AlertCircle className="size-4 shrink-0" />
                   <span>{error}</span>
                 </div>
               )}
 
               {manifest && (
-                <div className="rounded-xl border border-border bg-secondary/30 p-3.5 text-xs font-mono text-muted-foreground space-y-1.5">
-                  <div className="flex justify-between gap-3">
+                <div className="rounded-specimen border border-border bg-secondary/25 divide-y divide-border text-xs font-mono text-muted-foreground">
+                  <div className="flex justify-between items-center gap-3 px-3.5 py-2">
                     <span>Status</span>
                     <Badge variant={manifest.verdict === 'match' ? 'success' : 'secondary'}>
                       {manifest.status}
                       {manifest.verdict ? ` · ${manifest.verdict}` : ''}
                     </Badge>
                   </div>
-                  <div className="flex justify-between gap-3">
+                  <div className="flex justify-between gap-3 px-3.5 py-2 tabular-nums">
                     <span>Attempt</span>
                     <span className="text-foreground">
                       {manifest.attempt}
-                      {manifest.parentRunId ? ' · repaired from a failed attempt' : ''}
+                      {manifest.parentRunId ? ' · repaired from failed attempt' : ''}
                     </span>
                   </div>
-                  <div className="flex justify-between gap-3">
+                  <div className="flex justify-between gap-3 px-3.5 py-2">
                     <span>Run</span>
                     <span className="text-foreground truncate" title={manifest.runId}>
                       {manifest.runId}
@@ -427,10 +435,10 @@ export const ExportModal: React.FC<ExportModalProps> = ({
               )}
 
               {manifest && notebook && (
-                <div className="rounded-xl border border-border bg-secondary/30 p-3.5 space-y-2.5">
+                <div className="rounded-specimen border border-border bg-secondary/25 p-3.5 space-y-2.5">
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <div className="flex size-10 items-center justify-center rounded-lg border border-brand/40 bg-brand-muted text-brand font-mono font-bold text-xs shrink-0">
+                      <div className="flex size-10 items-center justify-center rounded-specimen border border-brand/40 bg-brand-muted text-brand font-mono font-bold text-xs shrink-0">
                         IPYNB
                       </div>
                       <div>
@@ -438,7 +446,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                           Reproducibility Notebook
                         </div>
                         <div className="text-xs text-muted-foreground mt-0.5">
-                          nbformat 4.5 · built from this run&apos;s frozen spec and environment
+                          nbformat 4.5 · built from frozen spec and environment
                         </div>
                       </div>
                     </div>
@@ -449,7 +457,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                   </div>
                   <div className="flex items-center justify-between gap-2 border-t border-border pt-2.5">
                     <span className="text-xs text-muted-foreground">
-                      Colab-compatible. Download, then File → Upload notebook.
+                      Colab-compatible: download, then File → Upload notebook.
                     </span>
                     <Button variant="outline" size="xs" onClick={handleOpenColab}>
                       <ExternalLink className="size-3" />
@@ -460,14 +468,13 @@ export const ExportModal: React.FC<ExportModalProps> = ({
               )}
 
               {manifest && !notebook && !isLoading && (
-                <div className="rounded-lg border border-border bg-secondary/30 p-3 text-xs text-muted-foreground">
-                  This run has no persisted notebook. A notebook is written for a
-                  successful run, including a successful repaired run.
+                <div className="rounded-specimen border border-border bg-secondary/25 p-3 text-xs text-muted-foreground">
+                  No persisted notebook for this run. Notebooks are written for successful runs.
                 </div>
               )}
 
               {manifest && manifest.artifacts.length > 0 && (
-                <div className="rounded-xl border border-border bg-secondary/20 overflow-hidden">
+                <div className="rounded-specimen border border-border bg-secondary/20 overflow-hidden">
                   <div className="border-b border-border px-3 py-2 text-xs font-mono uppercase tracking-wider text-muted-foreground">
                     Run artifacts
                   </div>
@@ -481,7 +488,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                           <div className="truncate text-xs font-medium text-foreground">
                             {artifactLabel(artifact)}
                           </div>
-                          <div className="text-xs font-mono text-muted-foreground">
+                          <div className="text-xs font-mono text-muted-foreground tabular-nums">
                             {artifact.kind} · {formatBytes(artifact.bytes)}
                             {artifact.hasContent ? '' : ' · metadata only'}
                           </div>
@@ -506,11 +513,9 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                 </div>
               )}
 
-              <div className="flex items-center justify-between rounded-xl border border-border bg-secondary/40 p-3.5 gap-3">
+              <div className="flex items-center justify-between rounded-specimen border border-border bg-secondary/30 p-3.5 gap-3">
                 <div>
-                  <div className="text-sm font-semibold text-foreground">
-                    Workspace JSON
-                  </div>
+                  <div className="text-sm font-semibold text-foreground">Workspace JSON</div>
                   <div className="text-xs text-muted-foreground mt-0.5">
                     {liveWorkspaceId
                       ? 'Live graph rows for this workspace'

@@ -1,15 +1,9 @@
 import { Link } from '@tanstack/react-router';
-import {
-  ArrowRight,
-  Moon,
-  Network,
-  ShieldCheck,
-  Sun,
-} from 'lucide-react';
+import { ArrowRight, Moon, Network, Sun } from 'lucide-react';
+import { useReducedMotion } from 'motion/react';
 import { useTheme } from '../../context/ThemeContext';
-import Waves from '../react-bits/Waves';
+import DarkVeil from '../react-bits/DarkVeil';
 import { Button } from '../ui/button';
-import { Badge } from '../ui/badge';
 import { ArchitectureDiagram } from './ArchitectureDiagram';
 import { HeroSimulationCard } from './HeroSimulationCard';
 import { ProductShowcase } from './ProductShowcase';
@@ -17,17 +11,18 @@ import { ProductShowcase } from './ProductShowcase';
 export function LandingPage() {
   const { theme, toggleTheme } = useTheme();
   const isLight = theme === 'light';
+  const prefersReducedMotion = Boolean(useReducedMotion());
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
-      {/* Sticky Navigation Header */}
-      <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+      {/* Architectural Single-Row Navigation Header */}
+      <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex items-center gap-2.5 min-w-0 shrink-0">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-brand/35 bg-brand-muted text-brand">
+            <div className="flex size-8 shrink-0 items-center justify-center rounded-machined border border-brand/35 bg-brand-muted text-brand">
               <Network className="size-4" />
             </div>
-            <span className="text-sm font-bold tracking-tight text-foreground whitespace-nowrap">
+            <span className="font-serif text-sm font-semibold tracking-tight text-foreground whitespace-nowrap">
               ResearchGraph
             </span>
           </div>
@@ -36,14 +31,17 @@ export function LandingPage() {
             aria-label="Primary landing navigation"
             className="hidden md:flex items-center gap-6 text-sm text-muted-foreground"
           >
-            <a href="#live-demo" className="hover:text-foreground transition-colors">
+            <a href="#live-demo" className="hover:text-foreground transition-colors duration-150">
               Simulation
             </a>
-            <a href="#how-it-works" className="hover:text-foreground transition-colors">
-              Verification
+            <a
+              href="#how-it-works"
+              className="hover:text-foreground transition-colors duration-150"
+            >
+              Architecture
             </a>
-            <a href="#showcase" className="hover:text-foreground transition-colors">
-              Workspace
+            <a href="#showcase" className="hover:text-foreground transition-colors duration-150">
+              Specimens
             </a>
           </nav>
 
@@ -65,8 +63,8 @@ export function LandingPage() {
 
             <Button variant="default" size="sm" asChild>
               <Link to="/sign-up">
-                <span className="sm:hidden">Start</span>
-                <span className="hidden sm:inline">Open Workspace</span>
+                <span className="sm:hidden">Enter</span>
+                <span className="hidden sm:inline">Enter Workspace</span>
                 <ArrowRight className="size-4" />
               </Link>
             </Button>
@@ -75,82 +73,83 @@ export function LandingPage() {
       </header>
 
       <main className="flex-1">
-        {/* Hero Section with Controlled ReactBits Topographic Wave Shader */}
+        {/* Hero Section with Radially Scrimmed DarkVeil Atmospheric Backdrop */}
         <section className="relative overflow-hidden border-b border-border">
           <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-            <Waves
-              lineColor={isLight ? '#94a3b8' : '#334155'}
-              accentColor={isLight ? '#ea580c' : '#f97316'}
+            <DarkVeil
+              color={isLight ? '#ea580c' : '#f97316'}
               lightMode={isLight}
-              lineWidth={1}
-              spacing={18}
-              amplitude={26}
-              speed={0.45}
-              opacity={isLight ? 0.16 : 0.22}
-              fade={0.38}
+              paused={prefersReducedMotion}
+              intro={!prefersReducedMotion}
+              opacity={isLight ? 0.14 : 0.28}
+              fade={0.65}
+              speed={0.35}
+              brightness={0.85}
+              grain={0.02}
               mouseInteraction={false}
-              clickRipple={false}
             />
+            <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/30 to-background" />
+            <div className="absolute inset-0 bg-gradient-to-r from-background/80 via-background/25 to-transparent" />
           </div>
 
           <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 py-14 lg:py-20">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
-              {/* Editorial Value Proposition (Left Column) */}
+              {/* Left Editorial Monograph Column */}
               <div className="lg:col-span-5 space-y-6">
-                <Badge variant="brand">Auditable Research Workbench</Badge>
-
-                <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-foreground leading-tight">
-                  Turn paper claims into isolated, code-computed proof.
+                <h1 className="font-serif text-4xl sm:text-6xl font-semibold tracking-tight leading-none text-foreground">
+                  Verify claims from source text to isolated execution.
                 </h1>
 
-                <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-xl">
-                  Anchor empirical hypotheses to verbatim page quotes, approve every script before
-                  offline sandbox execution, and inspect counterfactual runs without fabricated
-                  metrics.
+                <p className="font-sans text-base text-muted-foreground leading-relaxed max-w-md">
+                  Extract verbatim claims. Execute offline experiments. Compute verdicts in code.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3 pt-1">
                   <Button size="lg" asChild>
                     <Link to="/sign-up">
-                      <span>Create Workspace</span>
+                      <span>Enter Workspace</span>
                       <ArrowRight className="size-4" />
                     </Link>
                   </Button>
 
                   <Button variant="outline" size="lg" asChild>
+                    <a href="#live-demo">Inspect Seeded Proof</a>
+                  </Button>
+
+                  <Button variant="ghost" size="lg" asChild>
                     <Link to="/sign-in">Sign In</Link>
                   </Button>
 
                   {import.meta.env.DEV && (
                     <Button variant="ghost" size="lg" asChild>
                       <Link to="/" search={{ preview: 'true', page: 'overview' }}>
-                        Live Demo Preview
+                        Preview Demo Workspace
                       </Link>
                     </Button>
                   )}
                 </div>
 
-                <div className="grid grid-cols-2 gap-4 pt-4 border-t border-border/80 max-w-md text-xs">
-                  <div>
-                    <div className="font-mono font-semibold text-foreground">
+                <div className="grid grid-cols-2 border-t border-border divide-x divide-border max-w-md">
+                  <div className="pt-3.5 pr-4">
+                    <div className="font-mono text-xs font-semibold text-foreground">
                       Verbatim provenance
                     </div>
-                    <div className="text-muted-foreground mt-0.5">
-                      Exact PDF page and character offset slice per claim
+                    <div className="mt-0.5 font-sans text-xs text-muted-foreground">
+                      Exact PDF page and character slice per claim
                     </div>
                   </div>
-                  <div>
-                    <div className="font-mono font-semibold text-foreground">
+                  <div className="pt-3.5 pl-4">
+                    <div className="font-mono text-xs font-semibold text-foreground">
                       Zero-network sandbox
                     </div>
-                    <div className="text-muted-foreground mt-0.5">
-                      Human gate approval before isolated script runs
+                    <div className="mt-0.5 font-sans text-xs text-muted-foreground">
+                      Human gate approval prior to script execution
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* Signature Interactive Micro-Demo (Right Column) */}
+              {/* Right Interactive Live Proof Instrument */}
               <div id="live-demo" className="lg:col-span-7 min-w-0">
                 <HeroSimulationCard />
               </div>
@@ -158,17 +157,16 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* Four-Stage Verification Architecture */}
+        {/* Trust-Boundary Verification Architecture */}
         <section id="how-it-works" className="border-b border-border bg-secondary/20 py-16 sm:py-20">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 space-y-10">
-            <div className="max-w-2xl space-y-3">
-              <Badge variant="outline">Verification Pipeline</Badge>
-              <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 space-y-8">
+            <div className="max-w-2xl space-y-2.5">
+              <h2 className="font-serif text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
                 Built so generated code never grades its own claims.
               </h2>
-              <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-                From PDF ingestion to differential run verdict, every step persists traceable
-                artifacts and enforces explicit human oversight.
+              <p className="font-sans text-sm sm:text-base text-muted-foreground leading-relaxed">
+                Every experiment crosses a hard air-gap wall into an offline MicroVM after human
+                approval, then returns structured metrics for deterministic grading.
               </p>
             </div>
 
@@ -176,17 +174,16 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* Authentic Product Showcase Built From Live Overhaul Captures */}
+        {/* Numbered Specimen Showcase */}
         <section id="showcase" className="border-b border-border py-16 sm:py-20">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 space-y-10">
-            <div className="max-w-2xl space-y-3">
-              <Badge variant="outline">Workspace Tour</Badge>
-              <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 space-y-8">
+            <div className="max-w-2xl space-y-2.5">
+              <h2 className="font-serif text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
                 Inspect every evidence edge, gate, and metric delta.
               </h2>
-              <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-                Explore real views of the Evidence Graph, Workspace Overview, Approval Modal,
-                streaming Agent Monitor, and Run Comparison engine.
+              <p className="font-sans text-sm sm:text-base text-muted-foreground leading-relaxed">
+                Real captures of the Evidence Graph, Workspace Overview, Approval Modal, Agent
+                Monitor, and Run Comparison views.
               </p>
             </div>
 
@@ -194,27 +191,23 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* Focused CTA Band */}
-        <section className="bg-secondary/25 py-16">
+        {/* Focused Conversion Footer Band */}
+        <section className="border-b border-border bg-secondary/20 py-14 sm:py-16">
           <div className="mx-auto flex max-w-7xl flex-col md:flex-row items-start md:items-center justify-between gap-6 px-4 sm:px-6">
             <div className="space-y-2 max-w-xl">
-              <div className="inline-flex items-center gap-2 text-xs font-mono text-brand">
-                <ShieldCheck className="size-4" />
-                <span>Neon Auth + Isolated Sandbox Execution</span>
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
-                Ready to reproduce a claim from first principles?
+              <h2 className="font-serif text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
+                Reproduce empirical claims from first principles.
               </h2>
-              <p className="text-sm text-muted-foreground">
-                Sign in to land directly in your personal workspace overview with Postgres-backed
-                lineage and notebook export.
+              <p className="font-sans text-sm text-muted-foreground leading-relaxed">
+                Postgres-backed claim lineage, explicit human execution gates, and offline Colab
+                notebook export.
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-3 shrink-0">
               <Button size="lg" asChild>
                 <Link to="/sign-up">
-                  <span>Start Free Workspace</span>
+                  <span>Enter Workspace</span>
                   <ArrowRight className="size-4" />
                 </Link>
               </Button>
@@ -226,22 +219,28 @@ export function LandingPage() {
         </section>
       </main>
 
-      {/* Clean Minimal Footer */}
-      <footer className="border-t border-border bg-background py-8">
+      {/* Architectural Minimal Footer */}
+      <footer className="bg-background py-8">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 sm:px-6 text-xs text-muted-foreground">
           <div className="flex items-center gap-2">
             <Network className="size-3.5 text-brand" />
-            <span className="font-semibold text-foreground">ResearchGraph</span>
-            <span>· Verifiable Scientific Evidence & Experimentation</span>
+            <span className="font-serif font-semibold text-foreground">ResearchGraph</span>
+            <span>· Verifiable Scientific Evidence &amp; Experimentation</span>
           </div>
-          <div className="flex items-center gap-4">
-            <a href="#how-it-works" className="hover:text-foreground transition-colors">
-              Verification
+          <div className="flex items-center gap-5">
+            <a href="#live-demo" className="hover:text-foreground transition-colors duration-150">
+              Simulation
             </a>
-            <a href="#showcase" className="hover:text-foreground transition-colors">
-              Showcase
+            <a
+              href="#how-it-works"
+              className="hover:text-foreground transition-colors duration-150"
+            >
+              Architecture
             </a>
-            <Link to="/sign-in" className="hover:text-foreground transition-colors">
+            <a href="#showcase" className="hover:text-foreground transition-colors duration-150">
+              Specimens
+            </a>
+            <Link to="/sign-in" className="hover:text-foreground transition-colors duration-150">
               Sign In
             </Link>
           </div>

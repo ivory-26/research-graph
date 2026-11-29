@@ -126,49 +126,53 @@ export const IngestionPanel: React.FC<IngestionPanelProps> = ({
 
   return (
     <>
-      {/* Backdrop overlay */}
       <div
         className="fixed inset-0 bg-background/80 backdrop-blur-xs z-40 transition-opacity animate-fade-in"
         onClick={onClose}
         aria-hidden="true"
       />
 
-      {/* Slide-over Drawer Panel */}
       <div className="fixed inset-y-0 right-0 z-50 w-full max-w-xl border-l border-border bg-card p-6 text-card-foreground shadow-2xl flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border pb-4 flex-none">
           <div className="flex items-center gap-3">
-            <div className="rounded-lg bg-brand-muted p-2 text-brand border border-brand/35">
+            <div className="rounded-specimen bg-brand-muted p-2 text-brand border border-brand/35">
               <UploadCloud className="size-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-sm font-bold text-foreground uppercase tracking-wide">
+                <h3 className="font-serif text-lg font-semibold text-foreground tracking-tight">
                   Ingestion &amp; Chunk Viewer
                 </h3>
                 <Badge variant="secondary">COLLECT</Badge>
               </div>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                PDF coordinate extraction + Firecrawl project page scraper
+              <p className="text-xs font-mono text-muted-foreground mt-0.5">
+                PDF coordinate extraction &amp; Firecrawl passage anchors
               </p>
             </div>
           </div>
-          <Button variant="ghost" size="icon-xs" onClick={onClose} title="Close Drawer" aria-label="Close Drawer">
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            onClick={onClose}
+            title="Close Drawer"
+            aria-label="Close Drawer"
+          >
             <X className="size-4" />
           </Button>
         </div>
 
-        {/* Tabs */}
-        <div className="mt-4 flex border-b border-border flex-none">
+        {/* Underline Tabs */}
+        <div className="mt-4 flex gap-6 border-b border-border flex-none">
           {!live && (
             <>
               <button
                 type="button"
                 onClick={() => setActiveTab('upload')}
                 className={cn(
-                  'border-b-2 px-4 py-2 text-xs uppercase tracking-wider transition-colors cursor-pointer',
+                  'border-b-2 pb-2.5 text-xs font-mono uppercase tracking-wider transition-colors cursor-pointer -mb-px',
                   activeTab === 'upload'
-                    ? 'border-brand text-brand font-bold'
+                    ? 'border-brand text-foreground font-bold'
                     : 'border-transparent text-muted-foreground hover:text-foreground',
                 )}
               >
@@ -178,9 +182,9 @@ export const IngestionPanel: React.FC<IngestionPanelProps> = ({
                 type="button"
                 onClick={() => setActiveTab('firecrawl')}
                 className={cn(
-                  'border-b-2 px-4 py-2 text-xs uppercase tracking-wider transition-colors cursor-pointer',
+                  'border-b-2 pb-2.5 text-xs font-mono uppercase tracking-wider transition-colors cursor-pointer -mb-px',
                   activeTab === 'firecrawl'
-                    ? 'border-brand text-brand font-bold'
+                    ? 'border-brand text-foreground font-bold'
                     : 'border-transparent text-muted-foreground hover:text-foreground',
                 )}
               >
@@ -192,9 +196,9 @@ export const IngestionPanel: React.FC<IngestionPanelProps> = ({
             type="button"
             onClick={() => setActiveTab('chunks')}
             className={cn(
-              'border-b-2 px-4 py-2 text-xs uppercase tracking-wider transition-colors cursor-pointer',
+              'border-b-2 pb-2.5 text-xs font-mono uppercase tracking-wider transition-colors cursor-pointer -mb-px',
               activeTab === 'chunks'
-                ? 'border-brand text-brand font-bold'
+                ? 'border-brand text-foreground font-bold'
                 : 'border-transparent text-muted-foreground hover:text-foreground',
             )}
           >
@@ -206,13 +210,13 @@ export const IngestionPanel: React.FC<IngestionPanelProps> = ({
           {/* Upload Tab */}
           {activeTab === 'upload' && (
             <div className="space-y-4">
-              <div className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-border p-8 text-center bg-secondary/30">
+              <div className="flex flex-col items-center justify-center rounded-specimen border-2 border-dashed border-border p-8 text-center bg-secondary/25">
                 <UploadCloud className="size-10 text-brand mb-2" />
                 <div className="text-xs font-bold text-foreground uppercase">
                   Drop Research Papers (.pdf) here
                 </div>
                 <p className="text-xs text-muted-foreground mt-1 max-w-xs">
-                  Extracts text in coordinate reading order, computes SHA-256 hash, and chunks with character offsets.
+                  Extracts text in coordinate order, computes SHA-256 hash, and indexes offsets.
                 </p>
                 <input
                   type="file"
@@ -229,7 +233,6 @@ export const IngestionPanel: React.FC<IngestionPanelProps> = ({
                 <Button
                   type="button"
                   size="sm"
-                  className="mt-4"
                   onClick={() => fileInputRef.current?.click()}
                 >
                   Select File
@@ -240,22 +243,25 @@ export const IngestionPanel: React.FC<IngestionPanelProps> = ({
                 <div className="text-xs font-mono uppercase text-muted-foreground font-semibold">
                   Active Papers in Workspace
                 </div>
-                <div className="space-y-2">
+                <div className="border border-border rounded-specimen divide-y divide-border bg-secondary/20">
                   {availableSources.map((src) => (
                     <div
                       key={src.id}
-                      className="rounded-xl p-3 bg-secondary/30 border border-border flex items-center justify-between gap-2"
+                      className="p-3 flex items-center justify-between gap-2"
                     >
                       <div className="min-w-0">
                         <div className="text-xs font-semibold text-foreground truncate">
                           {src.title}
                         </div>
-                        <div className="text-xs text-muted-foreground mt-0.5">
-                          {src.venue} · {'size' in src ? src.size : `${((src as { bytes: number }).bytes / 1024).toFixed(0)} KB`}
+                        <div className="text-xs text-muted-foreground mt-0.5 tabular-nums">
+                          {src.venue} ·{' '}
+                          {'size' in src
+                            ? src.size
+                            : `${((src as { bytes: number }).bytes / 1024).toFixed(0)} KB`}
                         </div>
                       </div>
                       <Badge variant="secondary">
-                        {('status' in src && src.status) ? String(src.status) : 'SEEDED'}
+                        {'status' in src && src.status ? String(src.status) : 'SEEDED'}
                       </Badge>
                     </div>
                   ))}
@@ -276,7 +282,7 @@ export const IngestionPanel: React.FC<IngestionPanelProps> = ({
                     type="text"
                     value={firecrawlUrl}
                     onChange={(e) => setFirecrawlUrl(e.target.value)}
-                    className="flex-1 rounded-lg border border-input bg-background px-3.5 py-2 text-xs text-foreground outline-none focus:border-ring"
+                    className="flex-1 rounded-machined border border-input bg-background px-3.5 py-2 text-xs text-foreground outline-none focus:border-ring"
                   />
                   <Button type="button" size="sm" onClick={handleCrawl}>
                     <Globe className="size-3.5" />
@@ -286,7 +292,7 @@ export const IngestionPanel: React.FC<IngestionPanelProps> = ({
               </div>
 
               {crawlStatus && (
-                <div className="rounded-lg p-3 bg-secondary/40 border border-border border-l-4 border-l-brand text-xs text-foreground flex items-center gap-2">
+                <div className="rounded-specimen p-3 bg-secondary/40 border border-border border-l-4 border-l-brand text-xs text-foreground flex items-center gap-2">
                   <CheckCircle2 className="size-4 text-brand shrink-0" />
                   <span>{crawlStatus}</span>
                 </div>
@@ -299,7 +305,7 @@ export const IngestionPanel: React.FC<IngestionPanelProps> = ({
             <div className="space-y-4">
               <div className="space-y-2 pb-2 border-b border-border">
                 <div className="flex items-center justify-between text-xs text-muted-foreground font-mono">
-                  <span>FILTER CHUNKS BY SOURCE:</span>
+                  <span>FILTER CHUNKS BY SOURCE</span>
                   {activeSourceFilter && (
                     <button
                       type="button"
@@ -338,27 +344,27 @@ export const IngestionPanel: React.FC<IngestionPanelProps> = ({
               </div>
 
               {isLoadingChunks ? (
-                <div className="rounded-xl p-8 text-center border border-dashed border-border bg-secondary/30 space-y-2">
+                <div className="rounded-specimen p-8 text-center border border-dashed border-border bg-secondary/25 space-y-2">
                   <Loader2 className="size-8 text-brand mx-auto animate-spin" />
                   <div className="text-xs font-bold text-foreground">
                     Loading persisted chunks...
                   </div>
                 </div>
               ) : chunksError ? (
-                <div className="rounded-xl p-6 text-center border border-dashed border-destructive/40 bg-destructive/10 space-y-2">
+                <div className="rounded-specimen p-6 text-center border border-dashed border-destructive/40 bg-destructive/10 space-y-2">
                   <AlertTriangle className="size-8 text-destructive mx-auto" />
                   <div className="text-xs font-bold text-destructive">{chunksError}</div>
                 </div>
               ) : displayedChunks.length === 0 ? (
-                <div className="rounded-xl p-8 text-center border border-dashed border-border bg-secondary/30 space-y-2">
+                <div className="rounded-specimen p-8 text-center border border-dashed border-border bg-secondary/25 space-y-2">
                   <FileText className="size-8 text-brand mx-auto opacity-70" />
                   <div className="text-xs font-bold text-foreground">
                     No chunks extracted yet for {currentFilteredSource?.title || 'this source'}
                   </div>
                   <p className="text-xs text-muted-foreground">
                     {live
-                      ? 'This source has no persisted chunks. It may need OCR, or ingestion may not have completed.'
-                      : 'Run the PDF coordinate ingestion pipeline to generate 512-token chunks with character offsets.'}
+                      ? 'This source has no persisted chunks yet.'
+                      : 'Run PDF coordinate ingestion to generate chunks with character offsets.'}
                   </p>
                 </div>
               ) : (
@@ -368,7 +374,7 @@ export const IngestionPanel: React.FC<IngestionPanelProps> = ({
                     return (
                       <div
                         key={chunk.id}
-                        className="rounded-xl p-4 bg-secondary/30 border border-border hover:border-border-strong space-y-2.5 transition-colors"
+                        className="rounded-specimen p-4 bg-secondary/25 border border-border hover:border-border-strong space-y-2.5 transition-colors"
                       >
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
@@ -377,7 +383,7 @@ export const IngestionPanel: React.FC<IngestionPanelProps> = ({
                                 ? `Chunk #${chunk.ordinal}`
                                 : `Chunk ${chunk.id}`}
                             </Badge>
-                            <span className="text-xs font-mono text-muted-foreground">
+                            <span className="text-xs font-mono text-muted-foreground tabular-nums">
                               PAGE {chunk.page ?? '—'} · CHARS {chunk.charStart}–{chunk.charEnd}
                             </span>
                           </div>
@@ -397,7 +403,7 @@ export const IngestionPanel: React.FC<IngestionPanelProps> = ({
                           </Button>
                         </div>
 
-                        <p className="text-xs leading-relaxed text-foreground font-serif bg-background p-3 rounded-lg border-l-2 border-brand">
+                        <p className="text-sm leading-relaxed text-foreground font-serif italic bg-background p-3 rounded-specimen border-l-2 border-brand">
                           &ldquo;{chunk.text}&rdquo;
                         </p>
 

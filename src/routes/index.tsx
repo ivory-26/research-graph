@@ -1187,9 +1187,9 @@ function WorkspacePage() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 rounded-lg border border-status-ok/45 bg-card px-4 py-2.5 text-xs font-mono text-foreground shadow-2xl animate-fade-in flex items-center gap-2.5"
+          className="fixed bottom-5 right-5 z-50 rounded-specimen border border-status-ok/45 bg-card px-4 py-2.5 text-xs font-mono text-foreground shadow-lg animate-fade-in flex items-center gap-2.5"
         >
-          <span className="size-2 rounded-full bg-status-ok" />
+          <span className="size-2 rounded-specimen bg-status-ok" />
           <span>{toastMessage}</span>
         </div>
       )}

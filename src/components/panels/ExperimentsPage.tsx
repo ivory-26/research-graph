@@ -9,13 +9,13 @@ import {
   CheckCircle2,
   XCircle,
   ExternalLink,
+  ArrowRight,
 } from 'lucide-react';
 import { HERO_EXPERIMENT_SPEC_RUN_A } from '../../../fixtures/hero-spec';
 import { isDatabaseWorkspaceId } from '../../utils/graphClient';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
-import { Separator } from '../ui/separator';
+import { RegistrationCrosshair } from '../ui/registration-crosshair';
 import { cn } from '../../lib/utils';
 
 interface ExperimentsPageProps {
@@ -174,14 +174,16 @@ const FixtureExperimentsPage: React.FC<ExperimentsPageProps> = ({
 }) => {
   return (
     <div className="mx-auto max-w-7xl p-6 space-y-6 animate-fade-in">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">Experiments</h1>
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-3">
+            <h1 className="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-foreground">
+              Experiments
+            </h1>
             <Badge variant="brand">Fixture Preview</Badge>
           </div>
           <p className="text-sm text-muted-foreground">
-            Configured tabular verification plans and sandbox execution boundaries.
+            Configured tabular verification plans and sandbox isolation boundaries.
           </p>
         </div>
         <Button size="sm" onClick={onOpenApproval}>
@@ -190,110 +192,120 @@ const FixtureExperimentsPage: React.FC<ExperimentsPageProps> = ({
         </Button>
       </div>
 
-      {/* Grid 2: Experiment Plan & Execution Safety Boundary */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <Card className="flex flex-col justify-between">
-          <CardHeader>
-            <CardDescription className="text-xs font-mono uppercase tracking-wider">
-              Experiment Plan
-            </CardDescription>
-            <CardTitle className="text-base">Random Forest Variable Importance</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <p className="text-sm text-muted-foreground">
-              Test whether impurity-based importance ranks high-cardinality synthetic noise features
-              among the top predictors.
-            </p>
-            <Separator />
-            <div className="space-y-2.5 text-xs">
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Dataset:</span>
-                <strong className="text-foreground">Breast-w + 3 noise columns</strong>
+      {/* Architectural Hairline Grid: Experiment Plan & Execution Safety Boundary */}
+      <div className="relative border border-border bg-card rounded-specimen">
+        <RegistrationCrosshair className="absolute -top-1 -left-1 z-10" />
+        <RegistrationCrosshair className="absolute -top-1 -right-1 z-10" />
+        <RegistrationCrosshair className="absolute -bottom-1 -left-1 z-10" />
+        <RegistrationCrosshair className="absolute -bottom-1 -right-1 z-10" />
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-border">
+          <div className="p-6 flex flex-col justify-between gap-5">
+            <div className="space-y-4">
+              <div>
+                <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
+                  Experiment Plan
+                </div>
+                <h2 className="font-serif text-xl font-semibold text-foreground mt-1">
+                  Random Forest Variable Importance
+                </h2>
+                <p className="text-sm text-muted-foreground mt-1.5">
+                  Tests whether impurity importance elevates high-cardinality noise features among
+                  top predictors.
+                </p>
               </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Estimator:</span>
-                <strong className="text-foreground font-mono">
-                  RandomForest · {Number(HERO_EXPERIMENT_SPEC_RUN_A.parameters.n_estimators || 100)}{' '}
-                  trees
+
+              <div className="border-t border-border divide-y divide-border text-xs">
+                <div className="flex justify-between py-2.5">
+                  <span className="text-muted-foreground">Dataset</span>
+                  <strong className="text-foreground font-mono">Breast-w + 3 noise columns</strong>
+                </div>
+                <div className="flex justify-between py-2.5">
+                  <span className="text-muted-foreground">Estimator</span>
+                  <strong className="text-foreground font-mono tabular-nums">
+                    RandomForest ·{' '}
+                    {Number(HERO_EXPERIMENT_SPEC_RUN_A.parameters.n_estimators || 100)} trees
+                  </strong>
+                </div>
+                <div className="flex justify-between items-center py-2.5">
+                  <span className="text-muted-foreground">Reproduction mode</span>
+                  <Badge variant="brand">{HERO_EXPERIMENT_SPEC_RUN_A.mode.toUpperCase()}</Badge>
+                </div>
+                <div className="flex justify-between py-2.5">
+                  <span className="text-muted-foreground">Execution target</span>
+                  <strong className="text-foreground font-mono">E2B isolated sandbox</strong>
+                </div>
+              </div>
+            </div>
+
+            <Button className="w-full" onClick={onOpenApproval}>
+              <span>Review plan &amp; approve</span>
+              <ArrowRight className="size-3.5" />
+            </Button>
+          </div>
+
+          <div className="p-6 space-y-4">
+            <div>
+              <h2 className="text-base font-semibold text-foreground">Execution Safety Boundary</h2>
+              <p className="text-sm text-muted-foreground">
+                Zero-network offline sandbox constraints.
+              </p>
+            </div>
+
+            <div className="border-t border-border divide-y divide-border text-xs">
+              <div className="flex justify-between items-center py-2.5">
+                <span className="text-muted-foreground">Network access</span>
+                <Badge variant="secondary">
+                  {HERO_EXPERIMENT_SPEC_RUN_A.network === 'none'
+                    ? 'DISABLED'
+                    : HERO_EXPERIMENT_SPEC_RUN_A.network}
+                </Badge>
+              </div>
+              <div className="flex justify-between items-center py-2.5">
+                <span className="text-muted-foreground">Memory limit</span>
+                <strong className="text-foreground font-mono tabular-nums">
+                  {HERO_EXPERIMENT_SPEC_RUN_A.memoryMb} MB
                 </strong>
               </div>
-              <div className="flex justify-between items-center">
-                <span className="text-muted-foreground">Reproduction mode:</span>
-                <Badge variant="brand">{HERO_EXPERIMENT_SPEC_RUN_A.mode.toUpperCase()}</Badge>
+              <div className="flex justify-between items-center py-2.5">
+                <span className="text-muted-foreground">Timeout</span>
+                <strong className="text-foreground font-mono tabular-nums">
+                  {HERO_EXPERIMENT_SPEC_RUN_A.timeoutSeconds} seconds
+                </strong>
               </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Execution target:</span>
-                <strong className="text-foreground">E2B isolated sandbox</strong>
+              <div className="flex justify-between items-center py-2.5">
+                <span className="text-muted-foreground">Dataset</span>
+                <strong className="text-foreground font-mono">
+                  {HERO_EXPERIMENT_SPEC_RUN_A.datasets[0]?.name || 'breast-w'} (
+                  {HERO_EXPERIMENT_SPEC_RUN_A.mode})
+                </strong>
+              </div>
+              <div className="flex justify-between items-center py-2.5">
+                <span className="text-muted-foreground">Human approval</span>
+                <Badge variant="brand">REQUIRED</Badge>
               </div>
             </div>
-            <Button className="w-full" onClick={onOpenApproval}>
-              Review plan & approve →
-            </Button>
-          </CardContent>
-        </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Execution Safety Boundary</CardTitle>
-            <CardDescription className="text-sm">
-              Zero-network offline sandbox constraints
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3 text-xs">
-            <div className="flex justify-between items-center border-b border-border pb-2.5">
-              <span className="text-muted-foreground">Network access:</span>
-              <Badge variant="secondary">
-                {HERO_EXPERIMENT_SPEC_RUN_A.network === 'none'
-                  ? 'DISABLED'
-                  : HERO_EXPERIMENT_SPEC_RUN_A.network}
-              </Badge>
-            </div>
-            <div className="flex justify-between items-center border-b border-border pb-2.5">
-              <span className="text-muted-foreground">Memory limit:</span>
-              <strong className="text-foreground font-mono">
-                {HERO_EXPERIMENT_SPEC_RUN_A.memoryMb} MB
-              </strong>
-            </div>
-            <div className="flex justify-between items-center border-b border-border pb-2.5">
-              <span className="text-muted-foreground">Timeout:</span>
-              <strong className="text-foreground font-mono">
-                {HERO_EXPERIMENT_SPEC_RUN_A.timeoutSeconds} seconds
-              </strong>
-            </div>
-            <div className="flex justify-between items-center border-b border-border pb-2.5">
-              <span className="text-muted-foreground">Dataset:</span>
-              <strong className="text-foreground font-mono">
-                {HERO_EXPERIMENT_SPEC_RUN_A.datasets[0]?.name || 'breast-w'} (
-                {HERO_EXPERIMENT_SPEC_RUN_A.mode})
-              </strong>
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-muted-foreground">Human approval:</span>
-              <Badge variant="brand">REQUIRED</Badge>
-            </div>
-            <Separator />
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              Every experiment is configured for an isolated ephemeral microVM. Datasets and
-              dependencies are specified deterministically before execution.
+            <p className="text-xs text-muted-foreground leading-relaxed border-t border-border pt-3">
+              Ephemeral microVM isolation with deterministic dataset and dependency locks.
             </p>
-            </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       </div>
 
-      {/* Recent Experiment Runs Table */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between gap-2">
-            <CardTitle className="text-base">Experiment Specifications (Preview)</CardTitle>
-            <Badge variant="brand">PREVIEW</Badge>
-          </div>
-        </CardHeader>
-        <CardContent className="p-0 overflow-x-auto">
+      {/* Experiment Specifications Table */}
+      <div className="border border-border bg-card rounded-specimen overflow-hidden">
+        <div className="flex items-center justify-between gap-2 border-b border-border bg-secondary/30 px-5 py-3.5">
+          <h2 className="text-base font-semibold text-foreground">
+            Experiment Specifications (Preview)
+          </h2>
+          <Badge variant="brand">PREVIEW</Badge>
+        </div>
+
+        <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-border bg-secondary/40 font-mono text-muted-foreground uppercase tracking-wider">
+              <tr className="border-b border-border bg-secondary/20 font-mono text-muted-foreground uppercase tracking-wider">
                 <th className="p-3.5 font-medium">RUN</th>
                 <th className="p-3.5 font-medium">METHOD</th>
                 <th className="p-3.5 font-medium">MODE</th>
@@ -341,8 +353,8 @@ const FixtureExperimentsPage: React.FC<ExperimentsPageProps> = ({
               </tr>
             </tbody>
           </table>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </div>
   );
 };
@@ -420,9 +432,6 @@ const LiveExperimentsPage: React.FC<
     }
   }, [claims, selectedClaimId]);
 
-  // Poll while the shell has an experiment stream open (the URL names a run that
-  // may pass the approval gate) or while a run row is still in flight. A plan
-  // that is merely pending, with no stream, is not polled forever.
   const hasActiveWork = useMemo(
     () =>
       activeExperimentId !== null ||
@@ -440,8 +449,6 @@ const LiveExperimentsPage: React.FC<
     return () => clearInterval(timer);
   }, [hasActiveWork, load]);
 
-  // The shell clears `experimentId` on the terminal stream event. Fetch once
-  // more so the page shows the terminal run instead of its last `running` poll.
   const previousActiveExperimentIdRef = useRef<string | null>(activeExperimentId);
   useEffect(() => {
     if (previousActiveExperimentIdRef.current && !activeExperimentId) {
@@ -524,8 +531,6 @@ const LiveExperimentsPage: React.FC<
     url.searchParams.set('page', 'graph');
     url.searchParams.set('workspace', workspaceId);
     url.searchParams.delete('experimentId');
-    // A document navigation refetches the graph, which is mounted state rather
-    // than a route loader. The projected run/result nodes then appear.
     window.location.assign(url.toString());
   };
 
@@ -535,16 +540,17 @@ const LiveExperimentsPage: React.FC<
 
   return (
     <div className="mx-auto max-w-7xl p-6 space-y-6 animate-fade-in">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">Experiments</h1>
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-3">
+            <h1 className="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-foreground">
+              Experiments
+            </h1>
             <Badge variant="success">Live Database</Badge>
           </div>
           <p className="text-sm text-muted-foreground">
-            Plans are stored in the database. Results below are read from{' '}
-            <code className="font-mono text-xs text-foreground">runs</code> rows; nothing on this
-            page is fixture data.
+            Plans and measured <code className="font-mono text-xs text-foreground">runs</code> rows
+            persisted in PostgreSQL.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -564,67 +570,70 @@ const LiveExperimentsPage: React.FC<
       </div>
 
       {loadError && (
-        <div className="flex items-start gap-2 rounded-xl border border-destructive/40 bg-destructive/10 p-3.5 text-xs text-destructive">
+        <div className="flex items-start gap-2 rounded-specimen border border-destructive/40 bg-destructive/10 p-3.5 text-xs text-destructive">
           <AlertTriangle className="size-4 mt-0.5 shrink-0" />
           <span>{loadError}</span>
         </div>
       )}
 
-      {/* New experiment from the single supported template */}
-      <Card id="new-experiment">
-        <CardHeader className="pb-4">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div className="max-w-xl space-y-1.5">
-              <CardDescription className="text-xs font-mono uppercase tracking-wider">
-                Supported Tabular Experiment
-              </CardDescription>
-              <CardTitle className="text-base">
-                {template?.name ?? 'Random forest variable importance'}
-              </CardTitle>
-              <p className="text-sm text-muted-foreground">
-                {template?.description ??
-                  'Tests whether impurity-based importance ranks a high-cardinality noise feature among the top predictors.'}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                {template?.claimHint ?? 'Choose a claim about random-forest feature importance.'}
-              </p>
+      {/* New experiment from the supported template */}
+      <div id="new-experiment" className="relative border border-border bg-card rounded-specimen">
+        <RegistrationCrosshair className="absolute -top-1 -left-1 z-10" />
+        <RegistrationCrosshair className="absolute -top-1 -right-1 z-10" />
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-border border-b border-border">
+          <div className="lg:col-span-8 p-6 space-y-1.5">
+            <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
+              Supported Tabular Experiment
             </div>
-            <div className="text-xs font-mono text-muted-foreground space-y-1 min-w-52 rounded-lg border border-border bg-secondary/40 p-3">
-              <div>
-                Dataset: <span className="text-foreground">{template?.dataset ?? 'breast-w'}</span>
-              </div>
-              <div>
-                Method: <span className="text-foreground">{template?.method ?? 'scikit-learn'}</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span>Mode:</span>
-                <Badge variant="brand">ADAPTED</Badge>
-              </div>
-              <div>
-                Network:{' '}
-                <span className="text-foreground uppercase">
-                  {template?.network === 'none' ? 'DISABLED' : template?.network ?? 'none'}
+            <h2 className="font-serif text-xl font-semibold text-foreground">
+              {template?.name ?? 'Random forest variable importance'}
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              {template?.description ??
+                'Tests whether impurity-based importance ranks a high-cardinality noise feature among the top predictors.'}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {template?.claimHint ?? 'Choose a claim about random-forest feature importance.'}
+            </p>
+          </div>
+
+          <div className="lg:col-span-4 p-5 bg-secondary/20 text-xs font-mono text-muted-foreground space-y-1.5">
+            <div className="flex justify-between gap-2">
+              <span>Dataset</span>
+              <span className="text-foreground">{template?.dataset ?? 'breast-w'}</span>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span>Method</span>
+              <span className="text-foreground">{template?.method ?? 'scikit-learn'}</span>
+            </div>
+            <div className="flex justify-between items-center gap-2">
+              <span>Mode</span>
+              <Badge variant="brand">ADAPTED</Badge>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span>Network</span>
+              <span className="text-foreground uppercase">
+                {template?.network === 'none' ? 'DISABLED' : template?.network ?? 'none'}
+              </span>
+            </div>
+            {template?.criteria?.checks?.length ? (
+              <div className="pt-1 border-t border-border">
+                Criteria:{' '}
+                <span className="text-foreground">
+                  {template.criteria.checks
+                    .map((check) => `${check.metric} ${check.op} ${check.value}`)
+                    .join(' · ')}
                 </span>
               </div>
-              {template?.criteria?.checks?.length ? (
-                <div>
-                  Criteria:{' '}
-                  <span className="text-foreground">
-                    {template.criteria.checks
-                      .map((check) => `${check.metric} ${check.op} ${check.value}`)
-                      .join(' · ')}
-                  </span>
-                </div>
-              ) : null}
-            </div>
+            ) : null}
           </div>
-        </CardHeader>
+        </div>
 
-        <CardContent className="space-y-4">
+        <div className="p-6 space-y-4">
           {claims.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-status-warn/40 bg-status-warn/10 p-4 text-xs text-foreground">
-              No claim nodes exist in this workspace yet. Ingest a source first so the experiment can
-              attach to a verified claim.
+            <div className="rounded-specimen border border-dashed border-status-warn/40 bg-status-warn/10 p-4 text-xs text-foreground">
+              No claim nodes exist in this workspace yet. Ingest a source first to extract a claim.
             </div>
           ) : (
             <div className="space-y-4">
@@ -635,7 +644,7 @@ const LiveExperimentsPage: React.FC<
                 <select
                   value={selectedClaimId}
                   onChange={(event) => setSelectedClaimId(event.target.value)}
-                  className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-ring"
+                  className="w-full rounded-machined border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-ring"
                 >
                   {claims.map((claim) => (
                     <option key={claim.id} value={claim.id}>
@@ -650,8 +659,7 @@ const LiveExperimentsPage: React.FC<
                   </p>
                 )}
                 <p className="text-xs text-status-warn pt-0.5">
-                  Only claims about random-forest feature importance are accepted. The template always
-                  runs the fixed adapted breast-w protocol, not the claim&apos;s original dataset.
+                  Template runs the fixed adapted breast-w protocol; non-RF claims are rejected.
                 </p>
               </div>
 
@@ -667,7 +675,7 @@ const LiveExperimentsPage: React.FC<
                         event.target.value === 'permutation' ? 'permutation' : 'impurity',
                       )
                     }
-                    className="w-full rounded-lg border border-input bg-background px-3 py-2 text-xs text-foreground outline-none focus:border-ring"
+                    className="w-full rounded-machined border border-input bg-background px-3 py-2 text-xs text-foreground outline-none focus:border-ring"
                   >
                     <option value="impurity">Impurity (Gini)</option>
                     <option value="permutation">Permutation</option>
@@ -684,7 +692,7 @@ const LiveExperimentsPage: React.FC<
                     step={1}
                     value={nEstimators}
                     onChange={(event) => setNEstimators(Number(event.target.value))}
-                    className="w-full rounded-lg border border-input bg-background px-3 py-2 text-xs text-foreground outline-none focus:border-ring"
+                    className="w-full rounded-machined border border-input bg-background px-3 py-2 text-xs font-mono tabular-nums text-foreground outline-none focus:border-ring"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -698,13 +706,13 @@ const LiveExperimentsPage: React.FC<
                     step={1}
                     value={seed}
                     onChange={(event) => setSeed(Number(event.target.value))}
-                    className="w-full rounded-lg border border-input bg-background px-3 py-2 text-xs text-foreground outline-none focus:border-ring"
+                    className="w-full rounded-machined border border-input bg-background px-3 py-2 text-xs font-mono tabular-nums text-foreground outline-none focus:border-ring"
                   />
                 </div>
               </div>
 
               {createError && (
-                <div className="flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                <div className="flex items-start gap-2 rounded-specimen border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive">
                   <AlertTriangle className="size-4 mt-0.5 shrink-0" />
                   <span>{createError}</span>
                 </div>
@@ -723,13 +731,13 @@ const LiveExperimentsPage: React.FC<
                 <span>{isCreating ? 'Creating plan...' : 'Create plan & request approval'}</span>
               </Button>
               <p className="text-xs text-muted-foreground">
-                Creating a plan does not execute code. The pipeline opens the approval gate; the
-                isolated runner starts only after a recorded human decision.
+                Creating a plan opens the approval gate; isolated execution starts only after
+                human confirmation.
               </p>
             </div>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
       {/* Persisted experiments */}
       <div className="space-y-3">
@@ -738,25 +746,21 @@ const LiveExperimentsPage: React.FC<
         </div>
 
         {isLoading && experiments.length === 0 && (
-          <Card>
-            <CardContent className="p-8">
-              <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
-                <Loader2 className="size-4 animate-spin text-brand" />
-                <span>Loading experiments from the database...</span>
-              </div>
-            </CardContent>
-          </Card>
+          <div className="rounded-specimen border border-border bg-card p-8">
+            <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
+              <Loader2 className="size-4 animate-spin text-brand" />
+              <span>Loading experiments from the database...</span>
+            </div>
+          </div>
         )}
 
         {!isLoading && experiments.length === 0 && (
-          <Card>
-            <CardContent className="p-8 text-center space-y-1">
-              <div className="text-sm font-semibold text-foreground">No experiments yet</div>
-              <p className="text-xs text-muted-foreground">
-                Choose a claim above to create the supported tabular plan.
-              </p>
-            </CardContent>
-          </Card>
+          <div className="rounded-specimen border border-border bg-card p-8 text-center space-y-1">
+            <div className="text-sm font-semibold text-foreground">No experiments yet</div>
+            <p className="text-xs text-muted-foreground">
+              Choose a claim above to create the supported tabular plan.
+            </p>
+          </div>
         )}
 
         {experiments.map((experiment) => {
@@ -765,20 +769,20 @@ const LiveExperimentsPage: React.FC<
             <div
               key={experiment.id}
               className={cn(
-                'rounded-xl border bg-card p-5 space-y-3.5 transition-colors',
+                'rounded-specimen border bg-card p-5 space-y-3.5 transition-colors',
                 isSelected ? 'border-brand ring-1 ring-brand/30' : 'border-border',
               )}
             >
               <div className="flex items-start justify-between gap-3 flex-wrap">
                 <div className="space-y-1.5 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-sm font-bold text-foreground truncate">
+                    <span className="text-sm font-semibold text-foreground truncate">
                       {experiment.claimTitle}
                     </span>
                     <Badge variant="brand">{experiment.mode.toUpperCase()}</Badge>
                     <Badge variant="secondary">{experiment.approvalState.toUpperCase()}</Badge>
                   </div>
-                  <div className="text-xs font-mono text-muted-foreground">
+                  <div className="text-xs font-mono text-muted-foreground tabular-nums">
                     {formatDate(experiment.createdAt)} · {experiment.runs.length} run
                     {experiment.runs.length === 1 ? '' : 's'} · {experiment.entrypoint}
                   </div>
@@ -809,7 +813,7 @@ const LiveExperimentsPage: React.FC<
                 </Button>
               </div>
 
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs font-mono border-t border-border pt-3">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs font-mono border-t border-border pt-3 tabular-nums">
                 <div>
                   <div className="text-muted-foreground uppercase">Method</div>
                   <div className="text-foreground">
@@ -839,14 +843,13 @@ const LiveExperimentsPage: React.FC<
 
               {experiment.runs.length === 0 ? (
                 <div className="text-xs text-muted-foreground border-t border-border pt-3">
-                  No run row yet. Opening the plan stream requests the gate and starts execution
-                  only after approval.
+                  No run row yet. Opening the stream requests the approval gate before execution.
                 </div>
               ) : (
                 <div className="space-y-3 border-t border-border pt-3">
                   {experiment.runs.map((run) => (
                     <div key={run.id} className="space-y-2.5">
-                      <div className="flex items-center gap-2 flex-wrap text-xs font-mono">
+                      <div className="flex items-center gap-2 flex-wrap text-xs font-mono tabular-nums">
                         <span className="text-foreground font-semibold">
                           Attempt {run.attempt}
                         </span>
@@ -879,7 +882,7 @@ const LiveExperimentsPage: React.FC<
                           {Object.keys(run.metrics).length === 0 ? (
                             <div className="text-xs text-muted-foreground">No metrics</div>
                           ) : (
-                            <table className="w-full text-xs font-mono">
+                            <table className="w-full text-xs font-mono tabular-nums">
                               <tbody>
                                 {Object.entries(run.metrics).map(([metric, value]) => (
                                   <tr key={metric} className="border-b border-border/60">
@@ -902,7 +905,7 @@ const LiveExperimentsPage: React.FC<
                               No verdict detail recorded
                             </div>
                           ) : (
-                            <table className="w-full text-xs font-mono">
+                            <table className="w-full text-xs font-mono tabular-nums">
                               <tbody>
                                 {run.verdictDetail.checks.map((check) => (
                                   <tr
@@ -931,7 +934,7 @@ const LiveExperimentsPage: React.FC<
                       </div>
 
                       {run.artifacts.length > 0 && (
-                        <div className="text-xs font-mono text-muted-foreground">
+                        <div className="text-xs font-mono text-muted-foreground tabular-nums">
                           Artifacts:{' '}
                           {run.artifacts
                             .map((artifact) => `${artifact.path} (${formatBytes(artifact.bytes)})`)
@@ -959,12 +962,12 @@ const LiveExperimentsPage: React.FC<
                             Captured output
                           </summary>
                           {run.stdout && (
-                            <pre className="mt-1.5 max-h-48 overflow-auto rounded-lg bg-background border border-border p-2.5 font-mono text-xs whitespace-pre-wrap text-muted-foreground">
+                            <pre className="mt-1.5 max-h-48 overflow-auto rounded-specimen bg-background border border-border p-2.5 font-mono text-xs whitespace-pre-wrap text-muted-foreground">
                               {run.stdout}
                             </pre>
                           )}
                           {run.stderr && (
-                            <pre className="mt-1.5 max-h-32 overflow-auto rounded-lg bg-destructive/10 border border-destructive/30 p-2.5 font-mono text-xs whitespace-pre-wrap text-destructive">
+                            <pre className="mt-1.5 max-h-32 overflow-auto rounded-specimen bg-destructive/10 border border-destructive/30 p-2.5 font-mono text-xs whitespace-pre-wrap text-destructive">
                               {run.stderr}
                             </pre>
                           )}
@@ -983,7 +986,7 @@ const LiveExperimentsPage: React.FC<
                 {Object.entries(experiment.files).map(([path, source]) => (
                   <div key={path} className="mt-2">
                     <div className="text-muted-foreground font-mono mb-1">{path}</div>
-                    <pre className="max-h-56 overflow-auto rounded-lg bg-background border border-border p-2.5 font-mono text-xs whitespace-pre-wrap text-muted-foreground">
+                    <pre className="max-h-56 overflow-auto rounded-specimen bg-background border border-border p-2.5 font-mono text-xs whitespace-pre-wrap text-muted-foreground">
                       {source}
                     </pre>
                   </div>

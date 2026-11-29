@@ -10,7 +10,12 @@ import {
   RefreshCw,
   ShieldCheck,
 } from 'lucide-react';
-import { DEMO_SOURCES, DEMO_NODES } from '../../data/demoWorkspace';
+import {
+  DEMO_EDGES,
+  DEMO_NODES,
+  DEMO_SOURCES,
+  DEMO_STRATEGIES,
+} from '../../data/demoWorkspace';
 import {
   buildWorkspaceActivity,
   flattenRunArtifacts,
@@ -22,20 +27,15 @@ import {
 } from '../../utils/overviewClient';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '../ui/card';
-import { Separator } from '../ui/separator';
+import { RegistrationCrosshair } from '../ui/registration-crosshair';
 import { BarChart } from '../dither-kit/bar-chart';
 import { Bar } from '../dither-kit/bar';
 import { Grid } from '../dither-kit/grid';
 import { XAxis } from '../dither-kit/x-axis';
 import { YAxis } from '../dither-kit/y-axis';
+import { Legend } from '../dither-kit/legend';
+import { BlockLegend } from '../dither-kit/block-legend';
+import { Sparkline } from '../dither-kit/sparkline';
 import { Tooltip as ChartTooltip } from '../dither-kit/tooltip';
 import { cn } from '../../lib/utils';
 
@@ -73,8 +73,40 @@ const ACTIVITY_DOT: Record<'emerald' | 'orange', string> = {
   orange: 'bg-brand',
 };
 
-const VERDICT_CONFIG = {
-  count: { label: 'Count', color: 'orange' as const },
+const FIXTURE_CHART_CONFIG = {
+  count: { label: 'Fixture Counts', color: 'orange' as const },
+};
+
+const LIVE_VERDICT_CONFIG = {
+  matched: { label: 'Matched', color: 'green' as const },
+  mismatched: { label: 'Mismatch / Fail', color: 'red' as const },
+  pending: { label: 'Pending', color: 'orange' as const },
+};
+
+const KpiSparkSlot: React.FC<{
+  mounted: boolean;
+  data: number[];
+  color: 'orange' | 'green' | 'blue';
+  caption: string;
+  emptyLabel: string;
+}> = ({ mounted, data, color, caption, emptyLabel }) => {
+  if (data.length < 2) {
+    return (
+      <div className="mt-3 pt-2 border-t border-border/70 flex items-center justify-between font-mono text-xs text-dim">
+        <span>{emptyLabel}</span>
+        <span>—</span>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-3 space-y-1.5">
+      <div className="h-9 w-full border-b border-border/70">
+        {mounted && <Sparkline data={data} color={color} variant="gradient" className="h-9 w-full" />}
+      </div>
+      <div className="font-mono text-xs text-muted-foreground">{caption}</div>
+    </div>
+  );
 };
 
 export const OverviewPage: React.FC<OverviewPageProps> = ({
@@ -94,6 +126,22 @@ const DemoOverviewPage: React.FC<{ onOpenGraph: () => void }> = ({ onOpenGraph }
   const runCount = DEMO_NODES.filter((n) => n.type === 'run').length;
   const resultCount = DEMO_NODES.filter((n) => n.type === 'result').length;
 
+  const sourcePageSeries = useMemo(
+    () => DEMO_SOURCES.map((source) => source.pages ?? 1),
+    [],
+  );
+  const claimConfSeries = useMemo(
+    () =>
+      DEMO_EDGES.filter((edge) => typeof edge.confidence === 'number').map((edge) =>
+        Math.round((edge.confidence ?? 0) * 100),
+      ),
+    [],
+  );
+  const strategyAttemptSeries = useMemo(
+    () => DEMO_STRATEGIES.map((strategy) => strategy.attempts),
+    [],
+  );
+
   const fixtureChartData = useMemo(
     () => [
       { stage: 'Sources', count: sourceCount },
@@ -104,19 +152,21 @@ const DemoOverviewPage: React.FC<{ onOpenGraph: () => void }> = ({ onOpenGraph }
     [sourceCount, claimCount, runCount, resultCount],
   );
 
+  const totalFixtureNodes = sourceCount + claimCount + runCount + resultCount;
+
   return (
     <div className="mx-auto max-w-7xl p-6 space-y-6 animate-fade-in">
-      {/* Header Row */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">
+      {/* Editorial Header */}
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
+        <div className="space-y-1.5 min-w-0">
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-foreground">
               Workspace Overview
             </h1>
             <Badge variant="warning">Demo Fixture · Not Measured</Badge>
           </div>
           <p className="text-sm text-muted-foreground">
-            Previewing seeded graph counts and claim lineage from{' '}
+            Seeded graph counts and claim lineage from{' '}
             <code className="font-mono text-xs text-foreground">fixtures/workspace.json</code>.
           </p>
         </div>
@@ -127,216 +177,238 @@ const DemoOverviewPage: React.FC<{ onOpenGraph: () => void }> = ({ onOpenGraph }
         </Button>
       </div>
 
-      {/* 3 KPI Cards */}
-      <NumberFlowGroup>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Card>
-            <CardHeader className="pb-2">
-              <CardDescription className="text-xs font-mono uppercase tracking-wider">
-                Research Sources
-              </CardDescription>
-              <CardTitle className="text-3xl font-bold font-mono tabular-nums">
+      {/* Primary Architectural Instrument Grid */}
+      <div className="relative border border-border bg-card rounded-specimen">
+        <RegistrationCrosshair className="absolute -top-1 -left-1 z-10" />
+        <RegistrationCrosshair className="absolute -top-1 -right-1 z-10" />
+        <RegistrationCrosshair className="absolute -bottom-1 -left-1 z-10" />
+        <RegistrationCrosshair className="absolute -bottom-1 -right-1 z-10" />
+
+        {/* Row 1: KPI Strip */}
+        <NumberFlowGroup>
+          <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-border border-b border-border">
+            <div className="p-5 sm:p-6">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+                  Research Sources
+                </span>
+                <span className="font-mono text-xs text-dim">Fixture counts</span>
+              </div>
+              <div className="mt-2 font-mono text-3xl font-bold tracking-tight text-foreground tabular-nums">
                 <NumberFlow
                   value={sourceCount}
                   format={{ minimumIntegerDigits: 2 }}
                   respectMotionPreference
                   willChange
                 />
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground">
-                Configured literature papers in fixture
-              </p>
-            </CardContent>
-          </Card>
+              </div>
+              <KpiSparkSlot
+                mounted={mounted}
+                data={sourcePageSeries}
+                color="blue"
+                caption="Fixture counts · pages per paper"
+                emptyLabel="Fixture counts"
+              />
+            </div>
 
-          <Card>
-            <CardHeader className="pb-2">
-              <CardDescription className="text-xs font-mono uppercase tracking-wider">
-                Evidence-Backed Claims
-              </CardDescription>
-              <CardTitle className="text-3xl font-bold font-mono tabular-nums">
-                <span className="text-brand">
-                  <NumberFlow
-                    value={claimCount}
-                    format={{ minimumIntegerDigits: 2 }}
-                    respectMotionPreference
-                    willChange
-                  />
+            <div className="p-5 sm:p-6">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+                  Evidence-Backed Claims
                 </span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground">
-                Claims anchored to verbatim source quotes
-              </p>
-            </CardContent>
-          </Card>
+                <span className="font-mono text-xs text-dim">Fixture counts</span>
+              </div>
+              <div className="mt-2 font-mono text-3xl font-bold tracking-tight text-brand tabular-nums">
+                <NumberFlow
+                  value={claimCount}
+                  format={{ minimumIntegerDigits: 2 }}
+                  respectMotionPreference
+                  willChange
+                />
+              </div>
+              <KpiSparkSlot
+                mounted={mounted}
+                data={claimConfSeries}
+                color="orange"
+                caption="Fixture counts · edge confidence %"
+                emptyLabel="Fixture counts"
+              />
+            </div>
 
-          <Card>
-            <CardHeader className="pb-2">
-              <CardDescription className="text-xs font-mono uppercase tracking-wider">
-                Experiment Runs
-              </CardDescription>
-              <CardTitle className="text-3xl font-bold font-mono tabular-nums">
+            <div className="p-5 sm:p-6">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+                  Experiment Runs
+                </span>
+                <span className="font-mono text-xs text-dim">Fixture counts</span>
+              </div>
+              <div className="mt-2 font-mono text-3xl font-bold tracking-tight text-foreground tabular-nums">
                 <NumberFlow
                   value={runCount}
                   format={{ minimumIntegerDigits: 2 }}
                   respectMotionPreference
                   willChange
                 />
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground">
-                Adapted verification specifications
-              </p>
-            </CardContent>
-          </Card>
-        </div>
-      </NumberFlowGroup>
+              </div>
+              <KpiSparkSlot
+                mounted={mounted}
+                data={strategyAttemptSeries}
+                color="green"
+                caption="Fixture counts · recorded attempts"
+                emptyLabel="Fixture counts"
+              />
+            </div>
+          </div>
+        </NumberFlowGroup>
 
-      {/* Analytics + Research Question Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        {/* Fixture Breakdown Chart */}
-        <Card>
-          <CardHeader className="pb-3">
-            <div className="flex items-center justify-between gap-2">
-              <CardTitle className="text-base">
-                <span className="inline-flex items-center gap-2">
+        {/* Row 2: Flush DitherKit Composition Chart + Primary Research Question */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-border">
+          <div className="lg:col-span-7 p-5 sm:p-6 space-y-4">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2 font-sans text-base font-semibold text-foreground">
                   <BarChart3 className="size-4 text-brand" />
                   <span>Fixture Composition</span>
-                </span>
-              </CardTitle>
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  Entity breakdown from Strobl et al. (2007) offline fixture.
+                </p>
+              </div>
               <Badge variant="outline">Seeded Counts</Badge>
             </div>
-            <CardDescription className="text-sm">
-              Node breakdown from the offline Strobl et al. (2007) demo fixture.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="pt-2">
-            <div className="h-52 w-full">
+
+            <div className="relative h-56 w-full pt-1">
               {mounted && (
-                <BarChart data={fixtureChartData} config={VERDICT_CONFIG} className="h-52 w-full">
+                <BarChart
+                  data={fixtureChartData}
+                  config={FIXTURE_CHART_CONFIG}
+                  margins={{ top: 24, right: 12, bottom: 26, left: 32 }}
+                  className="h-56 w-full"
+                >
                   <Grid horizontal />
                   <XAxis dataKey="stage" />
                   <YAxis tickCount={4} />
-                  <Bar dataKey="count" variant="gradient" />
+                  <Bar dataKey="count" variant="gradient" isClickable />
+                  <Legend isClickable />
                   <ChartTooltip labelKey="stage" />
                 </BarChart>
               )}
             </div>
-          </CardContent>
-        </Card>
 
-        {/* Research Question Card */}
-        <Card className="flex flex-col justify-between">
-          <CardHeader>
-            <CardDescription className="text-xs font-mono uppercase tracking-wider">
-              Primary Research Question
-            </CardDescription>
-            <CardTitle className="text-lg leading-snug">
-              Does impurity-based feature importance overvalue high-cardinality noise features?
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <p className="text-sm text-muted-foreground leading-relaxed">
-              The fixture workspace investigates a core reproducibility claim from the random
-              forest literature (Strobl et al. 2007) and compares Gini impurity importance against
-              permutation importance on an augmented benchmark.
-            </p>
-            <Separator />
-            <div className="space-y-2.5 text-sm">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-muted-foreground">Evidence edge linked</span>
-                <Badge variant="secondary">Seeded</Badge>
+            <div className="border-t border-border pt-3">
+              <BlockLegend
+                config={FIXTURE_CHART_CONFIG}
+                values={{ count: totalFixtureNodes }}
+                valueFormatter={(v) => `${v} nodes`}
+              />
+            </div>
+          </div>
+
+          <div className="lg:col-span-5 p-5 sm:p-6 flex flex-col justify-between gap-5">
+            <div className="space-y-4">
+              <div className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+                Primary Research Question
               </div>
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-muted-foreground">Experiment plan configured</span>
-                <Badge variant="outline">Spec</Badge>
+              <h2 className="font-serif text-xl font-semibold leading-snug text-foreground">
+                Does impurity-based feature importance overvalue high-cardinality noise features?
+              </h2>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                Compares Gini impurity against permutation importance on an augmented benchmark from
+                Strobl et al. (2007).
+              </p>
+
+              <div className="border-t border-border divide-y divide-border text-sm">
+                <div className="py-2.5 flex items-center justify-between gap-2">
+                  <span className="text-muted-foreground">Evidence edge linked</span>
+                  <Badge variant="secondary">Seeded</Badge>
+                </div>
+                <div className="py-2.5 flex items-center justify-between gap-2">
+                  <span className="text-muted-foreground">Experiment specification</span>
+                  <Badge variant="outline">Spec</Badge>
+                </div>
               </div>
             </div>
-          </CardContent>
-          <CardFooter>
+
             <Button className="w-full" onClick={onOpenGraph}>
               <span>Inspect Evidence Graph</span>
               <ArrowRight className="size-4" />
             </Button>
-          </CardFooter>
-        </Card>
+          </div>
+        </div>
       </div>
 
-      {/* Recent Artifacts Table */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Seeded Workspace Artifacts</CardTitle>
-          <CardDescription className="text-sm">
-            Illustrative entries included in the offline preview fixture.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr className="border-b border-border text-xs font-mono text-muted-foreground uppercase tracking-wider">
-                  <th className="pb-2.5 font-medium">Artifact</th>
-                  <th className="pb-2.5 font-medium">Type</th>
-                  <th className="pb-2.5 font-medium">Status</th>
-                  <th className="pb-2.5 font-medium text-right">Origin</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                <tr className="hover:bg-surface-hover transition-colors">
-                  <td className="py-3 font-medium text-foreground">
-                    <div className="flex items-center gap-2.5">
-                      <FileText className="size-4 text-muted-foreground shrink-0" />
-                      <span>Strobl et al. 2007</span>
-                    </div>
-                  </td>
-                  <td className="py-3 text-muted-foreground">Source Paper</td>
-                  <td className="py-3">
-                    <Badge variant="secondary">Seeded</Badge>
-                  </td>
-                  <td className="py-3 text-right font-mono text-xs text-muted-foreground">
-                    Fixture
-                  </td>
-                </tr>
-                <tr className="hover:bg-surface-hover transition-colors">
-                  <td className="py-3 font-medium text-foreground">
-                    <div className="flex items-center gap-2.5">
-                      <ShieldCheck className="size-4 text-brand shrink-0" />
-                      <span>Gini importance bias</span>
-                    </div>
-                  </td>
-                  <td className="py-3 text-muted-foreground">Claim</td>
-                  <td className="py-3">
-                    <Badge variant="secondary">Seeded</Badge>
-                  </td>
-                  <td className="py-3 text-right font-mono text-xs text-muted-foreground">
-                    Fixture
-                  </td>
-                </tr>
-                <tr className="hover:bg-surface-hover transition-colors">
-                  <td className="py-3 font-medium text-foreground">
-                    <div className="flex items-center gap-2.5">
-                      <CheckCircle2 className="size-4 text-status-ok shrink-0" />
-                      <span>Run B — permutation</span>
-                    </div>
-                  </td>
-                  <td className="py-3 text-muted-foreground">Experiment Run</td>
-                  <td className="py-3">
-                    <Badge variant="outline">Spec</Badge>
-                  </td>
-                  <td className="py-3 text-right font-mono text-xs text-muted-foreground">
-                    Template
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+      {/* Seeded Artifacts Ledger */}
+      <div className="border border-border bg-card rounded-specimen overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-secondary/30 px-6 py-4">
+          <div>
+            <h2 className="text-base font-semibold text-foreground">Seeded Workspace Artifacts</h2>
+            <p className="text-sm text-muted-foreground">
+              Illustrative entries from the offline preview fixture.
+            </p>
           </div>
-        </CardContent>
-      </Card>
+          <Badge variant="outline">3 entries</Badge>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead>
+              <tr className="border-b border-border font-mono text-xs text-muted-foreground uppercase tracking-wider bg-secondary/20">
+                <th className="px-6 py-3 font-medium">Artifact</th>
+                <th className="px-6 py-3 font-medium">Type</th>
+                <th className="px-6 py-3 font-medium">Status</th>
+                <th className="px-6 py-3 font-medium text-right">Origin</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              <tr className="hover:bg-surface-hover transition-colors">
+                <td className="px-6 py-3.5 font-medium text-foreground">
+                  <div className="flex items-center gap-2.5">
+                    <FileText className="size-4 text-muted-foreground shrink-0" />
+                    <span>Strobl et al. 2007</span>
+                  </div>
+                </td>
+                <td className="px-6 py-3.5 text-muted-foreground">Source Paper</td>
+                <td className="px-6 py-3.5">
+                  <Badge variant="secondary">Seeded</Badge>
+                </td>
+                <td className="px-6 py-3.5 text-right font-mono text-xs text-muted-foreground">
+                  Fixture
+                </td>
+              </tr>
+              <tr className="hover:bg-surface-hover transition-colors">
+                <td className="px-6 py-3.5 font-medium text-foreground">
+                  <div className="flex items-center gap-2.5">
+                    <ShieldCheck className="size-4 text-brand shrink-0" />
+                    <span>Gini importance bias</span>
+                  </div>
+                </td>
+                <td className="px-6 py-3.5 text-muted-foreground">Claim</td>
+                <td className="px-6 py-3.5">
+                  <Badge variant="secondary">Seeded</Badge>
+                </td>
+                <td className="px-6 py-3.5 text-right font-mono text-xs text-muted-foreground">
+                  Fixture
+                </td>
+              </tr>
+              <tr className="hover:bg-surface-hover transition-colors">
+                <td className="px-6 py-3.5 font-medium text-foreground">
+                  <div className="flex items-center gap-2.5">
+                    <CheckCircle2 className="size-4 text-status-ok shrink-0" />
+                    <span>Run B — permutation</span>
+                  </div>
+                </td>
+                <td className="px-6 py-3.5 text-muted-foreground">Experiment Run</td>
+                <td className="px-6 py-3.5">
+                  <Badge variant="outline">Spec</Badge>
+                </td>
+                <td className="px-6 py-3.5 text-right font-mono text-xs text-muted-foreground">
+                  Template
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   );
 };
@@ -515,7 +587,6 @@ const LiveOverviewPage: React.FC<{ workspaceId: string; onOpenGraph: () => void 
     };
   }, [workspaceId, revision]);
 
-  // A state tagged with another workspace is stale; render loading, never it.
   const live = state.workspaceId === workspaceId ? state : null;
   const status = live?.status ?? 'loading';
 
@@ -537,7 +608,22 @@ const LiveOverviewPage: React.FC<{ workspaceId: string; onOpenGraph: () => void 
   );
   const artifacts = useMemo(() => flattenRunArtifacts(experiments), [experiments]);
 
-  const verdictDistribution = useMemo(() => {
+  const sourceSeries = useMemo(
+    () => (sources.length >= 2 ? sources.map((_, idx) => idx + 1) : []),
+    [sources],
+  );
+
+  const experimentSeries = useMemo(
+    () => (experiments.length >= 2 ? experiments.map((_, idx) => idx + 1) : []),
+    [experiments],
+  );
+
+  const runSeries = useMemo(() => {
+    const runs = experiments.flatMap((exp) => exp.runs);
+    return runs.length >= 2 ? runs.map((run) => Math.max(1, run.attempt)) : [];
+  }, [experiments]);
+
+  const { verdictDistribution, verdictTotals } = useMemo(() => {
     let matched = 0;
     let mismatched = 0;
     let pending = 0;
@@ -551,25 +637,26 @@ const LiveOverviewPage: React.FC<{ workspaceId: string; onOpenGraph: () => void 
         }
       }
     }
-    return [
-      { stage: 'Matched', count: matched },
-      { stage: 'Mismatch/Fail', count: mismatched },
-      { stage: 'Pending', count: pending },
-    ];
+    return {
+      verdictDistribution: [
+        { stage: 'Matched', matched, mismatched: 0, pending: 0 },
+        { stage: 'Mismatch / Fail', matched: 0, mismatched, pending: 0 },
+        { stage: 'Pending', matched: 0, mismatched: 0, pending },
+      ],
+      verdictTotals: { matched, mismatched, pending },
+    };
   }, [experiments]);
 
   if (status === 'loading') {
     return (
       <div className="mx-auto max-w-7xl p-6 space-y-6 animate-fade-in">
         <Badge variant="outline">Live Workspace · Database</Badge>
-        <Card>
-          <CardContent className="p-10">
-            <div className="flex items-center justify-center gap-3 text-sm text-muted-foreground">
-              <Loader2 className="size-4 animate-spin text-brand" />
-              <span>Loading sources, claims and experiments from the database…</span>
-            </div>
-          </CardContent>
-        </Card>
+        <div className="border border-border bg-card rounded-specimen p-10">
+          <div className="flex items-center justify-center gap-3 text-sm text-muted-foreground">
+            <Loader2 className="size-4 animate-spin text-brand" />
+            <span>Loading sources, claims and experiments from the database…</span>
+          </div>
+        </div>
       </div>
     );
   }
@@ -577,7 +664,7 @@ const LiveOverviewPage: React.FC<{ workspaceId: string; onOpenGraph: () => void 
   if (status === 'error') {
     return (
       <div className="mx-auto max-w-7xl p-6 space-y-6 animate-fade-in">
-        <div className="flex items-start justify-between gap-3 rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-sm">
+        <div className="flex items-start justify-between gap-3 rounded-specimen border border-destructive/40 bg-destructive/10 p-4 text-sm">
           <div className="flex items-start gap-2.5">
             <AlertTriangle className="size-4 mt-0.5 text-destructive shrink-0" />
             <div>
@@ -596,14 +683,11 @@ const LiveOverviewPage: React.FC<{ workspaceId: string; onOpenGraph: () => void 
             <span>Retry</span>
           </Button>
         </div>
-        <Card>
-          <CardContent className="p-8">
-            <p className="text-center text-sm text-muted-foreground">
-              No values are shown because this page never substitutes fixture data for a live
-              workspace.
-            </p>
-          </CardContent>
-        </Card>
+        <div className="border border-border bg-card rounded-specimen p-8">
+          <p className="text-center text-sm text-muted-foreground">
+            No values shown; live workspace never substitutes fixture data.
+          </p>
+        </div>
       </div>
     );
   }
@@ -611,16 +695,16 @@ const LiveOverviewPage: React.FC<{ workspaceId: string; onOpenGraph: () => void 
   return (
     <div className="mx-auto max-w-7xl p-6 space-y-6 animate-fade-in">
       {/* Header Row */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
+        <div className="space-y-1.5 min-w-0">
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-foreground">
               Workspace Overview
             </h1>
             <Badge variant="success">Live Database</Badge>
           </div>
           <p className="text-sm text-muted-foreground">
-            Verified counts and experiment outcomes persisted for this research workspace.
+            Persisted counts and experiment outcomes from workspace database.
           </p>
         </div>
 
@@ -640,150 +724,160 @@ const LiveOverviewPage: React.FC<{ workspaceId: string; onOpenGraph: () => void 
         </div>
       </div>
 
-      {/* 3 KPI Cards */}
-      <NumberFlowGroup>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Card>
-            <CardHeader className="pb-2">
-              <CardDescription className="text-xs font-mono uppercase tracking-wider">
+      {/* Primary Architectural Instrument Grid */}
+      <div className="relative border border-border bg-card rounded-specimen">
+        <RegistrationCrosshair className="absolute -top-1 -left-1 z-10" />
+        <RegistrationCrosshair className="absolute -top-1 -right-1 z-10" />
+        <RegistrationCrosshair className="absolute -bottom-1 -left-1 z-10" />
+        <RegistrationCrosshair className="absolute -bottom-1 -right-1 z-10" />
+
+        {/* Row 1: 3 KPI Cells */}
+        <NumberFlowGroup>
+          <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-border border-b border-border">
+            <div className="p-5 sm:p-6">
+              <div className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
                 Research Sources
-              </CardDescription>
-              <CardTitle className="text-3xl font-bold font-mono tabular-nums">
+              </div>
+              <div className="mt-2 font-mono text-3xl font-bold tracking-tight text-foreground tabular-nums">
                 <NumberFlow
                   value={counts.sources}
                   format={{ minimumIntegerDigits: 2 }}
                   respectMotionPreference
                   willChange
                 />
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground">
-                Source rows persisted in this workspace
-              </p>
-            </CardContent>
-          </Card>
+              </div>
+              <KpiSparkSlot
+                mounted={mounted}
+                data={sourceSeries}
+                color="blue"
+                caption="Cumulative persisted sources"
+                emptyLabel={counts.sources === 0 ? 'No sources ingested' : '1 source persisted'}
+              />
+            </div>
 
-          <Card>
-            <CardHeader className="pb-2">
-              <CardDescription className="text-xs font-mono uppercase tracking-wider">
+            <div className="p-5 sm:p-6">
+              <div className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
                 Evidence-Backed Claims
-              </CardDescription>
-              <CardTitle className="text-3xl font-bold font-mono tabular-nums">
-                <span className="text-brand">
-                  <NumberFlow
-                    value={counts.claims}
-                    format={{ minimumIntegerDigits: 2 }}
-                    respectMotionPreference
-                    willChange
-                  />
-                </span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground">
-                Extracted claim nodes in this workspace
-              </p>
-            </CardContent>
-          </Card>
+              </div>
+              <div className="mt-2 font-mono text-3xl font-bold tracking-tight text-brand tabular-nums">
+                <NumberFlow
+                  value={counts.claims}
+                  format={{ minimumIntegerDigits: 2 }}
+                  respectMotionPreference
+                  willChange
+                />
+              </div>
+              <KpiSparkSlot
+                mounted={mounted}
+                data={experimentSeries}
+                color="orange"
+                caption="Plans anchored to claims"
+                emptyLabel={counts.claims === 0 ? 'No claims extracted' : `${counts.claims} claim node`}
+              />
+            </div>
 
-          <Card>
-            <CardHeader className="pb-2">
-              <CardDescription className="text-xs font-mono uppercase tracking-wider">
+            <div className="p-5 sm:p-6">
+              <div className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
                 Experiment Runs
-              </CardDescription>
-              <CardTitle className="text-3xl font-bold font-mono tabular-nums">
+              </div>
+              <div className="mt-2 font-mono text-3xl font-bold tracking-tight text-foreground tabular-nums">
                 <NumberFlow
                   value={counts.runs}
                   format={{ minimumIntegerDigits: 2 }}
                   respectMotionPreference
                   willChange
                 />
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground">
-                Recorded run attempts · adapted mode
-              </p>
-            </CardContent>
-          </Card>
-        </div>
-      </NumberFlowGroup>
+              </div>
+              <KpiSparkSlot
+                mounted={mounted}
+                data={runSeries}
+                color="green"
+                caption="Recorded sandbox attempts"
+                emptyLabel={counts.runs === 0 ? 'No runs recorded yet' : '1 run recorded'}
+              />
+            </div>
+          </div>
+        </NumberFlowGroup>
 
-      {/* Run Outcomes + Activity + Research Question */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        {/* Real Run Outcome Breakdown Chart */}
-        <Card>
-          <CardHeader className="pb-3">
+        {/* Row 2: Run Outcomes + Activity + Research Question */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-border">
+          {/* Cell 1: Run Verdicts DitherKit BarChart */}
+          <div className="p-5 sm:p-6 space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <CardTitle className="text-base">
-                <span className="inline-flex items-center gap-2">
-                  <BarChart3 className="size-4 text-brand" />
-                  <span>Run Verdicts</span>
-                </span>
-              </CardTitle>
+              <div className="flex items-center gap-2 text-base font-semibold text-foreground">
+                <BarChart3 className="size-4 text-brand" />
+                <span>Run Verdicts</span>
+              </div>
               <Badge variant="outline">{counts.runs} runs</Badge>
             </div>
-            <CardDescription className="text-sm">
-              Distribution of deterministic verification outcomes across persisted runs.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="pt-2">
+            <p className="text-sm text-muted-foreground">
+              Verification outcomes across persisted runs.
+            </p>
+
             {counts.runs === 0 ? (
-              <div className="flex h-48 flex-col items-center justify-center rounded-lg border border-dashed border-border bg-secondary/30 p-4 text-center space-y-1.5">
+              <div className="flex h-52 flex-col items-center justify-center rounded-specimen border border-dashed border-border bg-secondary/25 p-4 text-center space-y-1.5">
                 <div className="text-sm font-semibold text-foreground">No runs recorded yet</div>
                 <p className="text-xs text-muted-foreground">
-                  Approve an experiment plan to execute offline verification in the sandbox.
+                  Approve a plan to execute sandbox verification.
                 </p>
               </div>
             ) : (
-              <div className="h-48 w-full">
-                {mounted && (
-                  <BarChart data={verdictDistribution} config={VERDICT_CONFIG} className="h-48 w-full">
-                    <Grid horizontal />
-                    <XAxis dataKey="stage" />
-                    <YAxis tickCount={4} />
-                    <Bar dataKey="count" variant="gradient" />
-                    <ChartTooltip labelKey="stage" />
-                  </BarChart>
-                )}
-              </div>
+              <>
+                <div className="relative h-48 w-full">
+                  {mounted && (
+                    <BarChart
+                      data={verdictDistribution}
+                      config={LIVE_VERDICT_CONFIG}
+                      stackType="stacked"
+                      margins={{ top: 24, right: 8, bottom: 26, left: 28 }}
+                      className="h-48 w-full"
+                    >
+                      <Grid horizontal />
+                      <XAxis dataKey="stage" />
+                      <YAxis tickCount={4} />
+                      <Bar dataKey="matched" variant="gradient" isClickable />
+                      <Bar dataKey="mismatched" variant="hatched" isClickable />
+                      <Bar dataKey="pending" variant="dotted" isClickable />
+                      <Legend isClickable />
+                      <ChartTooltip labelKey="stage" />
+                    </BarChart>
+                  )}
+                </div>
+                <div className="border-t border-border pt-2.5">
+                  <BlockLegend config={LIVE_VERDICT_CONFIG} values={verdictTotals} />
+                </div>
+              </>
             )}
-          </CardContent>
-        </Card>
+          </div>
 
-        {/* Workspace Activity Timeline */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Workspace Activity</CardTitle>
-            <CardDescription className="text-sm">
-              Recent ingestion, planning, and run events.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
+          {/* Cell 2: Workspace Activity Timeline */}
+          <div className="p-5 sm:p-6 space-y-4">
+            <div>
+              <h2 className="text-base font-semibold text-foreground">Workspace Activity</h2>
+              <p className="text-sm text-muted-foreground">Recent ingestion, planning, and runs.</p>
+            </div>
+
             {activity.length === 0 ? (
-              <div className="rounded-lg border border-dashed border-border bg-secondary/30 p-6 text-center space-y-1.5">
+              <div className="rounded-specimen border border-dashed border-border bg-secondary/25 p-6 text-center space-y-1.5">
                 <div className="text-sm font-semibold text-foreground">No activity yet</div>
                 <p className="text-xs text-muted-foreground">
-                  Ingest a source or create an experiment plan. Activity is derived from persisted
-                  rows in this workspace.
+                  Ingest a source or create an experiment plan.
                 </p>
               </div>
             ) : (
-              <div className="space-y-3">
-                {activity.map((item, index) => (
-                  <div
-                    key={item.key}
-                    className={cn(
-                      'flex items-start gap-3',
-                      index < activity.length - 1 && 'border-b border-border pb-3',
-                    )}
-                  >
-                    <span className={cn('size-2.5 rounded-full mt-1.5 shrink-0', ACTIVITY_DOT[item.tone])} />
+              <div className="divide-y divide-border border-t border-border">
+                {activity.map((item) => (
+                  <div key={item.key} className="flex items-start gap-3 py-3">
+                    <span
+                      className={cn(
+                        'size-2 rounded-specimen mt-1.5 shrink-0',
+                        ACTIVITY_DOT[item.tone],
+                      )}
+                    />
                     <div className="flex-1 min-w-0">
                       <div className="text-sm font-medium text-foreground">{item.title}</div>
                       <div className="text-xs text-muted-foreground truncate">{item.detail}</div>
-                      <div className="text-xs font-mono text-dim mt-0.5">
+                      <div className="text-xs font-mono text-dim mt-0.5 tabular-nums">
                         {formatDate(item.at)}
                       </div>
                     </div>
@@ -792,133 +886,123 @@ const LiveOverviewPage: React.FC<{ workspaceId: string; onOpenGraph: () => void 
                 ))}
               </div>
             )}
-          </CardContent>
-        </Card>
+          </div>
 
-        {/* Research Question Card */}
-        <Card className="flex flex-col justify-between">
-          <CardHeader>
-            <CardDescription className="text-xs font-mono uppercase tracking-wider">
-              Active Research Question
-            </CardDescription>
-            {researchQuestion ? (
-              <CardTitle className="text-base leading-snug">
-                {researchQuestion.title}
-              </CardTitle>
-            ) : (
-              <CardTitle className="text-base">No research question yet</CardTitle>
-            )}
-          </CardHeader>
-          <CardContent>
-            {researchQuestion ? (
-              <div className="space-y-3">
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  {researchQuestion.text ?? 'Claim text is unavailable for this node.'}
-                </p>
-                <div className="text-xs font-mono text-dim">
-                  {researchQuestion.from === 'experiment'
-                    ? 'Anchored from latest experiment plan'
-                    : 'From extracted claim node · no experiment plan yet'}
+          {/* Cell 3: Research Question */}
+          <div className="p-5 sm:p-6 flex flex-col justify-between gap-5">
+            <div className="space-y-3">
+              <div className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+                Active Research Question
+              </div>
+              {researchQuestion ? (
+                <>
+                  <h2 className="font-serif text-lg font-semibold leading-snug text-foreground">
+                    {researchQuestion.title}
+                  </h2>
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                    {researchQuestion.text ?? 'Claim text is unavailable for this node.'}
+                  </p>
+                  <div className="text-xs font-mono text-dim border-t border-border pt-2.5">
+                    {researchQuestion.from === 'experiment'
+                      ? 'Anchored from latest experiment plan'
+                      : 'From extracted claim node'}
+                  </div>
+                </>
+              ) : (
+                <div className="rounded-specimen border border-dashed border-border bg-secondary/25 p-5 text-center space-y-1">
+                  <div className="text-sm font-semibold text-foreground">No research question yet</div>
+                  <p className="text-xs text-muted-foreground leading-relaxed">
+                    Ingest a paper or repository to extract an evidence-backed claim.
+                  </p>
                 </div>
-              </div>
-            ) : (
-              <div className="rounded-lg border border-dashed border-border bg-secondary/30 p-5 text-center">
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  This workspace has no claim nodes yet. Ingest a paper or repository to extract an
-                  evidence-backed claim.
-                </p>
-              </div>
-            )}
-          </CardContent>
-          <CardFooter>
+              )}
+            </div>
+
             <Button className="w-full" onClick={onOpenGraph}>
               <span>Inspect in Graph</span>
               <ArrowRight className="size-4" />
             </Button>
-          </CardFooter>
-        </Card>
+          </div>
+        </div>
       </div>
 
       {/* Recent Artifacts Table */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <CardTitle className="text-base">Recent Run Artifacts</CardTitle>
-              <CardDescription className="text-sm">
-                Generated plots, metrics JSON files, and reproducibility notebooks.
-              </CardDescription>
-            </div>
-            <Badge variant="secondary">
-              {artifacts.length} artifact{artifacts.length === 1 ? '' : 's'}
-            </Badge>
+      <div className="border border-border bg-card rounded-specimen overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-secondary/30 px-6 py-4">
+          <div>
+            <h2 className="text-base font-semibold text-foreground">Recent Run Artifacts</h2>
+            <p className="text-sm text-muted-foreground">
+              Plots, metrics JSON, and reproducibility notebooks.
+            </p>
           </div>
-        </CardHeader>
-        <CardContent>
-          {artifacts.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-border bg-secondary/30 p-6 text-center space-y-1">
-              <div className="text-sm font-semibold text-foreground">No artifacts yet</div>
-              <p className="text-xs text-muted-foreground">
-                Artifacts are written by an approved experiment run and appear here afterwards.
-              </p>
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead>
-                  <tr className="border-b border-border text-xs font-mono text-muted-foreground uppercase tracking-wider">
-                    <th className="pb-2.5 font-medium">Artifact</th>
-                    <th className="pb-2.5 font-medium">Type</th>
-                    <th className="pb-2.5 font-medium">Run Status</th>
-                    <th className="pb-2.5 font-medium">Verdict</th>
-                    <th className="pb-2.5 font-medium text-right">Size</th>
+          <Badge variant="secondary">
+            {artifacts.length} artifact{artifacts.length === 1 ? '' : 's'}
+          </Badge>
+        </div>
+
+        {artifacts.length === 0 ? (
+          <div className="p-8 text-center space-y-1">
+            <div className="text-sm font-semibold text-foreground">No artifacts yet</div>
+            <p className="text-xs text-muted-foreground">
+              Artifacts appear once an approved experiment run completes.
+            </p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-border bg-secondary/20 font-mono text-xs text-muted-foreground uppercase tracking-wider">
+                  <th className="px-6 py-3 font-medium">Artifact</th>
+                  <th className="px-6 py-3 font-medium">Type</th>
+                  <th className="px-6 py-3 font-medium">Run Status</th>
+                  <th className="px-6 py-3 font-medium">Verdict</th>
+                  <th className="px-6 py-3 font-medium text-right">Size</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {artifacts.slice(0, ARTIFACT_ROW_LIMIT).map((artifact) => (
+                  <tr key={artifact.id} className="hover:bg-surface-hover transition-colors">
+                    <td className="px-6 py-3.5">
+                      <div className="flex items-center gap-2.5 font-medium text-foreground">
+                        <FileText className="size-4 text-brand shrink-0" />
+                        <span className="truncate max-w-xs" title={artifact.path}>
+                          {artifact.path}
+                        </span>
+                      </div>
+                      <div className="text-xs text-muted-foreground pl-6.5 mt-0.5">
+                        {artifact.claimTitle} · attempt {artifact.attempt}
+                      </div>
+                    </td>
+                    <td className="px-6 py-3.5 font-mono text-xs text-muted-foreground uppercase">
+                      {artifact.kind}
+                    </td>
+                    <td className="px-6 py-3.5">
+                      <Badge variant="secondary">{artifact.runStatus}</Badge>
+                    </td>
+                    <td className="px-6 py-3.5">
+                      {artifact.runVerdict ? (
+                        <Badge variant={verdictBadgeVariant(artifact.runVerdict)}>
+                          {artifact.runVerdict}
+                        </Badge>
+                      ) : (
+                        <span className="text-xs font-mono text-dim">pending</span>
+                      )}
+                    </td>
+                    <td className="px-6 py-3.5 text-right font-mono text-xs text-muted-foreground tabular-nums">
+                      {formatBytes(artifact.bytes)}
+                    </td>
                   </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {artifacts.slice(0, ARTIFACT_ROW_LIMIT).map((artifact) => (
-                    <tr key={artifact.id} className="hover:bg-surface-hover transition-colors">
-                      <td className="py-3">
-                        <div className="flex items-center gap-2.5 font-medium text-foreground">
-                          <FileText className="size-4 text-brand shrink-0" />
-                          <span className="truncate max-w-xs" title={artifact.path}>
-                            {artifact.path}
-                          </span>
-                        </div>
-                        <div className="text-xs text-muted-foreground pl-6.5 mt-0.5">
-                          {artifact.claimTitle} · attempt {artifact.attempt}
-                        </div>
-                      </td>
-                      <td className="py-3 font-mono text-xs text-muted-foreground uppercase">
-                        {artifact.kind}
-                      </td>
-                      <td className="py-3">
-                        <Badge variant="secondary">{artifact.runStatus}</Badge>
-                      </td>
-                      <td className="py-3">
-                        {artifact.runVerdict ? (
-                          <Badge variant={verdictBadgeVariant(artifact.runVerdict)}>
-                            {artifact.runVerdict}
-                          </Badge>
-                        ) : (
-                          <span className="text-xs font-mono text-dim">pending</span>
-                        )}
-                      </td>
-                      <td className="py-3 text-right font-mono text-xs text-muted-foreground">
-                        {formatBytes(artifact.bytes)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              {artifacts.length > ARTIFACT_ROW_LIMIT && (
-                <div className="pt-3 text-xs font-mono text-muted-foreground">
-                  Showing {ARTIFACT_ROW_LIMIT} of {artifacts.length} artifacts.
-                </div>
-              )}
-            </div>
-          )}
-        </CardContent>
-      </Card>
+                ))}
+              </tbody>
+            </table>
+            {artifacts.length > ARTIFACT_ROW_LIMIT && (
+              <div className="border-t border-border px-6 py-3 text-xs font-mono text-muted-foreground">
+                Showing {ARTIFACT_ROW_LIMIT} of {artifacts.length} artifacts.
+              </div>
+            )}
+          </div>
+        )}
+      </div>
     </div>
   );
 };

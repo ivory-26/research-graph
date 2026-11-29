@@ -1,50 +1,53 @@
-import { useState, useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import NumberFlow, { NumberFlowGroup } from '@number-flow/react';
-import { BarChart3, CheckCircle2, Quote, ShieldCheck } from 'lucide-react';
-import { Badge } from '../ui/badge';
-import { BarChart } from '../dither-kit/bar-chart';
+import { CheckCircle2, ShieldCheck } from 'lucide-react';
+import { cn } from '../../lib/utils';
 import { Bar } from '../dither-kit/bar';
+import { BarChart } from '../dither-kit/bar-chart';
 import { Grid } from '../dither-kit/grid';
+import { ReferenceLine } from '../dither-kit/reference-line';
+import { Tooltip as ChartTooltip } from '../dither-kit/tooltip';
 import { XAxis } from '../dither-kit/x-axis';
 import { YAxis } from '../dither-kit/y-axis';
-import { Tooltip as ChartTooltip } from '../dither-kit/tooltip';
+import { Badge } from '../ui/badge';
+import { RegistrationCrosshair } from '../ui/registration-crosshair';
 
 type SimMode = 'impurity' | 'permutation';
 
-const SIMULATION_RUNS: Record<
-  SimMode,
-  {
-    id: string;
-    label: string;
-    method: string;
-    rank: number;
-    importance: number;
-    criterion: string;
-    verdict: string;
-    summary: string;
-  }
-> = {
+interface SimulationRunSpec {
+  id: string;
+  tabTitle: string;
+  paramExpr: string;
+  rank: number;
+  importance: number;
+  shift: number;
+  criterion: string;
+  verdict: string;
+  badgeVariant: 'brand' | 'success';
+}
+
+const SIMULATION_RUNS: Record<SimMode, SimulationRunSpec> = {
   impurity: {
     id: 'run-a',
-    label: 'Run A · Impurity',
-    method: 'Gini impurity importance',
+    tabTitle: 'Run A · Impurity',
+    paramExpr: 'importance_method=impurity',
     rank: 4,
     importance: 0.082,
+    shift: 0,
     criterion: 'rank_impurity_noise_20 <= 5',
     verdict: 'MATCH · Bias reproduced',
-    summary:
-      '20-level uninformative noise_20 rises to Rank #4 out of 12 features, outranking genuine predictors.',
+    badgeVariant: 'brand',
   },
   permutation: {
     id: 'run-b',
-    label: 'Run B · Permutation',
-    method: 'Out-of-bag permutation importance',
+    tabTitle: 'Run B · Permutation',
+    paramExpr: 'importance_method=permutation',
     rank: 11,
     importance: -0.019,
+    shift: 7,
     criterion: 'rank_permutation_noise_20 > 5',
     verdict: 'MATCH · Bias eliminated',
-    summary:
-      'Evaluating accuracy drop under permutation demotes noise_20 down 7 places to Rank #11.',
+    badgeVariant: 'success',
   },
 };
 
@@ -53,8 +56,8 @@ const HERO_CHART_CONFIG = {
 };
 
 /**
- * Interactive preview backed by the recorded Strobl et al. (2007) breast-w
- * simulation fixture (`fixtures/hero-spec.ts`), labelled explicitly as recorded.
+ * Interactive claim proof plate backed by the recorded Strobl et al. (2007)
+ * breast-w fixture (`fixtures/hero-spec.ts`), labelled explicitly as recorded.
  */
 export function HeroSimulationCard() {
   const [selectedRun, setSelectedRun] = useState<SimMode>('permutation');
@@ -75,149 +78,183 @@ export function HeroSimulationCard() {
   );
 
   return (
-    <div className="rounded-2xl border border-border bg-card/95 p-5 sm:p-6 shadow-2xl backdrop-blur-md space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="space-y-0.5 min-w-0">
-          <div className="flex items-center gap-2">
-            <BarChart3 className="size-4 text-brand shrink-0" />
-            <span className="text-xs font-mono text-muted-foreground truncate">
-              Recorded fixture · Strobl et al. (2007) breast-w
-            </span>
-          </div>
-          <h2 className="text-sm font-semibold text-foreground">
-            Interactive Claim Verification Preview
-          </h2>
-        </div>
-        <Badge variant="success">{active.verdict}</Badge>
-      </div>
+    <div className="relative border border-border bg-card p-1.5 sm:p-2">
+      <RegistrationCrosshair className="absolute -top-1 -left-1 z-20" />
+      <RegistrationCrosshair className="absolute -top-1 -right-1 z-20" />
+      <RegistrationCrosshair className="absolute -bottom-1 -left-1 z-20" />
+      <RegistrationCrosshair className="absolute -bottom-1 -right-1 z-20" />
 
-      {/* Mode Switcher */}
-      <div
-        role="tablist"
-        aria-label="Select simulation experiment run"
-        className="grid grid-cols-2 gap-2 rounded-xl border border-border bg-secondary/70 p-1"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={selectedRun === 'impurity'}
-          onClick={() => setSelectedRun('impurity')}
-          className={`rounded-lg px-3 py-2 text-left transition-colors cursor-pointer ${
-            selectedRun === 'impurity'
-              ? 'bg-card text-foreground shadow-sm border border-brand/40'
-              : 'text-muted-foreground hover:text-foreground border border-transparent'
-          }`}
-        >
-          <div className="text-xs font-mono font-semibold">Run A · Gini</div>
-          <div className="text-2xs text-muted-foreground truncate">importance_method=impurity</div>
-        </button>
-
-        <button
-          type="button"
-          role="tab"
-          aria-selected={selectedRun === 'permutation'}
-          onClick={() => setSelectedRun('permutation')}
-          className={`rounded-lg px-3 py-2 text-left transition-colors cursor-pointer ${
-            selectedRun === 'permutation'
-              ? 'bg-card text-foreground shadow-sm border border-brand/40'
-              : 'text-muted-foreground hover:text-foreground border border-transparent'
-          }`}
-        >
-          <div className="text-xs font-mono font-semibold">Run B · Permutation</div>
-          <div className="text-2xs text-muted-foreground truncate">
-            importance_method=permutation
-          </div>
-        </button>
-      </div>
-
-      {/* NumberFlow Readout Strip */}
-      <NumberFlowGroup>
-        <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
-          <div className="rounded-xl border border-border bg-background/70 p-3 min-w-0">
-            <div className="text-2xs font-sans font-medium text-muted-foreground truncate">
-              Feature Rank
+      <div className="bg-border-strong p-px chamfer-plate">
+        <div className="bg-background chamfer-plate divide-y divide-border">
+          {/* Specimen Provenance Header */}
+          <div className="flex flex-wrap items-start justify-between gap-3 px-4 py-3.5 sm:px-5">
+            <div className="min-w-0 space-y-1">
+              <div className="font-mono text-xs text-muted-foreground">
+                Recorded fixture · Strobl et al. (2007) breast-w (n=120, seed=42)
+              </div>
+              <h2 className="font-serif text-base sm:text-lg font-semibold tracking-tight text-foreground">
+                High-Cardinality Noise Rank Counterfactual
+              </h2>
             </div>
-            <div className="mt-1 font-mono text-lg sm:text-2xl font-bold text-brand tabular-nums">
-              #<NumberFlow value={active.rank} respectMotionPreference />
-              <span className="text-xs font-normal text-muted-foreground"> / 12</span>
+
+            <div className="inline-flex shrink-0 chamfer-stamp">
+              <Badge variant={active.badgeVariant}>{active.verdict}</Badge>
             </div>
           </div>
 
-          <div className="rounded-xl border border-border bg-background/70 p-3 min-w-0">
-            <div className="text-2xs font-sans font-medium text-muted-foreground truncate">
-              Importance
-            </div>
-            <div className="mt-1 font-mono text-lg sm:text-2xl font-bold text-foreground tabular-nums">
-              <NumberFlow
-                value={active.importance}
-                format={{
-                  signDisplay: 'exceptZero',
-                  minimumFractionDigits: 3,
-                  maximumFractionDigits: 3,
-                }}
-                respectMotionPreference
-              />
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-border bg-background/70 p-3 min-w-0">
-            <div className="text-2xs font-sans font-medium text-muted-foreground truncate">
-              Rank Shift
-            </div>
-            <div className="mt-1 font-mono text-lg sm:text-2xl font-bold text-status-ok tabular-nums">
-              {selectedRun === 'permutation' ? '+' : ''}
-              <NumberFlow
-                value={selectedRun === 'permutation' ? 7 : 0}
-                respectMotionPreference
-              />
-            </div>
-          </div>
-        </div>
-      </NumberFlowGroup>
-
-      {/* DitherKit Chart */}
-      <div className="rounded-xl border border-border bg-background/50 p-3 space-y-2">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-2xs font-mono text-muted-foreground">
-          <span>Higher rank number = lower spurious noise preference</span>
-          <span>n=120 · seed 42</span>
-        </div>
-        <div className="h-36 w-full">
-          <BarChart
-            data={chartData}
-            config={HERO_CHART_CONFIG}
-            margins={{ top: 14, right: 12, bottom: 22, left: 28 }}
-            className="h-36 w-full"
+          {/* Hairline-Divided Machined Mode Toggle */}
+          <div
+            role="tablist"
+            aria-label="Select recorded simulation run"
+            className="grid grid-cols-2 divide-x divide-border bg-secondary/40"
           >
-            <Grid horizontal />
-            <XAxis dataKey="run" />
-            <YAxis tickCount={4} />
-            <Bar dataKey="rank" variant="gradient" />
-            <ChartTooltip labelKey="run" />
-          </BarChart>
-        </div>
-      </div>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={selectedRun === 'impurity'}
+              onClick={() => setSelectedRun('impurity')}
+              className={cn(
+                'min-w-0 px-4 py-2.5 text-left border-b-2 transition-colors duration-150 ease-out cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+                selectedRun === 'impurity'
+                  ? 'bg-card text-foreground border-b-brand'
+                  : 'text-muted-foreground border-b-transparent hover:text-foreground hover:bg-surface-hover',
+              )}
+            >
+              <div className="font-mono text-xs font-semibold truncate">
+                Run A: {SIMULATION_RUNS.impurity.paramExpr}
+              </div>
+              <div className="mt-0.5 text-xs text-muted-foreground truncate">
+                Gini impurity importance
+              </div>
+            </button>
 
-      {/* Verbatim Grounding & Deterministic Check */}
-      <div className="rounded-xl border border-border/80 bg-secondary/40 p-3.5 space-y-2">
-        <div className="flex items-start gap-2.5 text-xs text-muted-foreground">
-          <Quote className="size-3.5 text-brand shrink-0 mt-0.5" />
-          <p className="leading-relaxed">
-            &ldquo;Gini importance shows a strong preference for variables with many
-            categories.&rdquo;
-            <span className="ml-1.5 font-mono text-2xs text-foreground">
-              — Strobl 2007, p. 5
-            </span>
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-border/70 text-2xs font-mono">
-          <span className="inline-flex items-center gap-1.5 text-foreground">
-            <CheckCircle2 className="size-3 text-status-ok shrink-0" />
-            <span>{active.criterion}</span>
-          </span>
-          <span className="inline-flex items-center gap-1 text-muted-foreground">
-            <ShieldCheck className="size-3 text-brand shrink-0" />
-            <span>network=none</span>
-          </span>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={selectedRun === 'permutation'}
+              onClick={() => setSelectedRun('permutation')}
+              className={cn(
+                'min-w-0 px-4 py-2.5 text-left border-b-2 transition-colors duration-150 ease-out cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+                selectedRun === 'permutation'
+                  ? 'bg-card text-foreground border-b-brand'
+                  : 'text-muted-foreground border-b-transparent hover:text-foreground hover:bg-surface-hover',
+              )}
+            >
+              <div className="font-mono text-xs font-semibold truncate">
+                Run B: {SIMULATION_RUNS.permutation.paramExpr}
+              </div>
+              <div className="mt-0.5 text-xs text-muted-foreground truncate">
+                Out-of-bag permutation
+              </div>
+            </button>
+          </div>
+
+          {/* Rolling NumberFlow Telemetry Strip */}
+          <NumberFlowGroup>
+            <div className="grid grid-cols-3 divide-x divide-border bg-card/60">
+              <div className="min-w-0 px-3.5 py-3 sm:px-5">
+                <div className="font-sans text-xs text-muted-foreground truncate">
+                  noise_20 Rank
+                </div>
+                <div
+                  className={cn(
+                    'mt-1 font-mono text-xl sm:text-2xl font-bold tabular-nums',
+                    selectedRun === 'impurity' ? 'text-brand' : 'text-status-ok',
+                  )}
+                >
+                  #<NumberFlow value={active.rank} respectMotionPreference />
+                  <span className="text-xs font-normal text-muted-foreground"> / 12</span>
+                </div>
+              </div>
+
+              <div className="min-w-0 px-3.5 py-3 sm:px-5">
+                <div className="font-sans text-xs text-muted-foreground truncate">
+                  Importance
+                </div>
+                <div className="mt-1 font-mono text-xl sm:text-2xl font-bold text-foreground tabular-nums">
+                  <NumberFlow
+                    value={active.importance}
+                    format={{
+                      signDisplay: 'exceptZero',
+                      minimumFractionDigits: 3,
+                      maximumFractionDigits: 3,
+                    }}
+                    respectMotionPreference
+                  />
+                </div>
+              </div>
+
+              <div className="min-w-0 px-3.5 py-3 sm:px-5">
+                <div className="font-sans text-xs text-muted-foreground truncate">
+                  Rank Shift
+                </div>
+                <div
+                  className={cn(
+                    'mt-1 font-mono text-xl sm:text-2xl font-bold tabular-nums',
+                    selectedRun === 'permutation' ? 'text-status-ok' : 'text-muted-foreground',
+                  )}
+                >
+                  <NumberFlow
+                    value={active.shift}
+                    format={{ signDisplay: 'exceptZero' }}
+                    respectMotionPreference
+                  />
+                </div>
+              </div>
+            </div>
+          </NumberFlowGroup>
+
+          {/* Embedded DitherKit Chart directly in hairline cell */}
+          <div className="px-4 py-3.5 sm:px-5 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-muted-foreground">
+              <span>Higher rank clears bias threshold</span>
+              <span>100 trees · breast-w</span>
+            </div>
+            <div className="h-40 w-full">
+              <BarChart
+                data={chartData}
+                config={HERO_CHART_CONFIG}
+                margins={{ top: 18, right: 12, bottom: 24, left: 28 }}
+                className="h-40 w-full"
+              >
+                <Grid horizontal />
+                <XAxis dataKey="run" />
+                <YAxis tickCount={4} />
+                <ReferenceLine
+                  y={5}
+                  label="Bias threshold (rank <= 5)"
+                  labelAlign="left"
+                  strokeDasharray="4 4"
+                  className="stroke-brand/80"
+                />
+                <Bar dataKey="rank" variant="gradient" />
+                <ChartTooltip labelKey="run" />
+              </BarChart>
+            </div>
+          </div>
+
+          {/* Verbatim Page-5 Anchor & Code Criterion */}
+          <div className="px-4 py-3.5 sm:px-5 bg-secondary/30 space-y-3">
+            <blockquote className="border-l-2 border-brand pl-3 font-sans text-xs sm:text-sm text-muted-foreground leading-relaxed">
+              &ldquo;Like the selection frequencies for the randomForest function (cf. top row in
+              Figure 1) the Gini importance shows a strong preference for variables with many
+              categories and the continuous variable...&rdquo;
+              <footer className="mt-1 font-mono text-xs text-foreground">
+                Strobl et al. (2007), p. 5 · chunk chars 20155–20699
+              </footer>
+            </blockquote>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-border font-mono text-xs">
+              <span className="inline-flex items-center gap-1.5 text-foreground">
+                <CheckCircle2 className="size-3.5 text-status-ok shrink-0" />
+                <span>{active.criterion}</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+                <ShieldCheck className="size-3.5 text-brand shrink-0" />
+                <span>network: &apos;none&apos; · 1420ms</span>
+              </span>
+            </div>
+          </div>
         </div>
       </div>
     </div>

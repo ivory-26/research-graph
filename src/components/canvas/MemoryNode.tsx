@@ -12,6 +12,7 @@ import {
   FileCode,
 } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
+import { cn } from '../../lib/utils';
 
 // Category color palettes matching Obsidian & Kinetic AI reference visual standards
 export const NODE_CATEGORY_THEMES: Record<
@@ -29,7 +30,7 @@ export const NODE_CATEGORY_THEMES: Record<
 > = {
   source: {
     name: 'Paper / Source',
-    color: '#0284c7', // Cyan
+    color: '#0284c7',
     glow: 'rgba(56, 189, 248, 0.4)',
     ring: 'rgba(56, 189, 248, 0.18)',
     bg: '#08090b',
@@ -39,7 +40,7 @@ export const NODE_CATEGORY_THEMES: Record<
   },
   claim: {
     name: 'Claim / Hypothesis',
-    color: '#f97316', // Orange
+    color: '#f97316',
     glow: 'rgba(249, 115, 22, 0.5)',
     ring: 'rgba(249, 115, 22, 0.22)',
     bg: '#08090b',
@@ -49,7 +50,7 @@ export const NODE_CATEGORY_THEMES: Record<
   },
   method: {
     name: 'Method / Algorithm',
-    color: '#9333ea', // Violet
+    color: '#9333ea',
     glow: 'rgba(168, 85, 247, 0.4)',
     ring: 'rgba(168, 85, 247, 0.18)',
     bg: '#08090b',
@@ -59,7 +60,7 @@ export const NODE_CATEGORY_THEMES: Record<
   },
   dataset: {
     name: 'Dataset / Fixture',
-    color: '#db2777', // Pink
+    color: '#db2777',
     glow: 'rgba(236, 72, 153, 0.4)',
     ring: 'rgba(236, 72, 153, 0.18)',
     bg: '#08090b',
@@ -69,7 +70,7 @@ export const NODE_CATEGORY_THEMES: Record<
   },
   run: {
     name: 'Experiment / Run',
-    color: '#d97706', // Amber
+    color: '#d97706',
     glow: 'rgba(245, 158, 11, 0.4)',
     ring: 'rgba(245, 158, 11, 0.18)',
     bg: '#08090b',
@@ -79,7 +80,7 @@ export const NODE_CATEGORY_THEMES: Record<
   },
   result: {
     name: 'Result',
-    color: '#059669', // Emerald
+    color: '#059669',
     glow: 'rgba(16, 185, 129, 0.45)',
     ring: 'rgba(16, 185, 129, 0.2)',
     bg: '#08090b',
@@ -89,7 +90,7 @@ export const NODE_CATEGORY_THEMES: Record<
   },
   note: {
     name: 'Note / Annotation',
-    color: '#ca8a04', // Yellow
+    color: '#ca8a04',
     glow: 'rgba(234, 179, 8, 0.35)',
     ring: 'rgba(234, 179, 8, 0.18)',
     bg: '#08090b',
@@ -124,25 +125,15 @@ export const MemoryNode: React.FC<NodeProps> = ({ id, data, selected }) => {
   const isHighImportance =
     importanceTag && ['p0', 'critical', 'high', 'p1'].includes(importanceTag.label.toLowerCase());
 
-  // Controlled node sizing: 38–46px normal, 50–54px central/hub nodes.
-  // Selected nodes strictly RETAIN original physical dimensions (no scaling jumps)
   const isSelected = selected;
   const isMajorHub = degree >= 3 || nodeType === 'claim';
   const isDirectNeighbor = Boolean(data?.isDirectNeighbor);
   const hasActiveSelection = Boolean(data?.hasActiveSelection);
 
-  // Controlled diameter: bounded between 38px and 54px
   const baseDiameter = Math.round(radius * 2 * nodeScale);
   const diameter = Math.min(Math.max(baseDiameter, 38), 54);
   const iconSize = diameter > 48 ? 19 : diameter > 42 ? 16 : 14;
 
-  // Zoom-Aware Level-of-Detail & Contextual Label Visibility:
-  // - Zoomed out (zoom < 0.65): Show only selected node or primary claim
-  // - Normal zoom (0.65 <= zoom <= 1.25):
-  //   * Selected state: show selected node + immediate 1-hop neighbours
-  //   * Default state: show important hubs (degree >= 3 or claim)
-  //   * Unselected state: hide unnecessary labels to prevent crowding
-  // - Zoomed in (zoom > 1.25): show all visible node titles
   let shouldRenderLabel = false;
   if (!isHovered && labelVisibility !== 'off') {
     if (labelVisibility === 'always') {
@@ -152,7 +143,6 @@ export const MemoryNode: React.FC<NodeProps> = ({ id, data, selected }) => {
     } else if (zoom > 1.25) {
       shouldRenderLabel = !isDimmed;
     } else {
-      // Normal zoom level
       if (hasActiveSelection) {
         shouldRenderLabel = isSelected || isDirectNeighbor;
       } else {
@@ -161,7 +151,6 @@ export const MemoryNode: React.FC<NodeProps> = ({ id, data, selected }) => {
     }
   }
 
-  // Small crisp icon inside circular core
   const renderIcon = () => {
     const iconColor = isSelected || isHighlighted ? '#ffffff' : theme.color;
     switch (nodeType) {
@@ -177,7 +166,9 @@ export const MemoryNode: React.FC<NodeProps> = ({ id, data, selected }) => {
         return data?.parentRunId ? (
           <GitBranch style={{ width: iconSize, height: iconSize, color: iconColor }} />
         ) : (
-          <Play style={{ width: iconSize, height: iconSize, color: iconColor, fill: 'currentColor' }} />
+          <Play
+            style={{ width: iconSize, height: iconSize, color: iconColor, fill: 'currentColor' }}
+          />
         );
       case 'result':
         return <CheckCircle2 style={{ width: iconSize, height: iconSize, color: iconColor }} />;
@@ -188,9 +179,11 @@ export const MemoryNode: React.FC<NodeProps> = ({ id, data, selected }) => {
 
   return (
     <div
-      className={`memory-node-wrapper relative flex items-center justify-center select-none cursor-pointer transition-opacity duration-200 ${
-        isDimmed ? 'opacity-20' : 'opacity-100'
-      } ${isSelected ? 'z-40' : isHovered ? 'z-40' : isHighlighted ? 'z-30' : 'z-20'}`}
+      className={cn(
+        'memory-node-wrapper relative flex items-center justify-center select-none cursor-pointer transition-opacity duration-200',
+        isDimmed ? 'opacity-20' : 'opacity-100',
+        isSelected || isHovered ? 'z-40' : isHighlighted ? 'z-30' : 'z-20',
+      )}
       onMouseEnter={() => {
         setIsHovered(true);
         if (typeof data?.onNodeHover === 'function') {
@@ -210,7 +203,7 @@ export const MemoryNode: React.FC<NodeProps> = ({ id, data, selected }) => {
         }
       }}
     >
-      {/* Invisible omni-directional center handles so filaments radiate 360° from circular core */}
+      {/* Invisible omni-directional center handles */}
       <Handle
         type="target"
         position={Position.Top}
@@ -222,10 +215,10 @@ export const MemoryNode: React.FC<NodeProps> = ({ id, data, selected }) => {
         className="!w-0 !h-0 !opacity-0 !border-none !bg-transparent !top-1/2 !left-1/2 !-translate-x-1/2 !-translate-y-1/2 !pointer-events-none"
       />
 
-      {/* Atmospheric Ambient Glow for Selected / Hub / Cluster Nodes (No physical size change) */}
+      {/* Atmospheric Ambient Glow */}
       {(isSelected || isHovered || (clusterHighlighting && !isDimmed)) && (
         <div
-          className="absolute rounded-full pointer-events-none transition-all duration-300"
+          className="absolute rounded-full pointer-events-none transition-opacity duration-300"
           style={{
             width: diameter + (clusterHighlighting ? 34 : 20),
             height: diameter + (clusterHighlighting ? 34 : 20),
@@ -248,9 +241,9 @@ export const MemoryNode: React.FC<NodeProps> = ({ id, data, selected }) => {
         />
       )}
 
-      {/* Subtle Restrained Outer Glow Halo Ring */}
+      {/* Restrained Outer Ring */}
       <div
-        className="absolute rounded-full pointer-events-none transition-all duration-200"
+        className="absolute rounded-full pointer-events-none transition-opacity duration-200"
         style={{
           width: diameter + (isSelected ? 10 : isHovered ? 8 : 4),
           height: diameter + (isSelected ? 10 : isHovered ? 8 : 4),
@@ -260,54 +253,56 @@ export const MemoryNode: React.FC<NodeProps> = ({ id, data, selected }) => {
         }}
       />
 
-      {/* Main Circular Node Core - 100% Solid Opaque Background (Terminates connecting lines cleanly) */}
+      {/* Main Circular Node Core */}
       <div
-        className="rounded-full flex items-center justify-center transition-all duration-150 shadow-lg relative z-10"
+        className="rounded-full flex items-center justify-center transition-transform duration-150 shadow-lg relative z-10"
         style={{
           width: diameter,
           height: diameter,
           backgroundColor: isSelected || isHighlighted ? theme.color : isDark ? '#08090b' : '#ffffff',
-          border: `2px solid ${isSelected
-            ? (isDark ? '#ffffff' : '#0f172a')
-            : isHovered
-              ? theme.hoverBorder
-              : theme.color
-            }`,
+          border: `2px solid ${
+            isSelected
+              ? isDark
+                ? '#ffffff'
+                : '#0f172a'
+              : isHovered
+                ? theme.hoverBorder
+                : theme.color
+          }`,
           boxShadow: isDark
             ? `inset 0 1px 2px rgba(255, 255, 255, 0.12), 0 3px 10px rgba(0, 0, 0, 0.85)`
             : `inset 0 1px 2px rgba(255, 255, 255, 0.9), 0 2px 8px rgba(0, 0, 0, 0.08)`,
         }}
       >
-        <div className="flex items-center justify-center">
-          {renderIcon()}
-        </div>
+        <div className="flex items-center justify-center">{renderIcon()}</div>
       </div>
 
-      {/* Collision-Aware Compact Label (Never renders across node circles) */}
+      {/* Collision-Aware Compact Label */}
       {shouldRenderLabel && (
         <div className="absolute pointer-events-none transition-opacity duration-200 text-center z-30 top-full mt-1.5 w-max max-w-32.5">
           <div
-            className={`px-2 py-0.5 font-mono text-2xs font-medium rounded-md backdrop-blur-md shadow-md border truncate leading-tight transition-colors ${
+            className={cn(
+              'px-2 py-0.5 font-mono text-2xs font-medium rounded-specimen backdrop-blur-md shadow-md border truncate leading-tight transition-colors',
               isSelected
                 ? 'bg-card border-brand text-brand font-bold ring-1 ring-brand/40'
-                : 'bg-card/95 border-border text-secondary-foreground'
-            }`}
+                : 'bg-card/95 border-border text-secondary-foreground',
+            )}
           >
             {title}
           </div>
         </div>
       )}
 
-      {/* Unified Tooltip on Direct Hover (Reveals complete title & connection metadata) */}
+      {/* Unified Tooltip on Direct Hover */}
       {isHovered && (
         <div className="absolute bottom-full mb-2.5 left-1/2 -translate-x-1/2 z-50 pointer-events-none whitespace-nowrap w-max animate-fade-in">
           <div
-            className="flex flex-col gap-1 px-2.5 py-1.5 border shadow-2xl backdrop-blur-xl rounded-xl bg-popover/95 border-border text-popover-foreground"
+            className="flex flex-col gap-1 px-2.5 py-1.5 border shadow-2xl backdrop-blur-xl rounded-specimen bg-popover/95 border-border text-popover-foreground"
             style={{ borderLeft: `3px solid ${theme.color}` }}
           >
             <div className="flex items-center gap-2">
               <span
-                className="w-1.5 h-1.5 rounded-full"
+                className="w-1.5 h-1.5 rounded-specimen"
                 style={{ backgroundColor: theme.color, boxShadow: `0 0 6px ${theme.color}` }}
               />
               <span
@@ -328,15 +323,16 @@ export const MemoryNode: React.FC<NodeProps> = ({ id, data, selected }) => {
                 {nodeTags.map((t) => (
                   <span
                     key={t.label}
-                    className={`px-1.5 py-0.5 rounded-sm text-2xs font-mono ${
+                    className={cn(
+                      'px-1.5 py-0.5 rounded-specimen text-2xs font-mono',
                       t.category === 'topic'
                         ? 'border border-indigo-500/40 bg-indigo-500/15 text-indigo-400'
                         : t.category === 'importance'
-                        ? ['p0', 'critical', 'high', 'p1'].includes(t.label.toLowerCase())
-                          ? 'border border-red-500/40 bg-red-500/15 text-red-400 font-bold'
-                          : 'border border-amber-500/40 bg-amber-500/15 text-amber-400 font-bold'
-                        : 'border border-emerald-500/40 bg-emerald-500/15 text-emerald-400'
-                    }`}
+                          ? ['p0', 'critical', 'high', 'p1'].includes(t.label.toLowerCase())
+                            ? 'border border-red-500/40 bg-red-500/15 text-red-400 font-bold'
+                            : 'border border-amber-500/40 bg-amber-500/15 text-amber-400 font-bold'
+                          : 'border border-emerald-500/40 bg-emerald-500/15 text-emerald-400',
+                    )}
                   >
                     #{t.label}
                   </span>

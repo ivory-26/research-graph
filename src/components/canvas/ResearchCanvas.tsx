@@ -35,6 +35,7 @@ import {
 } from '../../utils/graphClient';
 import type { WorkspaceNode, WorkspaceEdge } from '../../data/demoWorkspace';
 import { useTheme } from '../../context/ThemeContext';
+import { cn } from '../../lib/utils';
 import {
   Search,
   Grid,
@@ -54,7 +55,7 @@ import {
 export type VisualizationMode = 'cards' | 'memory';
 
 // Documented canvas framing (docs/05-plan.md): minZoom 0.2, maxZoom 2.4.
-const FIT_PADDING = { cards: '8%', memory: '12%' } as const;
+const FIT_PADDING = { cards: '10%', memory: '18%' } as const;
 
 interface ResearchCanvasProps {
   initialNodes: WorkspaceNode[];
@@ -104,7 +105,6 @@ function CanvasInner({
     };
   }, [getViewportCenterRef, screenToFlowPosition]);
 
-  // Active visualization mode: 'cards' (Structured pipeline) or 'memory' (Organic force-directed graph)
   const [viewMode, setViewMode] = useState<VisualizationMode>('cards');
 
   useEffect(() => {
@@ -117,7 +117,6 @@ function CanvasInner({
     }
   }, []);
 
-  // Filter state for nodes
   const [activeFilter, setActiveFilter] = useState<string>('all');
   const [selectedTopicTag, setSelectedTopicTag] = useState<string | null>(null);
   const [gridVariant, setGridVariant] = useState<BackgroundVariant>(BackgroundVariant.Dots);
@@ -126,7 +125,6 @@ function CanvasInner({
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
 
-  // Available topic tags across loaded nodes
   const availableTopicTags = useMemo(() => {
     const topics = new Set<string>();
     initialNodes.forEach((n) => {
@@ -152,10 +150,8 @@ function CanvasInner({
     }
   };
 
-  // Hover state for organic network focus
   const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
 
-  // Force simulation settings
   const [settings, setSettings] = useState<MemoryGraphSettings>({
     repulsion: 3400,
     linkDistance: 195,
@@ -178,7 +174,6 @@ function CanvasInner({
     }, 60);
   };
 
-  // Node counts for Memory Graph toolbar
   const nodeCounts = useMemo(() => {
     const counts = {
       all: initialNodes.length,
@@ -196,7 +191,6 @@ function CanvasInner({
     return counts;
   }, [initialNodes]);
 
-  // Compute organic force-directed layout
   const forceLayout = useMemo(() => {
     return computeForceLayout(
       initialNodes.map((n) => ({
@@ -213,29 +207,20 @@ function CanvasInner({
         repulsion: settings.repulsion,
         linkDistance: settings.linkDistance,
         collisionPadding: 86,
-      }
+      },
     );
   }, [initialNodes, initialEdges, settings.repulsion, settings.linkDistance, simulationSeed]);
 
-  // References for tracking layout inputs, rendered positions, and manual user drags
   const userDraggedNodeIdsRef = useRef<Set<string>>(new Set());
   const nodesRef = useRef<Node[]>([]);
   const [persistedPositions, setPersistedPositions] = useState<PositionMap>({});
 
-  // Load persisted node coordinates on the client after mount / viewMode / workspace switch (SSR-safe).
-  // Keep userDraggedNodeIdsRef clear here so the synchronizer applies the restored coordinates
-  // from `persistedPositions` instead of holding onto pre-load computed positions.
   useEffect(() => {
     const loaded = loadPersistedPositions(viewMode, undefined, workspaceId);
     userDraggedNodeIdsRef.current.clear();
     setPersistedPositions(loaded);
   }, [viewMode, workspaceId]);
 
-  // React Flow's `fitView` prop only frames the first mount, and a database graph mounts empty
-  // while its request is pending. Re-frame once when a workspace's graph first arrives, using the
-  // documented padding. Keyed by workspace + node count so filters, selection, drags and same-shape
-  // refetches never move the camera. The padding is read through a ref so a view-mode change during
-  // the settle delay cannot cancel a scheduled fit.
   const viewModeRef = useRef(viewMode);
   useEffect(() => {
     viewModeRef.current = viewMode;
@@ -256,7 +241,6 @@ function CanvasInner({
     return () => clearTimeout(timer);
   }, [initialNodes.length, workspaceId, fitView]);
 
-  // Double-click focus on node and immediate neighborhood (centred on actually rendered position)
   const handleNodeDoubleClick = useCallback(
     (nodeId: string) => {
       const renderedNode = nodesRef.current.find((n) => n.id === nodeId);
@@ -271,7 +255,7 @@ function CanvasInner({
         onSelectNode(nodeId);
       }
     },
-    [viewMode, forceLayout, initialNodes, setCenter, onSelectNode]
+    [viewMode, forceLayout, initialNodes, setCenter, onSelectNode],
   );
 
   const handleResetLayout = useCallback(() => {
@@ -301,19 +285,17 @@ function CanvasInner({
       result: viewMode === 'memory' ? MemoryNode : ResultNode,
       note: viewMode === 'memory' ? MemoryNode : NoteNode,
     }),
-    [viewMode]
+    [viewMode],
   );
 
   const edgeTypes = useMemo(
     () => ({
       customEvidenceEdge: CustomEvidenceEdge,
     }),
-    []
+    [],
   );
 
-  // Dynamic Lineage & Active Connections (Targeted 1-hop on hover, full BFS on explicit selection)
   const { connectedNodeIds, connectedEdgeIds } = useMemo(() => {
-    // Priority: hover preview takes temporary precedence if present, otherwise selected node
     const isHovering = Boolean(hoveredNodeId);
     const activeId = hoveredNodeId || selectedNodeId;
     if (!activeId) {
@@ -326,7 +308,6 @@ function CanvasInner({
     const nodeSet = new Set<string>([activeId]);
     const edgeSet = new Set<string>();
 
-    // Direct 1-hop connections (incident edges and adjacent nodes)
     for (const e of initialEdges) {
       if (e.source === activeId || e.target === activeId) {
         edgeSet.add(e.id);
@@ -335,10 +316,7 @@ function CanvasInner({
       }
     }
 
-    // On hover preview: keep focus strictly to 1-hop neighborhood to prevent visual clutter and name crowding!
-    // On explicit node click/selection: traverse full multi-hop lineage for end-to-end evidence audit
     if (!isHovering && selectedNodeId) {
-      // Upstream traversal
       let queue = [activeId];
       while (queue.length > 0) {
         const current = queue.shift()!;
@@ -353,7 +331,6 @@ function CanvasInner({
         }
       }
 
-      // Downstream traversal
       queue = [activeId];
       while (queue.length > 0) {
         const current = queue.shift()!;
@@ -374,7 +351,6 @@ function CanvasInner({
 
   const hasLineage = connectedNodeIds.size > 0;
 
-  // Direct 1-hop neighbours for the selected node (for selective label display & highlighting)
   const directNeighborIds = useMemo(() => {
     if (!selectedNodeId) return new Set<string>();
     const neighbors = new Set<string>();
@@ -385,7 +361,6 @@ function CanvasInner({
     return neighbors;
   }, [selectedNodeId, initialEdges]);
 
-  // Transform workspace nodes to ReactFlow nodes
   const rfNodes: Node[] = useMemo(() => {
     return initialNodes.map((n) => {
       let isCategoryDimmed = false;
@@ -408,7 +383,6 @@ function CanvasInner({
       const isDimmed = isCategoryDimmed || isTopicDimmed || (hasLineage && !isLineageNode);
       const isHighlighted = (hasLineage ? isLineageNode : false) || isTopicHighlighted;
 
-      // Position: persisted user drag coordinates (per viewMode & workspace), organic force-directed position, or cards pipeline position
       const fallbackPosition =
         viewMode === 'memory'
           ? forceLayout.positions[n.id] || { x: n.position.x - 450, y: n.position.y - 200 }
@@ -456,7 +430,6 @@ function CanvasInner({
     handleNodeDoubleClick,
   ]);
 
-  // Transform workspace edges to ReactFlow edges
   const rfEdges: Edge[] = useMemo(() => {
     return initialEdges.map((e) => {
       const isLineageEdge = hasLineage ? connectedEdgeIds.has(e.id) : false;
@@ -503,12 +476,10 @@ function CanvasInner({
   const [nodes, setNodes, onNodesChange] = useNodesState(rfNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(rfEdges);
 
-  // Keep nodesRef in sync for coordinate center lookups
   useEffect(() => {
     nodesRef.current = nodes;
   }, [nodes]);
 
-  // Track layout signature: recomputed layout applies when signature changes or node wasn't manually dragged
   const layoutSignature = `${viewMode}:${simulationSeed}:${settings.repulsion}:${settings.linkDistance}`;
   const prevLayoutSignatureRef = useRef(layoutSignature);
 
@@ -523,10 +494,9 @@ function CanvasInner({
       }
       onNodesChange(changes);
     },
-    [onNodesChange]
+    [onNodesChange],
   );
 
-  // Synchronize state when nodes, viewMode, filters, or forceLayout change
   useEffect(() => {
     const signatureChanged = prevLayoutSignatureRef.current !== layoutSignature;
     if (signatureChanged) {
@@ -551,7 +521,6 @@ function CanvasInner({
     setEdges(rfEdges);
   }, [rfEdges, setEdges]);
 
-  // Refit the viewport smoothly when the right-hand inspector panel opens or closes so right-edge nodes stay unclipped.
   useEffect(() => {
     const timer = window.setTimeout(() => {
       fitView({ padding: FIT_PADDING[viewMode], duration: 240 });
@@ -559,7 +528,6 @@ function CanvasInner({
     return () => window.clearTimeout(timer);
   }, [selectedNodeId, selectedEdgeId, viewMode, fitView]);
 
-  // Click on node selects it and opens Contextual Inspector
   const handleNodeClick = useCallback(
     (_: any, node: Node) => {
       if (selectedNodeId === node.id) {
@@ -568,14 +536,14 @@ function CanvasInner({
         onSelectNode(node.id);
       }
     },
-    [selectedNodeId, onSelectNode]
+    [selectedNodeId, onSelectNode],
   );
 
   const handleEdgeClick = useCallback(
     (_: any, edge: Edge) => {
       onSelectEdge(edge.id);
     },
-    [onSelectEdge]
+    [onSelectEdge],
   );
 
   const handlePaneClick = useCallback(() => {
@@ -584,7 +552,6 @@ function CanvasInner({
     }
   }, [selectedNodeId, onSelectNode]);
 
-  // Search filtering
   const matchingNodes = useMemo(() => {
     if (!searchQuery.trim()) return [];
     const q = searchQuery.toLowerCase();
@@ -592,7 +559,7 @@ function CanvasInner({
       (n) =>
         n.title.toLowerCase().includes(q) ||
         (n.data.text && String(n.data.text).toLowerCase().includes(q)) ||
-        (n.data.sublabel && String(n.data.sublabel).toLowerCase().includes(q))
+        (n.data.sublabel && String(n.data.sublabel).toLowerCase().includes(q)),
     );
   }, [searchQuery, initialNodes]);
 
@@ -651,13 +618,12 @@ function CanvasInner({
       >
         <Background variant={gridVariant} gap={22} size={1} color={gridDotColor} />
 
-        {/* Explicit pending state: a UUID workspace never paints the fixture while loading */}
         {isLoading && (
           <Panel position="top-center" className="pointer-events-none m-3">
             <div
               role="status"
               aria-live="polite"
-              className="flex items-center gap-2 rounded-xl border border-border bg-card/95 px-3.5 py-2 font-mono text-xs text-muted-foreground shadow-xl backdrop-blur-md"
+              className="flex items-center gap-2 rounded-specimen border border-border bg-card/95 px-3.5 py-2 font-mono text-xs text-muted-foreground shadow-xl backdrop-blur-md"
             >
               <Loader2 className="size-3.5 animate-spin text-brand" />
               <span>Loading workspace graph from database…</span>
@@ -665,15 +631,15 @@ function CanvasInner({
           </Panel>
         )}
 
-        {/* Unified Top Bar: Search, Focus & Toolbar */}
+        {/* Unified Top Bar: Search, Focus & Machined Toolbars */}
         <Panel
           position="top-left"
           className="m-3 left-0 right-0 flex flex-wrap items-start justify-between pointer-events-none gap-2"
         >
-          {/* Left: Quick Search Dock & Lineage Badge */}
+          {/* Left: Quick Search Dock & Lineage Stamp */}
           <div className="flex flex-wrap items-center gap-2 pointer-events-auto min-w-0 max-w-full">
             <div className="relative">
-              <div className="flex items-center gap-2 rounded-xl border border-border bg-card/95 px-3 py-1.5 shadow-xl backdrop-blur-md">
+              <div className="flex items-center gap-2 rounded-machined border border-border bg-card/95 px-3 py-1.5 shadow-xl backdrop-blur-md">
                 <Search className="size-3.5 text-muted-foreground" />
                 <input
                   id="canvas-node-search"
@@ -704,28 +670,30 @@ function CanvasInner({
               </div>
 
               {isSearchOpen && matchingNodes.length > 0 && (
-                <div className="absolute left-0 top-11 z-50 w-72 rounded-xl border border-border bg-popover p-1.5 shadow-2xl backdrop-blur-xl animate-fade-in space-y-1">
-                  <div className="px-2 py-1 text-xs font-mono uppercase tracking-wider text-muted-foreground">
+                <div className="absolute left-0 top-10 z-50 w-72 rounded-specimen border border-border bg-popover p-1 shadow-2xl backdrop-blur-xl animate-fade-in divide-y divide-border">
+                  <div className="px-2.5 py-1.5 text-xs font-mono uppercase tracking-wider text-muted-foreground">
                     Matching Nodes
                   </div>
-                  {matchingNodes.map((n) => (
-                    <div
-                      key={n.id}
-                      onClick={() => handleJumpToNode(n)}
-                      className="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs text-foreground hover:bg-surface-hover cursor-pointer transition-colors"
-                    >
-                      <div className="truncate font-medium">{n.title}</div>
-                      <span className="font-mono text-xs uppercase text-muted-foreground ml-2 shrink-0">
-                        {n.type}
-                      </span>
-                    </div>
-                  ))}
+                  <div className="py-0.5">
+                    {matchingNodes.map((n) => (
+                      <div
+                        key={n.id}
+                        onClick={() => handleJumpToNode(n)}
+                        className="flex items-center justify-between rounded-specimen px-2.5 py-1.5 text-xs text-foreground hover:bg-surface-hover cursor-pointer transition-colors"
+                      >
+                        <div className="truncate font-medium">{n.title}</div>
+                        <span className="font-mono text-xs uppercase text-muted-foreground ml-2 shrink-0">
+                          {n.type}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>
 
             {hasLineage && (
-              <div className="flex items-center gap-1.5 rounded-xl border border-brand/60 bg-brand-muted px-2.5 py-1.5 text-xs font-mono text-brand shadow-xl backdrop-blur-md animate-fade-in truncate max-w-56">
+              <div className="flex items-center gap-1.5 rounded-machined border border-brand/60 bg-brand-muted px-2.5 py-1.5 text-xs font-mono text-brand shadow-xl backdrop-blur-md animate-fade-in truncate max-w-56">
                 <Zap className="size-3.5 text-brand shrink-0" />
                 <span className="truncate">
                   Focus: <strong className="text-foreground">{selectedNodeTitle}</strong>
@@ -736,7 +704,7 @@ function CanvasInner({
                     onSelectNode(null);
                     setHoveredNodeId(null);
                   }}
-                  className="ml-1 rounded-md p-0.5 hover:bg-brand/20 text-brand shrink-0 cursor-pointer"
+                  className="ml-1 rounded-specimen p-0.5 hover:bg-brand/20 text-brand shrink-0 cursor-pointer"
                   title="Clear focus"
                 >
                   <X className="size-3" />
@@ -747,15 +715,16 @@ function CanvasInner({
 
           {/* Right: View Mode Switcher & Exploration Toolbar */}
           <div className="flex min-w-0 max-w-full flex-wrap items-center justify-end gap-1.5 pointer-events-auto">
-            <div className="flex items-center gap-0.5 rounded-xl border border-border bg-card/95 p-1 shadow-xl backdrop-blur-md">
+            <div className="flex items-center rounded-machined border border-border bg-card/95 divide-x divide-border overflow-hidden shadow-xl backdrop-blur-md">
               <button
                 type="button"
                 onClick={() => handleToggleViewMode('cards')}
-                className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-mono tracking-wider transition-colors cursor-pointer ${
+                className={cn(
+                  'flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-mono tracking-wider transition-colors cursor-pointer',
                   viewMode === 'cards'
-                    ? 'bg-foreground text-background font-bold shadow-xs'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
+                    ? 'bg-foreground text-background font-bold'
+                    : 'text-muted-foreground hover:text-foreground hover:bg-surface-hover',
+                )}
                 title="Structured Cards Pipeline View"
               >
                 <LayoutGrid className="size-3" />
@@ -764,11 +733,12 @@ function CanvasInner({
               <button
                 type="button"
                 onClick={() => handleToggleViewMode('memory')}
-                className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-mono tracking-wider transition-colors cursor-pointer ${
+                className={cn(
+                  'flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-mono tracking-wider transition-colors cursor-pointer',
                   viewMode === 'memory'
-                    ? 'bg-primary text-primary-foreground font-bold shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
+                    ? 'bg-primary text-primary-foreground font-bold'
+                    : 'text-muted-foreground hover:text-foreground hover:bg-surface-hover',
+                )}
                 title="Organic Force-Directed Memory Graph"
               >
                 <Share2 className="size-3" />
@@ -791,70 +761,76 @@ function CanvasInner({
               />
             ) : (
               <>
-                <div className="flex max-w-full flex-wrap items-center justify-end gap-1 rounded-xl border border-border bg-card/95 p-1 shadow-xl backdrop-blur-md">
+                <div className="flex max-w-full flex-wrap items-center justify-end rounded-machined border border-border bg-card/95 divide-x divide-border overflow-hidden shadow-xl backdrop-blur-md">
                   <button
                     type="button"
                     onClick={() => setActiveFilter('all')}
-                    className={`rounded-lg px-2.5 py-1 text-xs font-mono uppercase tracking-wider transition-colors cursor-pointer ${
+                    className={cn(
+                      'px-2.5 py-1.5 text-xs font-mono uppercase tracking-wider transition-colors cursor-pointer',
                       activeFilter === 'all'
                         ? 'bg-foreground text-background font-bold'
-                        : 'text-muted-foreground hover:text-foreground'
-                    }`}
+                        : 'text-muted-foreground hover:text-foreground hover:bg-surface-hover',
+                    )}
                   >
                     All
                   </button>
                   <button
                     type="button"
                     onClick={() => setActiveFilter('sources')}
-                    className={`rounded-lg px-2.5 py-1 text-xs font-mono uppercase tracking-wider transition-colors cursor-pointer ${
+                    className={cn(
+                      'px-2.5 py-1.5 text-xs font-mono uppercase tracking-wider transition-colors cursor-pointer',
                       activeFilter === 'sources'
                         ? 'bg-foreground text-background font-bold'
-                        : 'text-muted-foreground hover:text-foreground'
-                    }`}
+                        : 'text-muted-foreground hover:text-foreground hover:bg-surface-hover',
+                    )}
                   >
                     Sources
                   </button>
                   <button
                     type="button"
                     onClick={() => setActiveFilter('claims')}
-                    className={`rounded-lg px-2.5 py-1 text-xs font-mono uppercase tracking-wider transition-colors cursor-pointer ${
+                    className={cn(
+                      'px-2.5 py-1.5 text-xs font-mono uppercase tracking-wider transition-colors cursor-pointer',
                       activeFilter === 'claims'
                         ? 'bg-primary text-primary-foreground font-bold'
-                        : 'text-muted-foreground hover:text-foreground'
-                    }`}
+                        : 'text-muted-foreground hover:text-foreground hover:bg-surface-hover',
+                    )}
                   >
                     Claims
                   </button>
                   <button
                     type="button"
                     onClick={() => setActiveFilter('methods')}
-                    className={`rounded-lg px-2.5 py-1 text-xs font-mono uppercase tracking-wider transition-colors cursor-pointer ${
+                    className={cn(
+                      'px-2.5 py-1.5 text-xs font-mono uppercase tracking-wider transition-colors cursor-pointer',
                       activeFilter === 'methods'
                         ? 'bg-foreground text-background font-bold'
-                        : 'text-muted-foreground hover:text-foreground'
-                    }`}
+                        : 'text-muted-foreground hover:text-foreground hover:bg-surface-hover',
+                    )}
                   >
                     Methods
                   </button>
                   <button
                     type="button"
                     onClick={() => setActiveFilter('runs')}
-                    className={`rounded-lg px-2.5 py-1 text-xs font-mono uppercase tracking-wider transition-colors cursor-pointer ${
+                    className={cn(
+                      'px-2.5 py-1.5 text-xs font-mono uppercase tracking-wider transition-colors cursor-pointer',
                       activeFilter === 'runs'
                         ? 'bg-foreground text-background font-bold'
-                        : 'text-muted-foreground hover:text-foreground'
-                    }`}
+                        : 'text-muted-foreground hover:text-foreground hover:bg-surface-hover',
+                    )}
                   >
                     Runs
                   </button>
                   <button
                     type="button"
                     onClick={() => setActiveFilter('notes')}
-                    className={`rounded-lg px-2.5 py-1 text-xs font-mono uppercase tracking-wider transition-colors cursor-pointer ${
+                    className={cn(
+                      'px-2.5 py-1.5 text-xs font-mono uppercase tracking-wider transition-colors cursor-pointer',
                       activeFilter === 'notes'
                         ? 'bg-status-warn text-primary-foreground font-bold'
-                        : 'text-muted-foreground hover:text-foreground'
-                    }`}
+                        : 'text-muted-foreground hover:text-foreground hover:bg-surface-hover',
+                    )}
                   >
                     Notes
                   </button>
@@ -868,7 +844,7 @@ function CanvasInner({
                       setGridVariant(BackgroundVariant.Cross);
                     else setGridVariant(BackgroundVariant.Dots);
                   }}
-                  className="flex items-center gap-1 rounded-xl border border-border bg-card/95 px-2.5 py-1.5 text-xs text-muted-foreground shadow-xl backdrop-blur-md hover:text-foreground transition-colors cursor-pointer"
+                  className="flex items-center gap-1 rounded-machined border border-border bg-card/95 px-2.5 py-1.5 text-xs text-muted-foreground shadow-xl backdrop-blur-md hover:text-foreground transition-colors cursor-pointer"
                   title="Toggle Grid Type"
                 >
                   <Grid className="size-3.5" />
@@ -886,9 +862,10 @@ function CanvasInner({
             <button
               type="button"
               onClick={() => setShowMinimap(!showMinimap)}
-              className={`flex items-center gap-1 rounded-xl border border-border bg-card/95 px-2.5 py-1.5 text-xs transition-colors shadow-xl backdrop-blur-md cursor-pointer ${
-                showMinimap ? 'text-brand' : 'text-muted-foreground hover:text-foreground'
-              }`}
+              className={cn(
+                'flex items-center gap-1 rounded-machined border border-border bg-card/95 px-2.5 py-1.5 text-xs transition-colors shadow-xl backdrop-blur-md cursor-pointer',
+                showMinimap ? 'text-brand' : 'text-muted-foreground hover:text-foreground',
+              )}
               title="Toggle Map"
               aria-label="Toggle Minimap"
             >
@@ -896,7 +873,7 @@ function CanvasInner({
             </button>
 
             {availableTopicTags.length > 0 && (
-              <div className="flex items-center gap-1.5 rounded-xl border border-brand/35 bg-card/95 px-2.5 py-1 text-xs shadow-xl backdrop-blur-md">
+              <div className="flex items-center gap-1.5 rounded-machined border border-brand/35 bg-card/95 px-2.5 py-1.5 text-xs shadow-xl backdrop-blur-md">
                 <Tag className="size-3 text-brand" />
                 <span className="font-mono text-xs text-brand uppercase font-semibold">Topic:</span>
                 <select
@@ -931,7 +908,7 @@ function CanvasInner({
               <button
                 type="button"
                 onClick={handleOpenNoteComposer}
-                className="flex items-center gap-1.5 rounded-xl border border-status-warn/50 bg-status-warn/10 px-3 py-1.5 text-xs text-status-warn font-mono uppercase font-bold shadow-xl backdrop-blur-md hover:bg-status-warn hover:text-primary-foreground transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 rounded-machined border border-status-warn/50 bg-status-warn/10 px-3 py-1.5 text-xs text-status-warn font-mono uppercase font-bold shadow-xl backdrop-blur-md hover:bg-status-warn hover:text-primary-foreground transition-colors cursor-pointer"
                 title="Add Auditor Note"
               >
                 <StickyNote className="size-3.5" />
@@ -941,27 +918,8 @@ function CanvasInner({
           </div>
         </Panel>
 
-        {/* Bottom-center Constellation Status Overlay (wide viewports only so Controls & MiniMap never collide) */}
-        {viewMode === 'memory' && !isLoading && (
-          <Panel
-            position="bottom-center"
-            className="m-3 hidden 2xl:block select-none pointer-events-none animate-fade-in"
-          >
-            <div className="space-y-1 font-mono text-xs backdrop-blur-md bg-card/90 rounded-xl border border-border px-3.5 py-2.5 shadow-2xl">
-              <div className="flex items-center gap-2 text-brand font-semibold tracking-wide">
-                <span className="inline-block size-2 rounded-full bg-brand animate-pulse" />
-                <span>
-                  Memory Network: {initialNodes.length} nodes · {initialEdges.length} edges
-                </span>
-              </div>
-              <div className="text-xs text-muted-foreground truncate max-w-xs md:max-w-md">
-                Mode: Force-directed clustering · Click node to inspect · Double-click to zoom
-              </div>
-            </div>
-          </Panel>
-        )}
+        {/* Bottom controls remain uncluttered across all laptop and desktop widths */}
 
-        {/* Controls Dock */}
         <Controls showInteractive={false}>
           <ControlButton
             onClick={() => setIsLocked(!isLocked)}
@@ -977,7 +935,6 @@ function CanvasInner({
           </ControlButton>
         </Controls>
 
-        {/* Minimap */}
         {showMinimap && (
           <MiniMap
             className="hidden md:block"

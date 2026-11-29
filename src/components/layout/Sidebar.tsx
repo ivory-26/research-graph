@@ -1,4 +1,4 @@
-import type { ElementType } from 'react';
+import { useId, useState, type ElementType } from 'react';
 import {
   LayoutDashboard,
   Network,
@@ -13,6 +13,7 @@ import {
   PanelLeftOpen,
   X,
 } from 'lucide-react';
+import { LayoutGroup, motion, useReducedMotion } from 'motion/react';
 import { cn } from '../../lib/utils';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
@@ -85,8 +86,16 @@ function SidebarContent({
   isMobile = false,
 }: SidebarProps & { isMobile?: boolean }) {
   const collapsed = !isMobile && Boolean(isCollapsed);
+  const shouldReduceMotion = useReducedMotion();
+  const layoutGroupId = useId();
+  const [hoveredPage, setHoveredPage] = useState<PageId | null>(null);
+
   const workspaceItems = NAV_ITEMS.filter((item) => item.group === 'workspace');
   const verifyItems = NAV_ITEMS.filter((item) => item.group === 'verify');
+
+  const indicatorTransition = shouldReduceMotion
+    ? { duration: 0 }
+    : { type: 'spring' as const, stiffness: 420, damping: 34 };
 
   const handleSelect = (page: PageId) => {
     onNavigate(page);
@@ -98,6 +107,7 @@ function SidebarContent({
   const renderNavItem = (item: NavItem) => {
     const Icon = item.icon;
     const isActive = currentPage === item.id;
+    const isHovered = hoveredPage === item.id;
     const countLabel = showFixtureCounts ? item.fixtureBadge : undefined;
 
     const buttonNode = (
@@ -105,33 +115,52 @@ function SidebarContent({
         key={item.id}
         type="button"
         onClick={() => handleSelect(item.id)}
+        onMouseEnter={() => setHoveredPage(item.id)}
         aria-label={item.label}
         aria-current={isActive ? 'page' : undefined}
         className={cn(
-          'group relative flex w-full items-center gap-3 rounded-lg text-sm font-medium transition-colors duration-150 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          'group relative flex w-full items-center gap-3 rounded-machined text-sm font-medium transition-colors duration-150 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring',
           collapsed ? 'justify-center px-0 py-2.5' : 'px-3 py-2',
           isActive
-            ? 'bg-sidebar-accent text-sidebar-accent-foreground'
-            : 'text-muted-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-foreground'
+            ? 'text-sidebar-accent-foreground'
+            : 'text-muted-foreground hover:text-sidebar-foreground'
         )}
       >
-        {isActive && (
-          <span
+        {isHovered && !isActive && (
+          <motion.span
+            layoutId="sidebar-nav-hover"
             aria-hidden="true"
-            className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-brand"
+            transition={indicatorTransition}
+            className="pointer-events-none absolute inset-0 rounded-machined bg-sidebar-accent/70"
+          />
+        )}
+        {isActive && (
+          <motion.span
+            layoutId="sidebar-nav-active"
+            aria-hidden="true"
+            transition={indicatorTransition}
+            className="pointer-events-none absolute inset-0 rounded-machined border border-sidebar-border bg-sidebar-accent"
+          />
+        )}
+        {isActive && (
+          <motion.span
+            layoutId="sidebar-nav-bar"
+            aria-hidden="true"
+            transition={indicatorTransition}
+            className="pointer-events-none absolute left-0 top-1.5 bottom-1.5 z-10 w-0.5 bg-brand"
           />
         )}
         <Icon
           className={cn(
-            'size-4 shrink-0 transition-colors duration-150',
+            'relative z-10 size-4 shrink-0 transition-colors duration-150',
             isActive ? 'text-brand' : 'text-muted-foreground group-hover:text-foreground'
           )}
         />
         {!collapsed && (
-          <span className="truncate flex-1 text-left">{item.label}</span>
+          <span className="relative z-10 truncate flex-1 text-left">{item.label}</span>
         )}
         {!collapsed && countLabel && (
-          <Badge variant="secondary" className="ml-auto">
+          <Badge variant="secondary" className="relative z-10 ml-auto">
             {countLabel}
           </Badge>
         )}
@@ -161,24 +190,25 @@ function SidebarContent({
       <div
         className={cn(
           'flex h-14 items-center border-b border-sidebar-border shrink-0',
-          collapsed ? 'justify-center px-2' : 'justify-between px-4'
+          collapsed ? 'justify-center px-2' : 'justify-between px-3.5'
         )}
       >
         <button
           type="button"
           onClick={() => handleSelect('overview')}
+          aria-label="ResearchGraph Overview"
           className={cn(
-            'flex items-center gap-2.5 text-left cursor-pointer focus-visible:ring-2 focus-visible:ring-ring rounded-md outline-none',
+            'flex items-center gap-2.5 text-left cursor-pointer focus-visible:ring-2 focus-visible:ring-ring rounded-machined outline-none',
             collapsed && 'justify-center'
           )}
           title="ResearchGraph Overview"
         >
-          <div className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-brand/35 bg-brand-muted text-brand">
+          <div className="flex size-8 shrink-0 items-center justify-center rounded-machined border border-brand/35 bg-brand-muted text-brand">
             <Network className="size-4" />
           </div>
           {!collapsed && (
             <div className="min-w-0 leading-tight">
-              <div className="text-xs font-bold tracking-wider uppercase text-foreground truncate">
+              <div className="font-serif text-sm font-semibold tracking-tight text-foreground truncate">
                 ResearchGraph
               </div>
               <div className="text-xs font-mono text-muted-foreground truncate">
@@ -220,28 +250,34 @@ function SidebarContent({
       </div>
 
       {/* Navigation Sections */}
-      <nav aria-label="Workspace navigation" className="flex-1 overflow-y-auto px-2.5 py-3 space-y-5">
-        <div className="space-y-1">
-          {!collapsed && (
-            <div className="px-3 pb-1 text-xs font-mono uppercase tracking-wider text-dim">
-              Workspace
-            </div>
-          )}
-          {workspaceItems.map(renderNavItem)}
-        </div>
+      <LayoutGroup id={layoutGroupId}>
+        <nav
+          aria-label="Workspace navigation"
+          onMouseLeave={() => setHoveredPage(null)}
+          className="flex-1 overflow-y-auto px-2 py-3 space-y-4"
+        >
+          <div className="space-y-1">
+            {!collapsed && (
+              <div className="px-3 pb-1 text-xs font-mono uppercase tracking-wider text-dim">
+                Workspace
+              </div>
+            )}
+            {workspaceItems.map(renderNavItem)}
+          </div>
 
-        <div className="space-y-1 border-t border-sidebar-border pt-4">
-          {!collapsed && (
-            <div className="px-3 pb-1 text-xs font-mono uppercase tracking-wider text-dim">
-              Verification
-            </div>
-          )}
-          {verifyItems.map(renderNavItem)}
-        </div>
-      </nav>
+          <div className="space-y-1 border-t border-sidebar-border pt-3.5">
+            {!collapsed && (
+              <div className="px-3 pb-1 text-xs font-mono uppercase tracking-wider text-dim">
+                Verification
+              </div>
+            )}
+            {verifyItems.map(renderNavItem)}
+          </div>
+        </nav>
+      </LayoutGroup>
 
-      {/* Bottom Status & Expand Control */}
-      <div className="border-t border-sidebar-border p-2.5 shrink-0">
+      {/* Bottom Specimen Status & Expand Control */}
+      <div className="border-t border-sidebar-border p-2 shrink-0">
         {collapsed && onToggleCollapse ? (
           <div className="flex justify-center">
             <Tooltip>
@@ -260,12 +296,19 @@ function SidebarContent({
             </Tooltip>
           </div>
         ) : (
-          <div className="flex items-center justify-between rounded-lg border border-sidebar-border bg-card px-3 py-2 text-xs">
-            <span className="font-mono text-muted-foreground">
-              {showFixtureCounts ? 'Fixture Demo' : 'Live DB'}
+          <div className="flex items-center justify-between rounded-specimen border border-sidebar-border bg-card px-2.5 py-2 text-xs font-mono">
+            <span className="flex items-center gap-2 text-muted-foreground tabular-nums">
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'size-1.5 shrink-0 rounded-specimen',
+                  showFixtureCounts ? 'bg-brand' : 'bg-status-ok'
+                )}
+              />
+              <span>{showFixtureCounts ? 'Fixture Demo' : 'Live DB'}</span>
             </span>
             {!isMobile && (
-              <kbd className="rounded border border-border bg-secondary px-1.5 py-0.5 font-mono text-xs text-muted-foreground">
+              <kbd className="rounded-specimen border border-border bg-secondary px-1.5 py-0.5 font-mono text-xs text-muted-foreground">
                 ⌘B
               </kbd>
             )}
@@ -284,8 +327,8 @@ export function Sidebar(props: SidebarProps) {
       {/* Desktop Rail / Sidebar */}
       <aside
         className={cn(
-          'hidden md:flex shrink-0 flex-col border-r border-sidebar-border bg-sidebar z-30',
-          isCollapsed ? 'w-16' : 'w-60'
+          'hidden md:flex shrink-0 flex-col border-r border-sidebar-border bg-sidebar z-30 overflow-hidden transition-width duration-200 motion-reduce:transition-none',
+          isCollapsed ? 'w-15' : 'w-58'
         )}
       >
         <SidebarContent {...props} />
@@ -304,7 +347,7 @@ export function Sidebar(props: SidebarProps) {
             onClick={onCloseMobile}
             aria-hidden="true"
           />
-          <div className="relative z-10 flex w-72 max-w-full flex-col border-r border-sidebar-border bg-sidebar shadow-2xl">
+          <div className="relative z-10 flex w-72 max-w-full flex-col border-r border-sidebar-border bg-sidebar shadow-xl">
             <SidebarContent {...props} isMobile />
           </div>
         </div>
