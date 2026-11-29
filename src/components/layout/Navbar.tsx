@@ -16,9 +16,9 @@ import {
   Check,
 } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { cn } from '@/lib/utils';
+import { Button } from '../ui/button';
+import { Badge } from '../ui/badge';
+import { cn } from '../../lib/utils';
 import { PAGE_TITLES, type PageId } from './Sidebar';
 
 export interface WorkspaceOption {

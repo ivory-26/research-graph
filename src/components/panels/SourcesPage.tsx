@@ -1,12 +1,27 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouterState } from '@tanstack/react-router';
-import { Upload, Globe, GitBranch, Sparkles, ArrowRight, RefreshCw, AlertTriangle } from 'lucide-react';
+import {
+  Upload,
+  Globe,
+  GitBranch,
+  Sparkles,
+  ArrowRight,
+  RefreshCw,
+  AlertTriangle,
+  Loader2,
+} from 'lucide-react';
 import { IngestionPanel, type LiveSourceChunk } from './IngestionPanel';
 import { DEMO_SOURCES } from '../../data/demoWorkspace';
 import rawWorkspace from '../../../fixtures/workspace.json';
 import { isDatabaseWorkspaceId } from '../../utils/graphClient';
 import { MAX_PDF_BYTES, MAX_PDF_LABEL } from '../../shared/source-limits';
 import { inferSourceKind } from '../../shared/source-kind';
+import { Button } from '../ui/button';
+import { Badge } from '../ui/badge';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
+import { Separator } from '../ui/separator';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
+import { cn } from '../../lib/utils';
 
 interface SourcesPageProps {
   onShowToast: (msg: string) => void;
@@ -79,12 +94,10 @@ export const SourcesPage: React.FC<SourcesPageProps> = ({
   const [isChunkViewerOpen, setIsChunkViewerOpen] = useState(false);
   const [selectedSourceForViewer, setSelectedSourceForViewer] = useState<string | null>(null);
 
-  // Fixture rows are the intentional offline demo. They are never presented as
-  // rows measured from the database.
   const fixtureSources = useMemo(
     () =>
       DEMO_SOURCES.map((s) => {
-        const node = (rawWorkspace.nodes as any[]).find(
+        const node = (rawWorkspace.nodes as Array<{ id?: string; data?: { sourceId?: string; pages?: number } }>).find(
           (n) => n.data?.sourceId === s.id || n.id === s.id,
         );
         return {
@@ -120,14 +133,13 @@ export const SourcesPage: React.FC<SourcesPageProps> = ({
       if (!res.ok) {
         const body = await res.json().catch(() => null);
         throw new Error(
-          (body && typeof body.error === 'string' && body.error) ||
-            `HTTP ${res.status}`,
+          (body && typeof body.error === 'string' && body.error) || `HTTP ${res.status}`,
         );
       }
       const data = await res.json();
       setLiveSources(
         Array.isArray(data.sources)
-          ? data.sources.map((row: any) => ({
+          ? data.sources.map((row: Record<string, unknown>) => ({
               id: String(row.id),
               kind: String(row.kind),
               title: String(row.title),
@@ -177,8 +189,6 @@ export const SourcesPage: React.FC<SourcesPageProps> = ({
     url.searchParams.set('page', 'graph');
     if (activeWorkspaceId) url.searchParams.set('workspace', activeWorkspaceId);
     url.searchParams.delete('experimentId');
-    // A document navigation is deliberate: the graph is read once when the
-    // shell mounts, and a route-only update cannot refetch it.
     window.location.assign(url.toString());
   };
 
@@ -248,6 +258,7 @@ export const SourcesPage: React.FC<SourcesPageProps> = ({
 
   const handleWebIngest = async () => {
     if (!webUrl.trim() || isIngestingWeb) return;
+
     if (!isLiveWorkspace || !activeWorkspaceId) {
       onShowToast('Connect an authenticated workspace before ingesting a source');
       return;
@@ -327,7 +338,7 @@ export const SourcesPage: React.FC<SourcesPageProps> = ({
       }
       setLiveChunks(
         Array.isArray(data.chunks)
-          ? data.chunks.map((chunk: any) => ({
+          ? data.chunks.map((chunk: Record<string, unknown>) => ({
               id: String(chunk.id),
               sourceId: String(chunk.sourceId),
               sourceTitle: String(chunk.sourceTitle),
@@ -369,329 +380,327 @@ export const SourcesPage: React.FC<SourcesPageProps> = ({
     doi: s.doi,
   }));
 
-  const stageState = (active: boolean, done: boolean): string => {
-    if (isIngestingWeb) return 'RUNNING';
-    if (done) return 'DONE';
-    if (active) return 'READY';
-    return 'READY';
+  const stageStatusVariant = (
+    active: boolean,
+    done: boolean,
+  ): { label: string; variant: 'warning' | 'success' | 'secondary' } => {
+    if (isIngestingWeb) return { label: 'RUNNING', variant: 'warning' };
+    if (done) return { label: 'DONE', variant: 'success' };
+    if (active) return { label: 'READY', variant: 'secondary' };
+    return { label: 'STANDBY', variant: 'secondary' };
   };
 
   const ingestStage = lastIngest;
 
   return (
-    <div className="p-6 space-y-6 max-w-7xl mx-auto animate-fade-in font-mono">
-      {/* Top Grid: Ingest Dropzone & Processing Pipeline */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        {/* Ingestion Source Panel */}
-        <div className="border border-[var(--border-primary)] bg-[var(--card-bg)] p-6 space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="text-xs uppercase font-bold text-[var(--text-primary)] tracking-wide flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-[#f97316]" />
-              <span>Ingest research sources</span>
-            </div>
-            {/* Mode Switcher */}
-            <div className="flex items-center border border-[var(--border-primary)] bg-[var(--bg-surface)] p-0.5 text-[10px]">
-              <button
-                onClick={() => setActiveTab('web')}
-                className={`px-2 py-1 transition ${
-                  activeTab === 'web'
-                    ? 'bg-[#f97316] text-black font-bold'
-                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                Firecrawl URL
-              </button>
-              <button
-                onClick={() => setActiveTab('pdf')}
-                className={`px-2 py-1 transition ${
-                  activeTab === 'pdf'
-                    ? 'bg-[#f97316] text-black font-bold'
-                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                Upload PDF
-              </button>
-            </div>
-          </div>
-
-          <p className="text-xs text-[var(--text-dim)] font-sans">
-            Add papers or project repositories. The engine chunks text, calculates SHA-256
-            fingerprints, embeds into pgvector, and extracts candidate claims into the Research
-            Graph.
-          </p>
-
-          {!isLiveWorkspace && (
-            <div className="border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-200 font-sans">
-              This is the offline demo workspace. Switch to a database workspace to ingest and
-              extract real sources.
-            </div>
-          )}
-
-          {sourcesError && (
-            <div className="flex items-start gap-2 border border-red-500/40 bg-red-500/10 px-3 py-2 text-[11px] text-red-200 font-sans">
-              <AlertTriangle className="h-3.5 w-3.5 mt-0.5 flex-shrink-0" />
-              <span>{sourcesError}</span>
-            </div>
-          )}
-
-          {activeTab === 'web' ? (
-            <div className="p-4 border border-[var(--border-primary)] bg-[var(--bg-surface)] space-y-3">
-              <div className="space-y-1">
-                <label className="text-[10px] text-[var(--text-dim)] uppercase">
-                  Target URL (GitHub Repo README or Web Page):
-                </label>
-                <div className="flex items-center gap-2 border border-[var(--border-primary)] bg-[var(--bg-primary)] px-2.5 py-1.5">
-                  <Globe className="h-3.5 w-3.5 text-[#f97316] flex-shrink-0" />
-                  <input
-                    type="text"
-                    value={webUrl}
-                    onChange={(e) => setWebUrl(e.target.value)}
-                    placeholder="https://github.com/..."
-                    className="w-full bg-transparent text-xs text-[var(--text-primary)] outline-none font-mono"
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-1">
-                <label className="text-[10px] text-[var(--text-dim)] uppercase">
-                  Source Title / Citation Label:
-                </label>
-                <input
-                  type="text"
-                  value={webTitle}
-                  onChange={(e) => setWebTitle(e.target.value)}
-                  placeholder="Citation title..."
-                  className="w-full border border-[var(--border-primary)] bg-[var(--bg-primary)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] outline-none font-mono"
-                />
-              </div>
-
-              <button
-                onClick={handleWebIngest}
-                disabled={isIngestingWeb || !webUrl.trim() || !isLiveWorkspace}
-                className="w-full py-2 bg-[#f97316] text-black font-bold text-xs hover:bg-[#ea580c] disabled:opacity-50 transition flex items-center justify-center gap-2 cursor-pointer shadow-md"
-              >
-                {isIngestingWeb ? (
-                  <>
-                    <span className="inline-block h-3 w-3 border-2 border-black border-t-transparent rounded-full animate-spin" />
-                    <span>Scraping, embedding and extracting...</span>
-                  </>
-                ) : (
-                  <>
-                    <span>Add Source to Workspace</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </>
-                )}
-              </button>
-            </div>
-          ) : (
-            <label className="border border-dashed border-[var(--border-secondary)] hover:border-[#f97316] bg-[var(--bg-surface)] p-8 flex flex-col items-center justify-center cursor-pointer transition text-center group block">
-              <Upload className="h-8 w-8 text-[#f97316] mb-2 group-hover:scale-110 transition" />
-              <strong className="text-xs text-[var(--text-primary)] font-bold">
-                Drop research PDFs here
-              </strong>
-              <p className="text-[10px] text-[var(--text-dim)] mt-1 font-mono">
-                PDF files up to {MAX_PDF_LABEL} · coordinate-aware extraction · SHA-256 fingerprint
-              </p>
-              <div className="mt-3 px-3 py-1.5 bg-[#f97316] text-black font-bold text-xs hover:bg-[#ea580c] transition">
-                {isIngestingWeb ? 'Ingesting...' : 'Select files'}
-              </div>
-              <input
-                type="file"
-                accept=".pdf"
-                multiple={false}
-                className="hidden"
-                disabled={isIngestingWeb || !isLiveWorkspace}
-                onChange={handleFileUpload}
-              />
-            </label>
-          )}
-
-          <div className="space-y-2 pt-2 border-t border-[var(--border-primary)] text-xs text-[var(--text-muted)] font-sans">
-            <div className="text-[10px] font-mono uppercase text-[var(--text-dim)]">
-              INGESTION PIPELINE SETTINGS
-            </div>
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" defaultChecked disabled className="accent-[#f97316]" />
-              <span>Extract verbatim page and character offsets</span>
-            </label>
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" defaultChecked disabled className="accent-[#f97316]" />
-              <span>Generate 768-dim semantic pgvector embeddings</span>
-            </label>
-          </div>
+    <div className="mx-auto max-w-7xl p-6 space-y-6 animate-fade-in">
+      {/* Page Header */}
+      <div className="space-y-1">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">Research Sources</h1>
+          <Badge variant={isLiveWorkspace ? 'success' : 'brand'}>
+            {isLiveWorkspace ? 'Live Ingestion' : 'Demo Fixture'}
+          </Badge>
         </div>
-
-        {/* Source Processing Pipeline Status */}
-        <div className="border border-[var(--border-primary)] bg-[var(--card-bg)] p-6 space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="text-xs uppercase font-bold text-[var(--text-primary)] tracking-wide">
-              Source processing pipeline status
-            </div>
-            {isLiveWorkspace && (
-              <button
-                onClick={openGraph}
-                className="flex items-center gap-1 text-[10px] text-[#f97316] hover:underline"
-              >
-                <RefreshCw className="h-3 w-3" />
-                Open updated graph
-              </button>
-            )}
-          </div>
-          <div className="space-y-3 pt-1">
-            <div className="flex items-center justify-between border-b border-[var(--border-primary)] pb-3">
-              <div className="flex items-center gap-3">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
-                <div>
-                  <div className="text-xs text-[var(--text-primary)] font-semibold">
-                    File &amp; URL validation
-                  </div>
-                  <div className="text-[10px] text-[var(--text-dim)] font-sans">
-                    PDF format, Firecrawl scrape &amp; SHA-256 checksum
-                  </div>
-                </div>
-              </div>
-              <span className="badge-solid-white !text-[8px] rounded-none">
-                {isLiveWorkspace ? stageState(false, Boolean(lastIngest)) : 'STANDBY'}
-              </span>
-            </div>
-
-            <div className="flex items-center justify-between border-b border-[var(--border-primary)] pb-3">
-              <div className="flex items-center gap-3">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
-                <div>
-                  <div className="text-xs text-[var(--text-primary)] font-semibold">
-                    Text extraction (unpdf &amp; Firecrawl)
-                  </div>
-                  <div className="text-[10px] text-[var(--text-dim)] font-sans">
-                    Column-aware text reading order
-                  </div>
-                </div>
-              </div>
-              <span className="badge-solid-white !text-[8px] rounded-none">
-                {isLiveWorkspace ? stageState(true, (ingestStage?.chunkCount ?? 0) > 0) : 'STANDBY'}
-              </span>
-            </div>
-
-            <div className="flex items-center justify-between border-b border-[var(--border-primary)] pb-3">
-              <div className="flex items-center gap-3">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
-                <div>
-                  <div className="text-xs text-[var(--text-primary)] font-semibold">
-                    Chunk generation &amp; Anchor mapping
-                  </div>
-                  <div className="text-[10px] text-[var(--text-dim)] font-sans">
-                    ~800-token chunks with char ranges
-                  </div>
-                </div>
-              </div>
-              <span className="badge-solid-white !text-[8px] rounded-none">
-                {isLiveWorkspace ? stageState(true, (ingestStage?.chunkCount ?? 0) > 0) : 'STANDBY'}
-              </span>
-            </div>
-
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
-                <div>
-                  <div className="text-xs text-[var(--text-primary)] font-semibold">
-                    Neon pgvector Embedding &amp; Claim extraction
-                  </div>
-                  <div className="text-[10px] text-[var(--text-dim)] font-sans">
-                    Gemini embedding-2 · verbatim quote verification
-                  </div>
-                </div>
-              </div>
-              <span className="badge-solid-white !text-[8px] rounded-none">
-                {isLiveWorkspace ? stageState(true, (ingestStage?.claimCount ?? 0) > 0) : 'STANDBY'}
-              </span>
-            </div>
-          </div>
-
-          {isLiveWorkspace && lastIngest && (
-            <div className="border-t border-[var(--border-primary)] pt-3 text-[10px] text-[var(--text-dim)] font-sans space-y-1">
-              <div className="text-[var(--text-primary)] font-semibold">{lastIngest.title}</div>
-              <div>
-                {lastIngest.chunkCount} chunks · {lastIngest.claimCount} claims ·{' '}
-                {lastIngest.edgeCount} edges
-              </div>
-              {lastIngest.needsOcr && (
-                <div className="text-amber-300">
-                  Source stored, but at least one page yielded too little text. OCR is required
-                  before extraction.
-                </div>
-              )}
-            </div>
-          )}
-        </div>
+        <p className="text-sm text-muted-foreground">
+          Ingest PDFs, academic web articles, or GitHub repositories to extract verbatim evidence
+          chunks and claims.
+        </p>
       </div>
 
-      {/* Active Papers in Workspace List */}
+      {/* Top Grid: Ingest Form & Pipeline Status */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        {/* Ingestion Card */}
+        <Card>
+          <CardHeader className="pb-4">
+            <CardTitle className="text-base">
+              <span className="inline-flex items-center gap-2">
+                <Sparkles className="size-4 text-brand" />
+                <span>Add New Source</span>
+              </span>
+            </CardTitle>
+            <CardDescription className="text-sm">
+              Chunks text with character offsets, computes SHA-256 checksums, and indexes pgvector
+              embeddings.
+            </CardDescription>
+          </CardHeader>
+
+          <CardContent className="space-y-4">
+            {!isLiveWorkspace && (
+              <div className="rounded-lg border border-status-warn/40 bg-status-warn/10 px-3.5 py-2.5 text-xs text-foreground">
+                This is the offline demo workspace. Switch to a database workspace to ingest and
+                extract real sources.
+              </div>
+            )}
+
+            {sourcesError && (
+              <div className="flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/10 px-3.5 py-2.5 text-xs text-destructive">
+                <AlertTriangle className="size-4 mt-0.5 shrink-0" />
+                <span>{sourcesError}</span>
+              </div>
+            )}
+
+            <Tabs
+              value={activeTab}
+              onValueChange={(value) => setActiveTab(value as 'pdf' | 'web')}
+            >
+              <TabsList className="mb-3">
+                <TabsTrigger value="web">Firecrawl URL</TabsTrigger>
+                <TabsTrigger value="pdf">Upload PDF</TabsTrigger>
+              </TabsList>
+
+              <TabsContent value="web">
+                <div className="space-y-4 rounded-xl border border-border bg-secondary/30 p-4">
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="source-url-input"
+                    className="block text-xs font-mono uppercase tracking-wider text-muted-foreground"
+                  >
+                    Target URL (Paper or GitHub Repo)
+                  </label>
+                  <div className="flex items-center gap-2 rounded-lg border border-input bg-background px-3 py-2">
+                    <Globe className="size-4 text-brand shrink-0" />
+                    <input
+                      id="source-url-input"
+                      type="text"
+                      value={webUrl}
+                      onChange={(e) => setWebUrl(e.target.value)}
+                      placeholder="https://github.com/..."
+                      className="w-full bg-transparent text-sm text-foreground font-mono outline-none placeholder:text-muted-foreground"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="source-title-input"
+                    className="block text-xs font-mono uppercase tracking-wider text-muted-foreground"
+                  >
+                    Citation Title Label
+                  </label>
+                  <input
+                    id="source-title-input"
+                    type="text"
+                    value={webTitle}
+                    onChange={(e) => setWebTitle(e.target.value)}
+                    placeholder="Citation title..."
+                    className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-ring focus:ring-2 focus:ring-ring/20 placeholder:text-muted-foreground"
+                  />
+                </div>
+
+                <Button
+                  type="button"
+                  onClick={() => void handleWebIngest()}
+                  disabled={isIngestingWeb || !webUrl.trim() || !isLiveWorkspace}
+                  className="w-full"
+                >
+                  {isIngestingWeb ? (
+                    <>
+                      <Loader2 className="size-4 animate-spin" />
+                      <span>Scraping, embedding and extracting…</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>Add Source to Workspace</span>
+                      <ArrowRight className="size-4" />
+                    </>
+                  )}
+                </Button>
+                </div>
+              </TabsContent>
+
+              <TabsContent value="pdf">
+                <label className="group flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-border hover:border-brand bg-secondary/30 p-8 text-center cursor-pointer transition-colors">
+                  <Upload className="size-8 text-brand mb-3 transition-transform group-hover:-translate-y-0.5" />
+                  <span className="text-sm font-semibold text-foreground">
+                    Drop research PDFs here
+                  </span>
+                  <span className="mt-1 text-xs font-mono text-muted-foreground">
+                    PDF up to {MAX_PDF_LABEL} · coordinate-aware extraction · SHA-256 fingerprint
+                  </span>
+                  <span className="mt-4 inline-flex h-9 items-center justify-center rounded-md bg-primary px-4 text-xs font-semibold text-primary-foreground shadow-sm">
+                    {isIngestingWeb ? 'Ingesting…' : 'Select PDF File'}
+                  </span>
+                  <input
+                    type="file"
+                    accept=".pdf"
+                    multiple={false}
+                    className="hidden"
+                    disabled={isIngestingWeb || !isLiveWorkspace}
+                    onChange={(e) => void handleFileUpload(e)}
+                  />
+                </label>
+              </TabsContent>
+            </Tabs>
+
+            <Separator />
+
+            <div className="space-y-1.5 text-xs text-muted-foreground">
+              <div className="font-mono uppercase tracking-wider text-dim">
+                Extraction Safeguards
+              </div>
+              <div>· Verbatim page & character offset preservation</div>
+              <div>· 768-dim semantic pgvector passage indexing</div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Source Processing Pipeline Status */}
+        <Card>
+          <CardHeader className="pb-4">
+            <div className="flex items-center justify-between gap-2">
+              <CardTitle className="text-base">Ingestion Pipeline Status</CardTitle>
+              {isLiveWorkspace && (
+                <Button variant="ghost" size="sm" onClick={openGraph}>
+                  <RefreshCw className="size-3.5" />
+                  <span>Open Graph</span>
+                </Button>
+              )}
+            </div>
+            <CardDescription className="text-sm">
+              Stage-by-stage verification for ingested documents.
+            </CardDescription>
+          </CardHeader>
+
+          <CardContent className="space-y-4">
+            {[
+              {
+                title: 'File & URL validation',
+                desc: 'PDF validation, Firecrawl scrape & SHA-256 checksum',
+                state: isLiveWorkspace
+                  ? stageStatusVariant(false, Boolean(lastIngest))
+                  : stageStatusVariant(false, false),
+              },
+              {
+                title: 'Text extraction (unpdf & Firecrawl)',
+                desc: 'Column-aware reading order recovery',
+                state: isLiveWorkspace
+                  ? stageStatusVariant(true, (ingestStage?.chunkCount ?? 0) > 0)
+                  : stageStatusVariant(false, false),
+              },
+              {
+                title: 'Chunk generation & Anchor mapping',
+                desc: '~800-token chunks with verbatim character bounds',
+                state: isLiveWorkspace
+                  ? stageStatusVariant(true, (ingestStage?.chunkCount ?? 0) > 0)
+                  : stageStatusVariant(false, false),
+              },
+              {
+                title: 'pgvector Embedding & Claim extraction',
+                desc: 'Semantic vector indexing & verbatim quote lock',
+                state: isLiveWorkspace
+                  ? stageStatusVariant(true, (ingestStage?.claimCount ?? 0) > 0)
+                  : stageStatusVariant(false, false),
+              },
+            ].map((step, idx, arr) => (
+              <div key={step.title}>
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="size-2.5 rounded-full bg-status-ok shrink-0" />
+                    <div className="min-w-0">
+                      <div className="text-sm font-medium text-foreground truncate">
+                        {step.title}
+                      </div>
+                      <div className="text-xs text-muted-foreground">{step.desc}</div>
+                    </div>
+                  </div>
+                  <Badge variant={step.state.variant}>{step.state.label}</Badge>
+                </div>
+                {idx < arr.length - 1 && <Separator className="mt-4" />}
+              </div>
+            ))}
+
+            {isLiveWorkspace && lastIngest && (
+              <div className="rounded-lg border border-border bg-secondary/40 p-3.5 text-xs space-y-1">
+                <div className="font-semibold text-foreground">{lastIngest.title}</div>
+                <div className="font-mono text-muted-foreground">
+                  {lastIngest.chunkCount} chunks · {lastIngest.claimCount} claims ·{' '}
+                  {lastIngest.edgeCount} edges
+                </div>
+                {lastIngest.needsOcr && (
+                  <div className="text-status-warn">
+                    Source stored, but at least one page yielded too little text. OCR is required
+                    before extraction.
+                  </div>
+                )}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Active Sources List */}
       <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <div className="text-[11px] uppercase tracking-wider text-[var(--text-dim)]">
-            WORKSPACE SOURCES ({sources.length})
-          </div>
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
+            Workspace Sources ({sources.length})
+          </h2>
           {isLiveWorkspace && (
-            <button
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={() => void loadSources()}
               disabled={isLoadingSources}
-              className="flex items-center gap-1 text-[10px] text-[var(--text-dim)] hover:text-[#f97316] disabled:opacity-50"
             >
-              <RefreshCw className={`h-3 w-3 ${isLoadingSources ? 'animate-spin' : ''}`} />
-              Refresh
-            </button>
+              <RefreshCw className={cn('size-3.5', isLoadingSources && 'animate-spin')} />
+              <span>Refresh</span>
+            </Button>
           )}
         </div>
 
         {isLiveWorkspace && sourcesError && liveSources.length === 0 && (
-          <div className="border border-dashed border-red-500/40 bg-red-500/5 p-6 text-center text-xs text-red-200 font-sans">
-            {sourcesError}
-          </div>
+          <Card>
+            <CardContent className="p-6">
+              <p className="text-center text-sm text-destructive">{sourcesError}</p>
+            </CardContent>
+          </Card>
         )}
 
         {isLiveWorkspace && !sourcesError && !isLoadingSources && sources.length === 0 && (
-          <div className="border border-dashed border-[var(--border-primary)] bg-[var(--card-bg)] p-8 text-center space-y-1">
-            <div className="text-xs font-bold text-[var(--text-primary)]">No sources yet</div>
-            <p className="text-[11px] text-[var(--text-dim)] font-sans">
-              Add a paper or project page above. Persisted rows appear here after extraction.
-            </p>
-          </div>
+          <Card>
+            <CardContent className="p-8 text-center space-y-1.5">
+              <div className="text-sm font-semibold text-foreground">No sources yet</div>
+              <p className="text-xs text-muted-foreground">
+                Add a paper or repository above. Persisted sources appear here after extraction.
+              </p>
+            </CardContent>
+          </Card>
         )}
 
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           {sources.map((s) => (
-            <div
-              key={s.id}
-              className="flex items-center justify-between p-4 border border-[var(--border-primary)] bg-[var(--card-bg)] hover:border-[var(--border-secondary)] transition gap-4 flex-wrap"
-            >
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-11 border border-[#f97316]/50 bg-[#f97316]/10 text-[#f97316] flex items-center justify-center font-bold text-xs flex-shrink-0">
-                  {s.venue.includes('GitHub') ? <GitBranch className="h-4 w-4" /> : 'PDF'}
-                </div>
-                <div>
-                  <div className="text-xs font-bold text-[var(--text-primary)]">{s.title}</div>
-                  <div className="text-[10px] text-[var(--text-dim)] mt-0.5">
-                    {s.venue} · {s.pages} pages · {s.size} · {s.doi}
+            <Card key={s.id}>
+              <CardContent className="flex flex-wrap items-center justify-between gap-4 p-4">
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-brand/35 bg-brand-muted text-brand font-mono text-xs font-bold">
+                    {s.venue.includes('GitHub') ? <GitBranch className="size-4" /> : 'PDF'}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-sm font-semibold text-foreground truncate">{s.title}</div>
+                    <div className="text-xs text-muted-foreground mt-0.5 truncate">
+                      {s.venue} · {s.pages} pages · {s.size} · {s.doi}
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <div className="flex items-center gap-2">
-                <span className="badge-solid-white !text-[8px] rounded-none">{s.status}</span>
-                <button
-                  onClick={() => void handleOpenChunks(s.id)}
-                  className="px-2.5 py-1 text-xs border border-[var(--border-primary)] bg-[var(--bg-surface)] hover:text-[#f97316] hover:border-[#f97316] transition cursor-pointer"
-                  title={`View extracted text chunks for ${s.title}`}
-                >
-                  View Chunks
-                </button>
-              </div>
-            </div>
+                <div className="flex items-center gap-2.5 shrink-0">
+                  <Badge variant="secondary">{s.status}</Badge>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => void handleOpenChunks(s.id)}
+                    title={`View extracted text chunks for ${s.title}`}
+                  >
+                    View Chunks
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
           ))}
         </div>
       </div>
 
-      {/* Slide-over Ingestion & Chunk Viewer Drawer (Option A) */}
+      {/* Chunk Viewer Drawer */}
       <IngestionPanel
         isOpen={isChunkViewerOpen}
         onClose={() => setIsChunkViewerOpen(false)}

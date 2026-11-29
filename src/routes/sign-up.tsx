@@ -3,9 +3,9 @@ import { useState, type FormEvent } from 'react';
 import { getCurrentUser } from '../server/auth';
 import { signInWithGoogle, signUp } from '../utils/authClient';
 import { UserPlus, ShieldCheck, ArrowRight, ArrowLeft, AlertCircle, Loader2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Separator } from '@/components/ui/separator';
+import { Button } from '../components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
+import { Separator } from '../components/ui/separator';
 
 /** The Google mark, inline so the sign-up screen needs no remote asset. */
 function GoogleMark() {

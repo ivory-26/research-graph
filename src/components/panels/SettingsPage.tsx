@@ -1,6 +1,10 @@
 import React, { useState } from 'react';
 import { Sun, Moon, Save } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
+import { Button } from '../ui/button';
+import { Badge } from '../ui/badge';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
+import { Separator } from '../ui/separator';
 
 interface SettingsPageProps {
   onShowToast: (msg: string) => void;
@@ -31,108 +35,135 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onShowToast }) => {
   };
 
   return (
-    <div className="p-6 space-y-6 max-w-5xl mx-auto animate-fade-in font-mono">
+    <div className="mx-auto max-w-5xl p-6 space-y-6 animate-fade-in">
+      <div className="space-y-1">
+        <h1 className="text-2xl font-bold tracking-tight text-foreground">Workspace Settings</h1>
+        <p className="text-sm text-muted-foreground">
+          Configure appearance, default reproduction parameters, and client inspection behavior.
+        </p>
+      </div>
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {/* Appearance Settings */}
-        <div className="border border-[var(--border-primary)] bg-[var(--card-bg)] p-6 space-y-4">
-          <div className="text-xs uppercase font-bold text-[var(--text-primary)] tracking-wide">
-            Appearance
-          </div>
-
-          <div className="space-y-3 pt-1 text-xs">
-            <div className="flex justify-between items-center border-b border-[var(--border-primary)] pb-3">
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Appearance & Interface</CardTitle>
+            <CardDescription className="text-sm">
+              Theme tokens and graph workspace defaults.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex items-center justify-between gap-4">
               <div>
-                <div className="text-[var(--text-primary)] font-semibold">Color theme</div>
-                <div className="text-[10px] text-[var(--text-dim)]">Obsidian Dark / Crisp Slate Light</div>
+                <div className="text-sm font-medium text-foreground">Color Theme</div>
+                <div className="text-xs text-muted-foreground">
+                  Obsidian Dark / Crisp Slate Light
+                </div>
               </div>
-              <button
-                onClick={toggleTheme}
-                className="px-3 py-1.5 border border-[var(--border-primary)] bg-[var(--bg-surface)] hover:text-[#f97316] transition flex items-center gap-1.5"
-              >
-                {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
-                <span>{theme === 'dark' ? 'Light mode' : 'Dark mode'}</span>
-              </button>
+              <Button variant="outline" size="sm" onClick={toggleTheme}>
+                {theme === 'dark' ? <Sun className="size-3.5" /> : <Moon className="size-3.5" />}
+                <span>{theme === 'dark' ? 'Light Mode' : 'Dark Mode'}</span>
+              </Button>
             </div>
 
-            <div className="flex justify-between items-center border-b border-[var(--border-primary)] pb-3">
+            <Separator />
+
+            <div className="flex items-center justify-between gap-4">
               <div>
-                <div className="text-[var(--text-primary)] font-semibold">Graph node style</div>
-                <div className="text-[10px] text-[var(--text-dim)]">Switchable on canvas toolbar</div>
+                <div className="text-sm font-medium text-foreground">Graph Node Mode</div>
+                <div className="text-xs text-muted-foreground">Switchable from canvas toolbar</div>
               </div>
-              <strong className="text-[var(--text-primary)]">Sharp cards / Circles</strong>
+              <Badge variant="outline">Cards / Memory</Badge>
             </div>
 
-            <div className="flex justify-between items-center border-b border-[var(--border-primary)] pb-3">
+            <Separator />
+
+            <div className="flex items-center justify-between gap-4">
               <div>
-                <div className="text-[var(--text-primary)] font-semibold">Default inspector</div>
-                <div className="text-[10px] text-[var(--text-dim)]">Auto-open on edge select</div>
+                <div className="text-sm font-medium text-foreground">Default Inspector</div>
+                <div className="text-xs text-muted-foreground">Auto-open when edge selected</div>
               </div>
-              <span className="badge-solid-white !text-[8px] rounded-none">OPEN</span>
+              <Badge variant="secondary">Open</Badge>
             </div>
 
-            <div className="flex justify-between items-center">
+            <Separator />
+
+            <div className="flex items-center justify-between gap-4">
               <div>
-                <div className="text-[var(--text-primary)] font-semibold">Motion & animations</div>
-                <div className="text-[10px] text-[var(--text-dim)]">GPU accelerated particle flow</div>
+                <div className="text-sm font-medium text-foreground">Motion & Reduced Motion</div>
+                <div className="text-xs text-muted-foreground">
+                  Respects OS prefers-reduced-motion
+                </div>
               </div>
-              <strong className="text-emerald-600 dark:text-emerald-400">OPTIMIZED</strong>
+              <Badge variant="success">Optimized</Badge>
             </div>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
 
         {/* Workspace Preferences */}
-        <div className="border border-[var(--border-primary)] bg-[var(--card-bg)] p-6 space-y-4">
-          <div className="text-xs uppercase font-bold text-[var(--text-primary)] tracking-wide">
-            Workspace preferences
-          </div>
-
-          <div className="space-y-3 pt-1 text-xs">
-            <div>
-              <label className="block text-[10px] text-[var(--text-dim)] uppercase mb-1">
-                WORKSPACE NAME
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Reproduction Defaults</CardTitle>
+            <CardDescription className="text-sm">
+              Client-side defaults persisted locally in browser storage.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-1.5">
+              <label
+                htmlFor="pref-ws-name"
+                className="block text-xs font-mono uppercase tracking-wider text-muted-foreground"
+              >
+                Workspace Label
               </label>
               <input
+                id="pref-ws-name"
                 type="text"
                 value={workspaceName}
                 onChange={(e) => setWorkspaceName(e.target.value)}
-                className="w-full bg-[var(--bg-surface)] border border-[var(--border-primary)] p-2 text-xs text-[var(--text-primary)] outline-none focus:border-[#f97316]"
+                className="w-full rounded-lg border border-input bg-secondary/50 px-3 py-2 text-sm text-foreground focus:border-ring focus:ring-2 focus:ring-ring/20 focus:outline-none transition-colors"
               />
             </div>
 
-            <div>
-              <label className="block text-[10px] text-[var(--text-dim)] uppercase mb-1">
-                DEFAULT REPRODUCTION MODE
+            <div className="space-y-1.5">
+              <label
+                htmlFor="pref-mode"
+                className="block text-xs font-mono uppercase tracking-wider text-muted-foreground"
+              >
+                Default Reproduction Mode
               </label>
               <select
+                id="pref-mode"
                 value={mode}
                 onChange={(e) => setMode(e.target.value)}
-                className="w-full bg-[var(--bg-surface)] border border-[var(--border-primary)] p-2 text-xs text-[var(--text-primary)] outline-none focus:border-[#f97316]"
+                className="w-full rounded-lg border border-input bg-secondary/50 px-3 py-2 text-sm text-foreground focus:border-ring focus:ring-2 focus:ring-ring/20 focus:outline-none transition-colors"
               >
                 <option value="Adapted">Adapted (empirically supported)</option>
               </select>
             </div>
 
-            <div>
-              <label className="block text-[10px] text-[var(--text-dim)] uppercase mb-1">
-                DEFAULT DATASET
+            <div className="space-y-1.5">
+              <label
+                htmlFor="pref-dataset"
+                className="block text-xs font-mono uppercase tracking-wider text-muted-foreground"
+              >
+                Default Dataset Reference
               </label>
               <input
+                id="pref-dataset"
                 type="text"
                 value={dataset}
                 onChange={(e) => setDataset(e.target.value)}
-                className="w-full bg-[var(--bg-surface)] border border-[var(--border-primary)] p-2 text-xs text-[var(--text-primary)] outline-none focus:border-[#f97316]"
+                className="w-full rounded-lg border border-input bg-secondary/50 px-3 py-2 text-sm text-foreground font-mono focus:border-ring focus:ring-2 focus:ring-ring/20 focus:outline-none transition-colors"
               />
             </div>
 
-            <button
-              onClick={handleSave}
-              className="w-full mt-2 py-2 bg-[#f97316] text-black font-bold text-xs hover:bg-[#ea580c] transition flex items-center justify-center gap-1.5"
-            >
-              <Save className="h-3.5 w-3.5" />
-              <span>Save preferences</span>
-            </button>
-          </div>
-        </div>
+            <Button className="w-full" onClick={handleSave}>
+              <Save className="size-4" />
+              <span>Save Preferences</span>
+            </Button>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );

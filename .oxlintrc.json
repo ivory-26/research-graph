@@ -20,6 +20,7 @@
   "settings": {
     "shadcn": {
       "ui": "@/components/ui",
+      "componentImports": ["^(\\.\\.?/)+(.*/)?ui(/|$)", "^@/components/ui(/|$)"],
       "note": "Use semantic tokens in src/styles.css and UI primitives in src/components/ui/."
     }
   },
@@ -57,7 +58,16 @@
       "files": [
         "src/components/canvas/**",
         "src/components/modals/**",
-        "src/components/panels/**"
+        "src/components/panels/AgentMonitorPage.tsx",
+        "src/components/panels/ApprovalModal.tsx",
+        "src/components/panels/ComparisonView.tsx",
+        "src/components/panels/ConsoleDrawer.tsx",
+        "src/components/panels/EvidencePanel.tsx",
+        "src/components/panels/ExperimentsPage.tsx",
+        "src/components/panels/ExportModal.tsx",
+        "src/components/panels/IngestionPanel.tsx",
+        "src/components/panels/LivePipelineTimeline.tsx",
+        "src/components/panels/NoteComposerModal.tsx"
       ],
       "rules": {
         "shadcn/no-arbitrary-values": "warn",
