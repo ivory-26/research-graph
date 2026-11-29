@@ -59,8 +59,8 @@ const DemoOverviewPage: React.FC<{ onOpenGraph: () => void }> = ({ onOpenGraph }
   const runCount = padCount(DEMO_NODES.filter((n) => n.type === 'run').length);
 
   return (
-    <div className="p-6 space-y-6 max-w-7xl mx-auto animate-fade-in font-mono">
-      <div className="border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-200 font-sans">
+    <div className="p-6 space-y-6 max-w-7xl mx-auto animate-fade-in font-sans">
+      <div className="rounded-[10px] border border-amber-500/40 bg-amber-500/10 px-3.5 py-2.5 text-[12px] text-amber-200 font-sans">
         <strong className="font-bold">Demo fixture · not measured.</strong> The counts, activity
         and artifacts below come from <span className="font-mono">fixtures/workspace.json</span>,
         not from a database workspace.
@@ -68,38 +68,38 @@ const DemoOverviewPage: React.FC<{ onOpenGraph: () => void }> = ({ onOpenGraph }
 
       {/* 3 KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="border border-[var(--border-primary)] bg-[var(--card-bg)] p-5">
-          <div className="text-[10px] uppercase tracking-wider text-[var(--text-dim)]">
-            RESEARCH SOURCES
+        <div className="rounded-[10px] border border-[var(--border-primary)] bg-[var(--card-bg)] p-5">
+          <div className="text-[12px] font-medium text-[var(--text-dim)]">
+            Research sources
           </div>
-          <div className="text-3xl font-extrabold text-[var(--text-primary)] my-2">
+          <div className="font-mono text-3xl font-bold text-[var(--text-primary)] my-2">
             {sourceCount}
           </div>
-          <div className="text-[11px] text-[var(--text-dim)]">
+          <div className="text-[12px] text-[var(--text-dim)]">
             Configured in workspace
           </div>
         </div>
 
-        <div className="border border-[var(--border-primary)] bg-[var(--card-bg)] p-5">
-          <div className="text-[10px] uppercase tracking-wider text-[var(--text-dim)]">
-            EVIDENCE-BACKED CLAIMS
+        <div className="rounded-[10px] border border-[var(--border-primary)] bg-[var(--card-bg)] p-5">
+          <div className="text-[12px] font-medium text-[var(--text-dim)]">
+            Evidence-backed claims
           </div>
-          <div className="text-3xl font-extrabold text-[#f97316] my-2">
+          <div className="font-mono text-3xl font-bold text-[#f97316] my-2">
             {claimCount}
           </div>
-          <div className="text-[11px] text-[var(--text-dim)]">
+          <div className="text-[12px] text-[var(--text-dim)]">
             Evidence-grounded claims
           </div>
         </div>
 
-        <div className="border border-[var(--border-primary)] bg-[var(--card-bg)] p-5">
-          <div className="text-[10px] uppercase tracking-wider text-[var(--text-dim)]">
-            EXPERIMENT RUNS
+        <div className="rounded-[10px] border border-[var(--border-primary)] bg-[var(--card-bg)] p-5">
+          <div className="text-[12px] font-medium text-[var(--text-dim)]">
+            Experiment runs
           </div>
-          <div className="text-3xl font-extrabold text-[var(--text-primary)] my-2">
+          <div className="font-mono text-3xl font-bold text-[var(--text-primary)] my-2">
             {runCount}
           </div>
-          <div className="text-[11px] text-[var(--text-dim)]">
+          <div className="text-[12px] text-[var(--text-dim)]">
             Adapted reproduction mode
           </div>
         </div>
@@ -108,52 +108,52 @@ const DemoOverviewPage: React.FC<{ onOpenGraph: () => void }> = ({ onOpenGraph }
       {/* Grid 2: Workspace Activity & Research Question */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* Workspace Activity Timeline */}
-        <div className="border border-[var(--border-primary)] bg-[var(--card-bg)] p-6 space-y-4">
-          <div className="text-xs uppercase font-bold text-[var(--text-primary)] tracking-wide">
+        <div className="rounded-[10px] border border-[var(--border-primary)] bg-[var(--card-bg)] p-6 space-y-4">
+          <div className="text-[14px] font-semibold text-[var(--text-primary)]">
             Workspace activity
           </div>
           <div className="space-y-3 pt-1">
             <div className="flex items-start gap-3 border-b border-[var(--border-primary)] pb-3">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 mt-1 shadow-[0_0_8px_#34d399]" />
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 mt-1.5 shadow-[0_0_8px_#34d399]" />
               <div className="flex-1 min-w-0">
-                <div className="text-xs text-[var(--text-primary)] font-semibold">
+                <div className="text-[13px] text-[var(--text-primary)] font-semibold">
                   Evidence edge linked
                 </div>
-                <div className="text-[11px] text-[var(--text-dim)]">
+                <div className="text-[12px] text-[var(--text-dim)]">
                   Strobl et al. 2007 supports Gini bias claim
                 </div>
               </div>
-              <span className="badge-solid-white !text-[8px] rounded-none">
+              <span className="badge-solid-white rounded-[6px]">
                 SEEDED
               </span>
             </div>
 
             <div className="flex items-start gap-3 border-b border-[var(--border-primary)] pb-3">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 mt-1" />
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 mt-1.5" />
               <div className="flex-1 min-w-0">
-                <div className="text-xs text-[var(--text-primary)] font-semibold">
+                <div className="text-[13px] text-[var(--text-primary)] font-semibold">
                   Experiment plan configured
                 </div>
-                <div className="text-[11px] text-[var(--text-dim)]">
+                <div className="text-[12px] text-[var(--text-dim)]">
                   Permutation importance · adapted specification
                 </div>
               </div>
-              <span className="badge-solid-white !text-[8px] rounded-none">
+              <span className="badge-solid-white rounded-[6px]">
                 SPEC
               </span>
             </div>
 
             <div className="flex items-start gap-3">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#f97316] mt-1" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#f97316] mt-1.5" />
               <div className="flex-1 min-w-0">
-                <div className="text-xs text-[var(--text-primary)] font-semibold">
+                <div className="text-[13px] text-[var(--text-primary)] font-semibold">
                   Three sources configured
                 </div>
-                <div className="text-[11px] text-[var(--text-dim)]">
+                <div className="text-[12px] text-[var(--text-dim)]">
                   PDF extraction and chunking specification
                 </div>
               </div>
-              <span className="badge-solid-white !text-[8px] rounded-none">
+              <span className="badge-solid-white rounded-[6px]">
                 SEEDED
               </span>
             </div>
@@ -161,22 +161,22 @@ const DemoOverviewPage: React.FC<{ onOpenGraph: () => void }> = ({ onOpenGraph }
         </div>
 
         {/* Research Question Card */}
-        <div className="border border-[var(--border-primary)] bg-[var(--card-bg)] p-6 flex flex-col justify-between space-y-4">
+        <div className="rounded-[10px] border border-[var(--border-primary)] bg-[var(--card-bg)] p-6 flex flex-col justify-between space-y-4">
           <div className="space-y-3">
-            <div className="text-xs uppercase font-bold text-[var(--text-primary)] tracking-wide">
+            <div className="text-[14px] font-semibold text-[var(--text-primary)]">
               Research question
             </div>
-            <h2 className="text-base font-bold text-[var(--text-primary)] leading-snug">
+            <h2 className="text-[18px] font-bold text-[var(--text-primary)] leading-snug">
               Does impurity-based feature importance overvalue high-cardinality noise features?
             </h2>
-            <p className="text-xs text-[var(--text-muted)] leading-relaxed font-sans">
+            <p className="text-[13.5px] text-[var(--text-muted)] leading-relaxed font-sans">
               The workspace investigates a core reproducibility claim from the random forest literature (Strobl et al. 2007) and compares standard Gini impurity importance against permutation importance on an augmented OpenML benchmark.
             </p>
           </div>
 
           <button
             onClick={onOpenGraph}
-            className="flex items-center justify-center gap-2 w-full py-2.5 bg-[#f97316] text-black font-bold text-xs hover:bg-[#ea580c] transition shadow-md mt-2"
+            className="flex items-center justify-center gap-2 w-full py-2.5 rounded-[8px] bg-[#f97316] text-black font-semibold text-[13px] hover:bg-[#ea580c] transition shadow-md mt-2"
           >
             <span>Open research graph</span>
             <ArrowRight className="h-4 w-4" />
@@ -185,7 +185,7 @@ const DemoOverviewPage: React.FC<{ onOpenGraph: () => void }> = ({ onOpenGraph }
       </div>
 
       {/* Recent Artifacts Table */}
-      <div className="border border-[var(--border-primary)] bg-[var(--card-bg)] p-6 space-y-4">
+      <div className="rounded-[10px] border border-[var(--border-primary)] bg-[var(--card-bg)] p-6 space-y-4">
         <div className="text-xs uppercase font-bold text-[var(--text-primary)] tracking-wide">
           Recent artifacts
         </div>
@@ -207,7 +207,7 @@ const DemoOverviewPage: React.FC<{ onOpenGraph: () => void }> = ({ onOpenGraph }
                 </td>
                 <td className="py-3 text-[var(--text-muted)]">Source Paper</td>
                 <td className="py-3">
-                  <span className="badge-solid-white !text-[8px] rounded-none">
+                  <span className="badge-solid-white !text-[8px] rounded-[6px]">
                     SEEDED
                   </span>
                 </td>
@@ -220,7 +220,7 @@ const DemoOverviewPage: React.FC<{ onOpenGraph: () => void }> = ({ onOpenGraph }
                 </td>
                 <td className="py-3 text-[var(--text-muted)]">Claim</td>
                 <td className="py-3">
-                  <span className="badge-solid-white !text-[8px] rounded-none">
+                  <span className="badge-solid-white !text-[8px] rounded-[6px]">
                     SEEDED
                   </span>
                 </td>
@@ -444,11 +444,11 @@ const LiveOverviewPage: React.FC<{ workspaceId: string; onOpenGraph: () => void 
 
   if (status === 'loading') {
     return (
-      <div className="p-6 space-y-6 max-w-7xl mx-auto animate-fade-in font-mono">
-        <div className="flex items-center gap-2 text-[10px] uppercase tracking-wider text-[var(--text-dim)]">
+      <div className="p-6 space-y-6 max-w-7xl mx-auto animate-fade-in font-sans">
+        <div className="flex items-center gap-2 text-[11px] uppercase tracking-wider text-[var(--text-dim)] font-mono">
           LIVE WORKSPACE · DATABASE
         </div>
-        <div className="border border-[var(--border-primary)] bg-[var(--card-bg)] p-10 flex items-center justify-center gap-2 text-xs text-[var(--text-dim)]">
+        <div className="rounded-[10px] border border-[var(--border-primary)] bg-[var(--card-bg)] p-10 flex items-center justify-center gap-2 text-[13px] text-[var(--text-dim)]">
           <Loader2 className="h-4 w-4 animate-spin text-[#f97316]" />
           Loading sources, claims and experiments from the database…
         </div>
@@ -458,8 +458,8 @@ const LiveOverviewPage: React.FC<{ workspaceId: string; onOpenGraph: () => void 
 
   if (status === 'error') {
     return (
-      <div className="p-6 space-y-6 max-w-7xl mx-auto animate-fade-in font-mono">
-        <div className="flex items-start gap-2 border border-red-500/40 bg-red-500/10 px-3 py-2 text-[11px] text-red-200 font-sans">
+      <div className="p-6 space-y-6 max-w-7xl mx-auto animate-fade-in font-sans">
+        <div className="flex items-start gap-2 rounded-[10px] border border-red-500/40 bg-red-500/10 px-3.5 py-2.5 text-[12px] text-red-200 font-sans">
           <AlertTriangle className="h-3.5 w-3.5 mt-0.5 flex-shrink-0" />
           <div className="flex-1">
             <div className="font-bold">Workspace data unavailable</div>
@@ -467,13 +467,13 @@ const LiveOverviewPage: React.FC<{ workspaceId: string; onOpenGraph: () => void 
           </div>
           <button
             onClick={() => setRevision((value) => value + 1)}
-            className="flex items-center gap-1 text-[10px] text-red-200 hover:text-white"
+            className="flex items-center gap-1 rounded-[6px] px-2 py-1 text-[11px] text-red-200 hover:text-white"
           >
             <RefreshCw className="h-3 w-3" />
             Retry
           </button>
         </div>
-        <div className="border border-dashed border-[var(--border-primary)] bg-[var(--card-bg)] p-8 text-center text-xs text-[var(--text-dim)] font-sans">
+        <div className="rounded-[10px] border border-dashed border-[var(--border-primary)] bg-[var(--card-bg)] p-8 text-center text-[13px] text-[var(--text-dim)] font-sans">
           No values are shown because this page never substitutes fixture data for a live
           workspace.
         </div>
@@ -482,54 +482,54 @@ const LiveOverviewPage: React.FC<{ workspaceId: string; onOpenGraph: () => void 
   }
 
   return (
-    <div className="p-6 space-y-6 max-w-7xl mx-auto animate-fade-in font-mono">
+    <div className="p-6 space-y-6 max-w-7xl mx-auto animate-fade-in font-sans">
       <div className="flex items-center justify-between gap-3">
-        <div className="text-[10px] uppercase tracking-wider text-[var(--text-dim)]">
+        <div className="text-[11px] uppercase tracking-wider text-[var(--text-dim)] font-mono">
           LIVE WORKSPACE · DATABASE
         </div>
         <button
           onClick={() => setRevision((value) => value + 1)}
-          className="flex items-center gap-1 text-[10px] text-[var(--text-dim)] hover:text-[#f97316]"
+          className="flex items-center gap-1 rounded-[6px] px-2.5 py-1 text-[12px] text-[var(--text-dim)] hover:text-[#f97316]"
         >
-          <RefreshCw className="h-3 w-3" />
+          <RefreshCw className="h-3.5 w-3.5" />
           Refresh
         </button>
       </div>
 
       {/* 3 KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="border border-[var(--border-primary)] bg-[var(--card-bg)] p-5">
-          <div className="text-[10px] uppercase tracking-wider text-[var(--text-dim)]">
-            RESEARCH SOURCES
+        <div className="rounded-[10px] border border-[var(--border-primary)] bg-[var(--card-bg)] p-5">
+          <div className="text-[12px] font-medium text-[var(--text-dim)]">
+            Research sources
           </div>
-          <div className="text-3xl font-extrabold text-[var(--text-primary)] my-2">
+          <div className="font-mono text-3xl font-bold text-[var(--text-primary)] my-2">
             {padCount(counts.sources)}
           </div>
-          <div className="text-[11px] text-[var(--text-dim)]">
+          <div className="text-[12px] text-[var(--text-dim)]">
             Source rows in this workspace
           </div>
         </div>
 
-        <div className="border border-[var(--border-primary)] bg-[var(--card-bg)] p-5">
-          <div className="text-[10px] uppercase tracking-wider text-[var(--text-dim)]">
-            EVIDENCE-BACKED CLAIMS
+        <div className="rounded-[10px] border border-[var(--border-primary)] bg-[var(--card-bg)] p-5">
+          <div className="text-[12px] font-medium text-[var(--text-dim)]">
+            Evidence-backed claims
           </div>
-          <div className="text-3xl font-extrabold text-[#f97316] my-2">
+          <div className="font-mono text-3xl font-bold text-[#f97316] my-2">
             {padCount(counts.claims)}
           </div>
-          <div className="text-[11px] text-[var(--text-dim)]">
+          <div className="text-[12px] text-[var(--text-dim)]">
             Claim nodes in this workspace
           </div>
         </div>
 
-        <div className="border border-[var(--border-primary)] bg-[var(--card-bg)] p-5">
-          <div className="text-[10px] uppercase tracking-wider text-[var(--text-dim)]">
-            EXPERIMENT RUNS
+        <div className="rounded-[10px] border border-[var(--border-primary)] bg-[var(--card-bg)] p-5">
+          <div className="text-[12px] font-medium text-[var(--text-dim)]">
+            Experiment runs
           </div>
-          <div className="text-3xl font-extrabold text-[var(--text-primary)] my-2">
+          <div className="font-mono text-3xl font-bold text-[var(--text-primary)] my-2">
             {padCount(counts.runs)}
           </div>
-          <div className="text-[11px] text-[var(--text-dim)]">
+          <div className="text-[12px] text-[var(--text-dim)]">
             Recorded run attempts · adapted mode
           </div>
         </div>
@@ -538,14 +538,14 @@ const LiveOverviewPage: React.FC<{ workspaceId: string; onOpenGraph: () => void 
       {/* Grid 2: Workspace Activity & Research Question */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* Workspace Activity Timeline */}
-        <div className="border border-[var(--border-primary)] bg-[var(--card-bg)] p-6 space-y-4">
-          <div className="text-xs uppercase font-bold text-[var(--text-primary)] tracking-wide">
+        <div className="rounded-[10px] border border-[var(--border-primary)] bg-[var(--card-bg)] p-6 space-y-4">
+          <div className="text-[14px] font-semibold text-[var(--text-primary)]">
             Workspace activity
           </div>
           {activity.length === 0 ? (
-            <div className="border border-dashed border-[var(--border-primary)] bg-[var(--bg-surface)] p-6 text-center space-y-1">
-              <div className="text-xs font-bold text-[var(--text-primary)]">No activity yet</div>
-              <p className="text-[11px] text-[var(--text-dim)] font-sans">
+            <div className="rounded-[10px] border border-dashed border-[var(--border-primary)] bg-[var(--bg-surface)] p-6 text-center space-y-1">
+              <div className="text-[13px] font-semibold text-[var(--text-primary)]">No activity yet</div>
+              <p className="text-[12px] text-[var(--text-dim)] font-sans">
                 Ingest a source or create an experiment plan. Activity is derived from the rows
                 in this workspace.
               </p>
@@ -562,18 +562,18 @@ const LiveOverviewPage: React.FC<{ workspaceId: string; onOpenGraph: () => void 
                   }`}
                 >
                   <span
-                    className={`w-2.5 h-2.5 rounded-full mt-1 ${ACTIVITY_DOT[item.tone]}`}
+                    className={`w-2.5 h-2.5 rounded-full mt-1.5 ${ACTIVITY_DOT[item.tone]}`}
                   />
                   <div className="flex-1 min-w-0">
-                    <div className="text-xs text-[var(--text-primary)] font-semibold">
+                    <div className="text-[13px] text-[var(--text-primary)] font-semibold">
                       {item.title}
                     </div>
-                    <div className="text-[11px] text-[var(--text-dim)]">{item.detail}</div>
-                    <div className="text-[10px] text-[var(--text-dim)]">
+                    <div className="text-[12px] text-[var(--text-dim)]">{item.detail}</div>
+                    <div className="font-mono text-[11px] text-[var(--text-dim)]">
                       {formatDate(item.at)}
                     </div>
                   </div>
-                  <span className="badge-solid-white !text-[8px] rounded-none">
+                  <span className="badge-solid-white rounded-[6px]">
                     {item.badge}
                   </span>
                 </div>
@@ -583,32 +583,32 @@ const LiveOverviewPage: React.FC<{ workspaceId: string; onOpenGraph: () => void 
         </div>
 
         {/* Research Question Card */}
-        <div className="border border-[var(--border-primary)] bg-[var(--card-bg)] p-6 flex flex-col justify-between space-y-4">
+        <div className="rounded-[10px] border border-[var(--border-primary)] bg-[var(--card-bg)] p-6 flex flex-col justify-between space-y-4">
           <div className="space-y-3">
-            <div className="text-xs uppercase font-bold text-[var(--text-primary)] tracking-wide">
+            <div className="text-[14px] font-semibold text-[var(--text-primary)]">
               Research question
             </div>
             {researchQuestion ? (
               <>
-                <h2 className="text-base font-bold text-[var(--text-primary)] leading-snug">
+                <h2 className="text-[18px] font-bold text-[var(--text-primary)] leading-snug">
                   {researchQuestion.title}
                 </h2>
-                <p className="text-xs text-[var(--text-muted)] leading-relaxed font-sans">
+                <p className="text-[13.5px] text-[var(--text-muted)] leading-relaxed font-sans">
                   {researchQuestion.text ??
                     'Claim text is unavailable for this node.'}
                 </p>
-                <div className="text-[10px] text-[var(--text-dim)]">
+                <div className="text-[12px] text-[var(--text-dim)]">
                   {researchQuestion.from === 'experiment'
                     ? 'From the latest experiment plan'
                     : 'From a claim node · no experiment plan yet'}
                 </div>
               </>
             ) : (
-              <div className="border border-dashed border-[var(--border-primary)] bg-[var(--bg-surface)] p-6 text-center space-y-1">
-                <div className="text-xs font-bold text-[var(--text-primary)]">
+              <div className="rounded-[10px] border border-dashed border-[var(--border-primary)] bg-[var(--bg-surface)] p-6 text-center space-y-1">
+                <div className="text-[13px] font-semibold text-[var(--text-primary)]">
                   No research question yet
                 </div>
-                <p className="text-[11px] text-[var(--text-dim)] font-sans">
+                <p className="text-[12px] text-[var(--text-dim)] font-sans">
                   This workspace has no claim nodes. Ingest a source to extract an
                   evidence-backed claim.
                 </p>
@@ -618,7 +618,7 @@ const LiveOverviewPage: React.FC<{ workspaceId: string; onOpenGraph: () => void 
 
           <button
             onClick={onOpenGraph}
-            className="flex items-center justify-center gap-2 w-full py-2.5 bg-[#f97316] text-black font-bold text-xs hover:bg-[#ea580c] transition shadow-md mt-2"
+            className="flex items-center justify-center gap-2 w-full py-2.5 rounded-[8px] bg-[#f97316] text-black font-semibold text-[13px] hover:bg-[#ea580c] transition shadow-md mt-2"
           >
             <span>Open research graph</span>
             <ArrowRight className="h-4 w-4" />
@@ -627,7 +627,7 @@ const LiveOverviewPage: React.FC<{ workspaceId: string; onOpenGraph: () => void 
       </div>
 
       {/* Recent Artifacts Table */}
-      <div className="border border-[var(--border-primary)] bg-[var(--card-bg)] p-6 space-y-4">
+      <div className="rounded-[10px] border border-[var(--border-primary)] bg-[var(--card-bg)] p-6 space-y-4">
         <div className="flex items-center justify-between">
           <div className="text-xs uppercase font-bold text-[var(--text-primary)] tracking-wide">
             Recent artifacts
@@ -672,14 +672,14 @@ const LiveOverviewPage: React.FC<{ workspaceId: string; onOpenGraph: () => void 
                     </td>
                     <td className="py-3 text-[var(--text-muted)] uppercase">{artifact.kind}</td>
                     <td className="py-3">
-                      <span className="badge-solid-white !text-[8px] rounded-none uppercase">
+                      <span className="badge-solid-white !text-[8px] rounded-[6px] uppercase">
                         {artifact.runStatus}
                       </span>
                     </td>
                     <td className="py-3">
                       {artifact.runVerdict ? (
                         <span
-                          className={`border px-1.5 py-0.5 uppercase text-[9px] rounded-none ${verdictTone(artifact.runVerdict)}`}
+                          className={`border px-1.5 py-0.5 uppercase text-[9px] rounded-[6px] ${verdictTone(artifact.runVerdict)}`}
                         >
                           {artifact.runVerdict}
                         </span>

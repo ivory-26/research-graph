@@ -165,12 +165,12 @@ const FixtureExperimentsPage: React.FC<ExperimentsPageProps> = ({
   onOpenCompare,
 }) => {
   return (
-    <div className="p-6 space-y-6 max-w-7xl mx-auto animate-fade-in font-mono">
+    <div className="p-6 space-y-6 max-w-7xl mx-auto animate-fade-in font-sans">
       {/* Top Action Bar */}
       <div className="flex justify-end">
         <button
           onClick={onOpenApproval}
-          className="flex items-center gap-1.5 px-3 py-2 bg-[#f97316] text-black font-bold text-xs hover:bg-[#ea580c] transition shadow-md"
+          className="flex items-center gap-1.5 rounded-[8px] px-3.5 py-2 bg-[#f97316] text-black font-semibold text-[13px] hover:bg-[#ea580c] transition shadow-md"
         >
           <Plus className="h-3.5 w-3.5" />
           <span>New experiment</span>
@@ -180,20 +180,20 @@ const FixtureExperimentsPage: React.FC<ExperimentsPageProps> = ({
       {/* Grid 2: Experiment Plan & Execution Safety Boundary */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* Experiment Plan Card */}
-        <div className="border border-[var(--border-primary)] bg-[var(--card-bg)] p-6 space-y-4 flex flex-col justify-between">
+        <div className="rounded-[10px] border border-[var(--border-primary)] bg-[var(--card-bg)] p-6 space-y-4 flex flex-col justify-between">
           <div className="space-y-3">
-            <div className="text-xs uppercase font-bold text-[var(--text-primary)] tracking-wide">
+            <div className="text-[14px] font-semibold text-[var(--text-primary)]">
               Experiment plan
             </div>
-            <h2 className="text-base font-bold text-[var(--text-primary)] font-mono">
+            <h2 className="text-[17px] font-bold text-[var(--text-primary)]">
               Random Forest Variable Importance
             </h2>
-            <p className="text-xs text-[var(--text-dim)] font-sans">
+            <p className="text-[13px] text-[var(--text-dim)] font-sans leading-relaxed">
               Test whether impurity-based importance ranks high-cardinality synthetic noise
               features among the top predictors.
             </p>
 
-            <div className="pt-2 border-t border-[var(--border-primary)] space-y-2 text-xs">
+            <div className="pt-2 border-t border-[var(--border-primary)] space-y-2 text-[13px]">
               <div className="flex justify-between">
                 <span className="text-[var(--text-dim)]">Dataset:</span>
                 <strong className="text-[var(--text-primary)]">Breast-w + 3 noise columns</strong>
@@ -204,9 +204,9 @@ const FixtureExperimentsPage: React.FC<ExperimentsPageProps> = ({
                   RandomForest · {Number(HERO_EXPERIMENT_SPEC_RUN_A.parameters.n_estimators || 100)} trees
                 </strong>
               </div>
-              <div className="flex justify-between">
+              <div className="flex justify-between items-center">
                 <span className="text-[var(--text-dim)]">Reproduction mode:</span>
-                <span className="badge-orange-outline !text-[8px] rounded-none uppercase">
+                <span className="badge-orange-outline rounded-[6px] uppercase">
                   {HERO_EXPERIMENT_SPEC_RUN_A.mode}
                 </span>
               </div>
@@ -219,22 +219,22 @@ const FixtureExperimentsPage: React.FC<ExperimentsPageProps> = ({
 
           <button
             onClick={onOpenApproval}
-            className="w-full mt-4 py-2 bg-[#f97316] text-black font-bold text-xs hover:bg-[#ea580c] transition text-center"
+            className="w-full mt-4 py-2.5 rounded-[8px] bg-[#f97316] text-black font-semibold text-[13px] hover:bg-[#ea580c] transition text-center"
           >
-            Review plan & approve →
+            Review plan &amp; approve →
           </button>
         </div>
 
         {/* Execution Safety Boundary Card */}
-        <div className="border border-[var(--border-primary)] bg-[var(--card-bg)] p-6 space-y-4">
-          <div className="text-xs uppercase font-bold text-[var(--text-primary)] tracking-wide">
+        <div className="rounded-[10px] border border-[var(--border-primary)] bg-[var(--card-bg)] p-6 space-y-4">
+          <div className="text-[14px] font-semibold text-[var(--text-primary)]">
             Execution safety boundary
           </div>
 
-          <div className="space-y-2.5 text-xs pt-1">
+          <div className="space-y-2.5 text-[13px] pt-1">
             <div className="flex justify-between items-center border-b border-[var(--border-primary)] pb-2">
               <span className="text-[var(--text-dim)]">Network access:</span>
-              <span className="badge-solid-white !text-[8px] rounded-none uppercase">
+              <span className="badge-solid-white rounded-[6px] uppercase">
                 {HERO_EXPERIMENT_SPEC_RUN_A.network === 'none'
                   ? 'DISABLED'
                   : HERO_EXPERIMENT_SPEC_RUN_A.network}
@@ -242,13 +242,13 @@ const FixtureExperimentsPage: React.FC<ExperimentsPageProps> = ({
             </div>
             <div className="flex justify-between items-center border-b border-[var(--border-primary)] pb-2">
               <span className="text-[var(--text-dim)]">Memory limit:</span>
-              <strong className="text-[var(--text-primary)]">
+              <strong className="text-[var(--text-primary)] font-mono">
                 {HERO_EXPERIMENT_SPEC_RUN_A.memoryMb} MB
               </strong>
             </div>
             <div className="flex justify-between items-center border-b border-[var(--border-primary)] pb-2">
               <span className="text-[var(--text-dim)]">Timeout:</span>
-              <strong className="text-[var(--text-primary)]">
+              <strong className="text-[var(--text-primary)] font-mono">
                 {HERO_EXPERIMENT_SPEC_RUN_A.timeoutSeconds} seconds
               </strong>
             </div>
@@ -265,7 +265,7 @@ const FixtureExperimentsPage: React.FC<ExperimentsPageProps> = ({
             </div>
           </div>
 
-          <p className="text-[11px] text-[var(--text-dim)] pt-2 border-t border-[var(--border-primary)] font-sans leading-relaxed">
+          <p className="text-[12px] text-[var(--text-dim)] pt-2 border-t border-[var(--border-primary)] font-sans leading-relaxed">
             Every experiment is configured for an isolated ephemeral microVM. Datasets and
             dependencies are specified deterministically before execution.
           </p>
@@ -275,15 +275,15 @@ const FixtureExperimentsPage: React.FC<ExperimentsPageProps> = ({
       {/* Recent Experiment Runs Table */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <div className="text-[11px] uppercase tracking-wider text-[var(--text-dim)]">
-            EXPERIMENT SPECIFICATIONS &amp; RUN TEMPLATES (PREVIEW)
+          <div className="text-[12px] font-semibold uppercase tracking-wider text-[var(--text-dim)]">
+            Experiment specifications &amp; run templates (Preview)
           </div>
-          <span className="badge-orange-outline !text-[8px] rounded-none">PREVIEW</span>
+          <span className="badge-orange-outline rounded-[6px]">PREVIEW</span>
         </div>
-        <div className="border border-[var(--border-primary)] bg-[var(--card-bg)] overflow-x-auto">
-          <table className="w-full text-left text-xs">
+        <div className="rounded-[10px] border border-[var(--border-primary)] bg-[var(--card-bg)] overflow-x-auto">
+          <table className="w-full text-left text-[13px]">
             <thead>
-              <tr className="border-b border-[var(--border-primary)] text-[10px] text-[var(--text-dim)] uppercase tracking-wider">
+              <tr className="border-b border-[var(--border-primary)] text-[11px] text-[var(--text-dim)] uppercase tracking-wider">
                 <th className="p-3">RUN</th>
                 <th className="p-3">METHOD</th>
                 <th className="p-3">MODE</th>
@@ -297,18 +297,18 @@ const FixtureExperimentsPage: React.FC<ExperimentsPageProps> = ({
                 <td className="p-3 font-semibold text-[var(--text-primary)]">Run A · root</td>
                 <td className="p-3 text-[var(--text-muted)]">Impurity importance</td>
                 <td className="p-3">
-                  <span className="badge-orange-outline !text-[8px] rounded-none">ADAPTED</span>
+                  <span className="badge-orange-outline rounded-[6px]">ADAPTED</span>
                 </td>
-                <td className="p-3 font-mono text-[11px] text-[var(--text-dim)]">
+                <td className="p-3 font-mono text-[12px] text-[var(--text-dim)]">
                   rank_impurity(noise_20) &le; 5
                 </td>
                 <td className="p-3">
-                  <span className="badge-solid-white !text-[8px] rounded-none">SPECIFICATION</span>
+                  <span className="badge-solid-white rounded-[6px]">SPECIFICATION</span>
                 </td>
                 <td className="p-3 text-right">
                   <button
                     onClick={onOpenCompare}
-                    className="px-2.5 py-1 border border-[var(--border-primary)] hover:border-[#f97316] hover:text-[#f97316] transition text-[11px]"
+                    className="rounded-[6px] px-3 py-1 border border-[var(--border-primary)] hover:border-[#f97316] hover:text-[#f97316] transition text-[12px]"
                   >
                     Compare
                   </button>
@@ -318,18 +318,18 @@ const FixtureExperimentsPage: React.FC<ExperimentsPageProps> = ({
                 <td className="p-3 font-semibold text-[var(--text-primary)]">Run B · what-if</td>
                 <td className="p-3 text-[var(--text-muted)]">Permutation importance</td>
                 <td className="p-3">
-                  <span className="badge-orange-outline !text-[8px] rounded-none">ADAPTED</span>
+                  <span className="badge-orange-outline rounded-[6px]">ADAPTED</span>
                 </td>
-                <td className="p-3 font-mono text-[11px] text-[var(--text-dim)]">
+                <td className="p-3 font-mono text-[12px] text-[var(--text-dim)]">
                   rank_permutation(noise_20) &gt; 5
                 </td>
                 <td className="p-3">
-                  <span className="badge-solid-white !text-[8px] rounded-none">SPECIFICATION</span>
+                  <span className="badge-solid-white rounded-[6px]">SPECIFICATION</span>
                 </td>
                 <td className="p-3 text-right">
                   <button
                     onClick={onOpenCompare}
-                    className="px-2.5 py-1 border border-[var(--border-primary)] hover:border-[#f97316] hover:text-[#f97316] transition text-[11px]"
+                    className="rounded-[6px] px-3 py-1 border border-[var(--border-primary)] hover:border-[#f97316] hover:text-[#f97316] transition text-[12px]"
                   >
                     Compare
                   </button>
@@ -530,7 +530,7 @@ const LiveExperimentsPage: React.FC<
   );
 
   return (
-    <div className="p-6 space-y-6 max-w-7xl mx-auto animate-fade-in font-mono">
+    <div className="p-6 space-y-6 max-w-7xl mx-auto animate-fade-in font-sans">
       <div className="flex items-center justify-between gap-3">
         <div>
           <div className="text-xs uppercase font-bold text-[var(--text-primary)] tracking-wide">
@@ -604,7 +604,7 @@ const LiveExperimentsPage: React.FC<
               Method: <span className="text-[var(--text-primary)]">{template?.method ?? 'scikit-learn'}</span>
             </div>
             <div>
-              Mode: <span className="badge-orange-outline !text-[8px] rounded-none">ADAPTED</span>
+              Mode: <span className="badge-orange-outline !text-[8px] rounded-[6px]">ADAPTED</span>
             </div>
             <div>
               Network:{' '}
@@ -755,11 +755,10 @@ const LiveExperimentsPage: React.FC<
           return (
             <div
               key={experiment.id}
-              className={`border bg-[var(--card-bg)] p-5 space-y-3 transition ${
-                isSelected
+              className={`border bg-[var(--card-bg)] p-5 space-y-3 transition ${isSelected
                   ? 'border-[#f97316]/70 shadow-[0_0_0_1px_rgba(249,115,22,0.25)]'
                   : 'border-[var(--border-primary)]'
-              }`}
+                }`}
             >
               <div className="flex items-start justify-between gap-3 flex-wrap">
                 <div className="space-y-1 min-w-0">
@@ -767,10 +766,10 @@ const LiveExperimentsPage: React.FC<
                     <span className="text-xs font-bold text-[var(--text-primary)] truncate">
                       {experiment.claimTitle}
                     </span>
-                    <span className="badge-orange-outline !text-[8px] rounded-none uppercase">
+                    <span className="badge-orange-outline !text-[8px] rounded-[6px] uppercase">
                       {experiment.mode}
                     </span>
-                    <span className="badge-solid-white !text-[8px] rounded-none uppercase">
+                    <span className="badge-solid-white !text-[8px] rounded-[6px] uppercase">
                       {experiment.approvalState}
                     </span>
                   </div>
@@ -788,7 +787,7 @@ const LiveExperimentsPage: React.FC<
                       className="text-[10px] text-[var(--text-dim)] font-sans"
                       title={experiment.templateName ?? undefined}
                     >
-                      <span className="badge-orange-outline !text-[8px] rounded-none uppercase mr-1.5">
+                      <span className="badge-orange-outline !text-[8px] rounded-[6px] uppercase mr-1.5">
                         Template test · fixed breast-w protocol
                       </span>
                       {experiment.templateName}
@@ -854,7 +853,7 @@ const LiveExperimentsPage: React.FC<
                         <span className="text-[var(--text-dim)]">{run.runner}</span>
                         {run.verdict && (
                           <span
-                            className={`border px-1.5 py-0.5 uppercase text-[9px] rounded-none ${verdictTone(run.verdict)}`}
+                            className={`border px-1.5 py-0.5 uppercase text-[9px] rounded-[6px] ${verdictTone(run.verdict)}`}
                           >
                             {run.verdict}
                           </span>

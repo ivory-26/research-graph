@@ -129,7 +129,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span className="font-mono text-xs font-black tracking-tight text-[var(--text-primary)] uppercase">
                 RESEARCHGRAPH
               </span>
-              <span className="badge-solid-white !text-[8px] !px-1 rounded-none">
+              <span className="badge-solid-white !text-[9px] !px-1.5 rounded-[6px]">
                 DIGITAL TWIN
               </span>
             </div>
@@ -145,7 +145,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <div className="relative hidden md:block" ref={workspaceMenuRef}>
             <button
               onClick={() => setIsWorkspaceMenuOpen(!isWorkspaceMenuOpen)}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 border border-[var(--border-primary)] bg-[var(--bg-surface)] hover:border-[var(--border-secondary)] hover:bg-[var(--bg-surface-hover)] transition text-xs font-mono text-[var(--text-primary)] group"
+              className="flex items-center gap-1.5 rounded-[6px] px-2.5 py-1.5 border border-[var(--border-primary)] bg-[var(--bg-surface)] hover:border-[var(--border-secondary)] hover:bg-[var(--bg-surface-hover)] transition text-xs font-mono text-[var(--text-primary)] group"
               title="Current Workspace: Research Graph"
             >
               <span className="font-semibold">{currentWorkspace}</span>
@@ -154,7 +154,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             {/* Workspace Selection Popover */}
             {isWorkspaceMenuOpen && (
-              <div className="absolute left-0 top-10 z-50 w-72 bg-[var(--bg-surface-elevated)] border border-[var(--border-primary)] p-2 shadow-2xl backdrop-blur-2xl animate-fade-in text-xs font-mono space-y-1">
+              <div className="absolute left-0 top-10 z-50 w-72 rounded-[10px] bg-[var(--bg-surface-elevated)] border border-[var(--border-primary)] p-2 shadow-2xl backdrop-blur-2xl animate-fade-in text-xs font-mono space-y-1">
                 <div className="px-2 py-1 text-[9px] uppercase tracking-wider text-[var(--text-dim)] border-b border-[var(--border-primary)] flex justify-between items-center">
                   <span>Workspaces</span>
                   <span className="text-emerald-400">Switch</span>

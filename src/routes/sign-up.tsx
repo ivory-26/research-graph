@@ -89,10 +89,10 @@ function SignUpPage() {
 
   return (
     <div className="flex min-h-screen w-screen items-center justify-center bg-[#08090b] text-[#e5e5e5] p-4 font-sans select-none">
-      <div className="w-full max-w-md border border-[#1e2229] bg-[#0d0f12] p-8 shadow-2xl rounded-none">
+      <div className="w-full max-w-md border border-[#1e2229] bg-[#0d0f12] p-8 shadow-2xl rounded-[12px]">
         {/* Brand Header */}
         <div className="flex items-center gap-3 mb-6 border-b border-[#1e2229] pb-5">
-          <div className="p-2.5 bg-[#f97316]/10 border border-[#f97316]/30 text-[#f97316] rounded-none">
+          <div className="p-2.5 bg-[#f97316]/10 border border-[#f97316]/30 text-[#f97316] rounded-[8px]">
             <ShieldCheck className="h-6 w-6" />
           </div>
           <div>
@@ -128,7 +128,7 @@ function SignUpPage() {
           type="button"
           onClick={handleGoogleSignIn}
           disabled={isLoading || isGoogleLoading}
-          className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-white text-[#1f2328] font-bold font-mono text-xs uppercase hover:bg-[#e6e6e6] transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed rounded-none"
+          className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-white text-[#1f2328] font-bold font-mono text-xs uppercase hover:bg-[#e6e6e6] transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed rounded-[6px]"
         >
           {isGoogleLoading ? (
             <>
@@ -163,7 +163,7 @@ function SignUpPage() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Dr. Claude Shannon"
-              className="w-full border border-[#262b33] bg-[#12151a] px-3.5 py-2.5 text-xs text-white placeholder-[#555] font-mono focus:border-[#f97316] focus:outline-none transition rounded-none"
+              className="w-full border border-[#262b33] bg-[#12151a] px-3.5 py-2.5 text-xs text-white placeholder-[#555] font-mono focus:border-[#f97316] focus:outline-none transition rounded-[6px]"
             />
           </div>
 
@@ -177,7 +177,7 @@ function SignUpPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="shannon@bell-labs.com"
-              className="w-full border border-[#262b33] bg-[#12151a] px-3.5 py-2.5 text-xs text-white placeholder-[#555] font-mono focus:border-[#f97316] focus:outline-none transition rounded-none"
+              className="w-full border border-[#262b33] bg-[#12151a] px-3.5 py-2.5 text-xs text-white placeholder-[#555] font-mono focus:border-[#f97316] focus:outline-none transition rounded-[6px]"
             />
           </div>
 
@@ -192,14 +192,14 @@ function SignUpPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••••••"
-              className="w-full border border-[#262b33] bg-[#12151a] px-3.5 py-2.5 text-xs text-white placeholder-[#555] font-mono focus:border-[#f97316] focus:outline-none transition rounded-none"
+              className="w-full border border-[#262b33] bg-[#12151a] px-3.5 py-2.5 text-xs text-white placeholder-[#555] font-mono focus:border-[#f97316] focus:outline-none transition rounded-[6px]"
             />
           </div>
 
           <button
             type="submit"
             disabled={isLoading || isGoogleLoading}
-            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-[#f97316] text-black font-bold font-mono text-xs uppercase hover:bg-[#ea580c] transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed rounded-none mt-2"
+            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-[#f97316] text-black font-bold font-mono text-xs uppercase hover:bg-[#ea580c] transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed rounded-[6px] mt-2"
           >
             {isLoading ? (
               <>

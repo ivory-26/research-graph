@@ -90,7 +90,7 @@ export const SourceNode: React.FC<NodeProps> = ({ data, selected }) => {
   // Image 1: Sharp Detailed Card Node Mode
   return (
     <div
-      className={`node-premium-card w-[185px] rounded-none p-3 transition-all ${
+      className={`node-premium-card w-[185px] rounded-[10px] p-3 transition-all ${
         isDimmed ? 'node-dimmed' : ''
       } ${
         isHighlighted
@@ -103,12 +103,12 @@ export const SourceNode: React.FC<NodeProps> = ({ data, selected }) => {
       <NodeToolbar
         isVisible={selected}
         position={Position.Top}
-        className="flex items-center gap-1 rounded-none border border-[var(--border-primary)] bg-[var(--bg-surface)] px-2 py-1 shadow-2xl backdrop-blur-md mb-1"
+        className="flex items-center gap-1 rounded-[6px] border border-[var(--border-primary)] bg-[var(--bg-surface)] px-2 py-1 shadow-2xl backdrop-blur-md mb-1"
       >
         <span className="font-mono text-[9px] uppercase tracking-wider text-[var(--text-dim)] mr-1">Source:</span>
         <button
           onClick={handleCopy}
-          className="flex items-center gap-1 rounded-none bg-[var(--bg-surface-hover)] px-1.5 py-0.5 text-[9px] font-mono text-[var(--text-primary)] hover:text-[#f97316] transition"
+          className="flex items-center gap-1 rounded-[6px] bg-[var(--bg-surface-hover)] px-1.5 py-0.5 text-[9px] font-mono text-[var(--text-primary)] hover:text-[#f97316] transition"
           title="Copy DOI"
         >
           {copied ? <Check className="h-3 w-3 text-[#f97316]" /> : <Copy className="h-3 w-3" />}
@@ -124,13 +124,13 @@ export const SourceNode: React.FC<NodeProps> = ({ data, selected }) => {
       <Handle
         type="source"
         position={Position.Right}
-        className="!bg-[var(--accent-orange)] !w-2.5 !h-2.5 !rounded-none"
+        className="!bg-[var(--accent-orange)] !w-2.5 !h-2.5 !rounded-full"
       />
 
       <div className="flex items-center justify-between mb-1.5">
         <div className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-wider text-[var(--text-muted)]">
           <span
-            className={`h-1.5 w-1.5 rounded-none ${
+            className={`h-1.5 w-1.5 rounded-full ${
               isHero ? 'bg-[#f97316] pulse-dot' : 'bg-[var(--text-dim)]'
             }`}
           />
@@ -167,7 +167,7 @@ export const ClaimNode: React.FC<NodeProps> = ({ data, selected }) => {
           position={Position.Top}
           className="flex items-center gap-1.5 border border-[var(--border-primary)] bg-[var(--bg-surface)] px-2 py-1 shadow-2xl backdrop-blur-md mb-1"
         >
-          <span className="badge-solid-white rounded-none">AUDITED HYPOTHESIS</span>
+          <span className="badge-solid-white rounded-[6px]">AUDITED HYPOTHESIS</span>
         </NodeToolbar>
 
         <Handle
@@ -196,7 +196,7 @@ export const ClaimNode: React.FC<NodeProps> = ({ data, selected }) => {
 
         {/* Floating Bottom Label */}
         <div className="absolute left-1/2 -translate-x-1/2 top-16 w-56 text-center pointer-events-none select-none">
-          <span className="badge-orange-outline !text-[8px] mb-1 rounded-none">CLAIM · QUALITATIVE</span>
+          <span className="badge-orange-outline !text-[8px] mb-1 rounded-[6px]">CLAIM · QUALITATIVE</span>
           <div className="text-[11px] font-mono font-bold text-[var(--text-primary)] leading-tight mt-0.5 line-clamp-2">
             {(data.text as string) || (data.title as string)}
           </div>
@@ -208,7 +208,7 @@ export const ClaimNode: React.FC<NodeProps> = ({ data, selected }) => {
   // Image 1: Sharp Detailed Card Node Mode
   return (
     <div
-      className={`node-premium-card w-[230px] rounded-none p-3.5 transition-all ${
+      className={`node-premium-card w-[230px] rounded-[10px] p-3.5 transition-all ${
         isDimmed ? 'node-dimmed' : ''
       } ${
         isHighlighted
@@ -219,25 +219,25 @@ export const ClaimNode: React.FC<NodeProps> = ({ data, selected }) => {
       <NodeToolbar
         isVisible={selected}
         position={Position.Top}
-        className="flex items-center gap-1.5 rounded-none border border-[var(--border-primary)] bg-[var(--bg-surface)] px-2 py-1 shadow-2xl backdrop-blur-md mb-1"
+        className="flex items-center gap-1.5 rounded-[6px] border border-[var(--border-primary)] bg-[var(--bg-surface)] px-2 py-1 shadow-2xl backdrop-blur-md mb-1"
       >
-        <span className="badge-solid-white rounded-none">AUDITED HYPOTHESIS</span>
+        <span className="badge-solid-white rounded-[6px]">AUDITED HYPOTHESIS</span>
       </NodeToolbar>
 
       <Handle
         type="target"
         position={Position.Left}
-        className="!bg-[#f97316] !w-2.5 !h-2.5 !rounded-none"
+        className="!bg-[#f97316] !w-2.5 !h-2.5 !rounded-full"
       />
       <Handle
         type="source"
         position={Position.Right}
-        className="!bg-[#f97316] !w-2.5 !h-2.5 !rounded-none"
+        className="!bg-[#f97316] !w-2.5 !h-2.5 !rounded-full"
       />
 
       <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-1.5 font-mono text-[9px] font-bold uppercase tracking-wider text-[#f97316]">
-          <span className="h-1.5 w-1.5 rounded-none bg-[#f97316] pulse-dot" />
+          <span className="h-1.5 w-1.5 rounded-full bg-[#f97316] pulse-dot" />
           <span>{(data.sublabel as string) || 'CLAIM · DETERMINISTIC'}</span>
         </div>
         <Target className="h-3.5 w-3.5 text-[#f97316]" />
@@ -310,7 +310,7 @@ export const MethodNode: React.FC<NodeProps> = ({ data, selected }) => {
   // Image 1: Sharp Detailed Card Node Mode
   return (
     <div
-      className={`node-premium-card w-[190px] rounded-none p-3 transition-all ${
+      className={`node-premium-card w-[190px] rounded-[10px] p-3 transition-all ${
         isDimmed ? 'node-dimmed' : ''
       } ${
         isHighlighted
@@ -321,7 +321,7 @@ export const MethodNode: React.FC<NodeProps> = ({ data, selected }) => {
       <NodeToolbar
         isVisible={selected}
         position={Position.Top}
-        className="flex items-center gap-1 rounded-none border border-[var(--border-primary)] bg-[var(--bg-surface)] px-2 py-1 shadow-2xl backdrop-blur-md mb-1"
+        className="flex items-center gap-1 rounded-[6px] border border-[var(--border-primary)] bg-[var(--bg-surface)] px-2 py-1 shadow-2xl backdrop-blur-md mb-1"
       >
         <span className="font-mono text-[9px] text-[var(--text-primary)]">{(data.library as string) || 'scikit-learn 1.9.1'}</span>
       </NodeToolbar>
@@ -329,17 +329,17 @@ export const MethodNode: React.FC<NodeProps> = ({ data, selected }) => {
       <Handle
         type="target"
         position={Position.Left}
-        className="!bg-[var(--accent-orange)] !w-2.5 !h-2.5 !rounded-none"
+        className="!bg-[var(--accent-orange)] !w-2.5 !h-2.5 !rounded-full"
       />
       <Handle
         type="source"
         position={Position.Right}
-        className="!bg-[var(--accent-orange)] !w-2.5 !h-2.5 !rounded-none"
+        className="!bg-[var(--accent-orange)] !w-2.5 !h-2.5 !rounded-full"
       />
 
       <div className="flex items-center justify-between mb-1">
         <div className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-wider text-[var(--text-dim)]">
-          <span className="h-1.5 w-1.5 rounded-none bg-[var(--text-dim)]" />
+          <span className="h-1.5 w-1.5 rounded-full bg-[var(--text-dim)]" />
           <span>METHOD</span>
         </div>
         <Cpu className="h-3 w-3 text-[var(--text-muted)]" />
@@ -414,7 +414,7 @@ export const DatasetNode: React.FC<NodeProps> = ({ data, selected }) => {
   // Image 1: Sharp Detailed Card Node Mode
   return (
     <div
-      className={`node-premium-card w-[190px] rounded-none p-3 transition-all ${
+      className={`node-premium-card w-[190px] rounded-[10px] p-3 transition-all ${
         isDimmed ? 'node-dimmed' : ''
       } ${
         isHighlighted
@@ -425,7 +425,7 @@ export const DatasetNode: React.FC<NodeProps> = ({ data, selected }) => {
       <NodeToolbar
         isVisible={selected}
         position={Position.Top}
-        className="flex items-center gap-1.5 rounded-none border border-[var(--border-primary)] bg-[var(--bg-surface)] px-2 py-1 shadow-2xl backdrop-blur-md mb-1"
+        className="flex items-center gap-1.5 rounded-[6px] border border-[var(--border-primary)] bg-[var(--bg-surface)] px-2 py-1 shadow-2xl backdrop-blur-md mb-1"
       >
         <ShieldCheck className="h-3.5 w-3.5 text-[#f97316]" />
         <span className="font-mono text-[9px] text-[var(--text-primary)]">
@@ -436,17 +436,17 @@ export const DatasetNode: React.FC<NodeProps> = ({ data, selected }) => {
       <Handle
         type="target"
         position={Position.Left}
-        className="!bg-[var(--accent-orange)] !w-2.5 !h-2.5 !rounded-none"
+        className="!bg-[var(--accent-orange)] !w-2.5 !h-2.5 !rounded-full"
       />
       <Handle
         type="source"
         position={Position.Right}
-        className="!bg-[var(--accent-orange)] !w-2.5 !h-2.5 !rounded-none"
+        className="!bg-[var(--accent-orange)] !w-2.5 !h-2.5 !rounded-full"
       />
 
       <div className="flex items-center justify-between mb-1">
         <div className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-wider text-[var(--text-dim)]">
-          <span className="h-1.5 w-1.5 rounded-none bg-[#f97316]" />
+          <span className="h-1.5 w-1.5 rounded-full bg-[#f97316]" />
           <span>{data.sublabel ? String(data.sublabel) : 'DATASET · ADAPTED'}</span>
         </div>
         <Database className="h-3 w-3 text-[var(--text-muted)]" />
@@ -513,7 +513,7 @@ export const RunNode: React.FC<NodeProps> = ({ data, selected }) => {
               {data.title as string}
             </span>
             {data.verdict ? (
-              <span className="badge-orange-outline !text-[7px] !px-1 rounded-none uppercase">
+              <span className="badge-orange-outline !text-[7px] !px-1 rounded-[6px] uppercase">
                 {String(data.verdict)}
               </span>
             ) : null}
@@ -529,7 +529,7 @@ export const RunNode: React.FC<NodeProps> = ({ data, selected }) => {
   // Image 1: Sharp Detailed Card Node Mode
   return (
     <div
-      className={`node-premium-card w-[190px] rounded-none p-3 transition-all ${
+      className={`node-premium-card w-[190px] rounded-[10px] p-3 transition-all ${
         isDimmed ? 'node-dimmed' : ''
       } ${
         isHighlighted
@@ -540,7 +540,7 @@ export const RunNode: React.FC<NodeProps> = ({ data, selected }) => {
       <NodeToolbar
         isVisible={selected}
         position={Position.Top}
-        className="flex items-center gap-1.5 rounded-none border border-[var(--border-primary)] bg-[var(--bg-surface)] px-2 py-1 shadow-2xl backdrop-blur-md mb-1"
+        className="flex items-center gap-1.5 rounded-[6px] border border-[var(--border-primary)] bg-[var(--bg-surface)] px-2 py-1 shadow-2xl backdrop-blur-md mb-1"
       >
         <span className="font-mono text-[9px] text-[var(--text-primary)]">E2B Sandbox · none network</span>
       </NodeToolbar>
@@ -548,18 +548,18 @@ export const RunNode: React.FC<NodeProps> = ({ data, selected }) => {
       <Handle
         type="target"
         position={Position.Left}
-        className="!bg-[var(--accent-orange)] !w-2.5 !h-2.5 !rounded-none"
+        className="!bg-[var(--accent-orange)] !w-2.5 !h-2.5 !rounded-full"
       />
       <Handle
         type="source"
         position={Position.Right}
-        className="!bg-[var(--accent-orange)] !w-2.5 !h-2.5 !rounded-none"
+        className="!bg-[var(--accent-orange)] !w-2.5 !h-2.5 !rounded-full"
       />
 
       <div className="flex items-center justify-between mb-1">
         <div className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-wider text-[var(--text-dim)]">
           <span
-            className={`h-1.5 w-1.5 rounded-none ${
+            className={`h-1.5 w-1.5 rounded-full ${
               isWhatIf ? 'bg-[var(--text-primary)]' : 'bg-[#f97316]'
             }`}
           />
@@ -577,7 +577,7 @@ export const RunNode: React.FC<NodeProps> = ({ data, selected }) => {
           {data.title as string}
         </span>
         {data.verdict ? (
-          <span className="badge-orange-outline !text-[8px] !px-1 rounded-none uppercase">
+          <span className="badge-orange-outline !text-[8px] !px-1 rounded-[6px] uppercase">
             {String(data.verdict)}
           </span>
         ) : null}
@@ -624,7 +624,7 @@ export const ResultNode: React.FC<NodeProps> = ({ data, selected }) => {
               {data.title as string}
             </span>
             {data.verdict ? (
-              <span className="badge-solid-white !text-[7px] !px-1 rounded-none uppercase">
+              <span className="badge-solid-white !text-[7px] !px-1 rounded-[6px] uppercase">
                 {String(data.verdict)}
               </span>
             ) : null}
@@ -640,7 +640,7 @@ export const ResultNode: React.FC<NodeProps> = ({ data, selected }) => {
   // Image 1: Sharp Detailed Card Node Mode
   return (
     <div
-      className={`node-premium-card w-[190px] rounded-none p-3 transition-all ${
+      className={`node-premium-card w-[190px] rounded-[10px] p-3 transition-all ${
         isDimmed ? 'node-dimmed' : ''
       } ${
         isHighlighted
@@ -651,12 +651,12 @@ export const ResultNode: React.FC<NodeProps> = ({ data, selected }) => {
       <Handle
         type="target"
         position={Position.Left}
-        className="!bg-[#f97316] !w-2.5 !h-2.5 !rounded-none"
+        className="!bg-[#f97316] !w-2.5 !h-2.5 !rounded-full"
       />
 
       <div className="flex items-center justify-between mb-1">
         <div className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-wider text-[#f97316]">
-          <span className="h-1.5 w-1.5 rounded-none bg-[#f97316] pulse-dot" />
+          <span className="h-1.5 w-1.5 rounded-full bg-[#f97316] pulse-dot" />
           <span className="font-bold">{data.sublabel ? String(data.sublabel) : 'RESULT · PREVIEW'}</span>
         </div>
         <CheckCircle2 className="h-3.5 w-3.5 text-[#f97316]" />
@@ -667,7 +667,7 @@ export const ResultNode: React.FC<NodeProps> = ({ data, selected }) => {
           {data.title as string}
         </span>
         {data.verdict ? (
-          <span className="badge-solid-white !text-[8px] !px-1 rounded-none uppercase">
+          <span className="badge-solid-white !text-[8px] !px-1 rounded-[6px] uppercase">
             {String(data.verdict)}
           </span>
         ) : null}
@@ -710,7 +710,7 @@ export const NoteNode: React.FC<NodeProps> = ({ data, selected }) => {
   // Image 1: Sharp Detailed Card Node Mode
   return (
     <div
-      className={`node-premium-card w-[190px] rounded-none p-3 transition-all ${
+      className={`node-premium-card w-[190px] rounded-[10px] p-3 transition-all ${
         isDimmed ? 'node-dimmed' : ''
       } ${
         isHighlighted
@@ -721,7 +721,7 @@ export const NoteNode: React.FC<NodeProps> = ({ data, selected }) => {
       <Handle
         type="target"
         position={Position.Left}
-        className="!bg-[#f97316] !w-2.5 !h-2.5 !rounded-none"
+        className="!bg-[#f97316] !w-2.5 !h-2.5 !rounded-full"
       />
       <div className="font-mono text-[9px] uppercase tracking-wider text-[var(--text-muted)] mb-1">
         AUDITOR NOTE

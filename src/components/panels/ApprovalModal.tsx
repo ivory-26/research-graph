@@ -70,11 +70,11 @@ export const ApprovalModal: React.FC<ApprovalModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-md animate-fade-in">
-      <div className="flex max-h-[90vh] w-full max-w-3xl flex-col rounded-none border border-[var(--border-primary)] bg-[var(--bg-primary)] text-[var(--text-secondary)] shadow-2xl">
+      <div className="flex max-h-[90vh] w-full max-w-3xl flex-col rounded-[10px] border border-[var(--border-primary)] bg-[var(--bg-primary)] text-[var(--text-secondary)] shadow-2xl">
         {/* Header with Sharp Corners */}
         <div className="flex items-center justify-between border-b border-[var(--border-primary)] p-5">
           <div className="flex items-center gap-3">
-            <div className="rounded-none bg-[#f97316]/10 p-2 text-[#f97316] border border-[#f97316]/30">
+            <div className="rounded-[6px] bg-[#f97316]/10 p-2 text-[#f97316] border border-[#f97316]/30">
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div>
@@ -82,7 +82,7 @@ export const ApprovalModal: React.FC<ApprovalModalProps> = ({
                 <h2 className="text-base font-bold text-[var(--text-primary)] font-mono uppercase tracking-tight">
                   Human Approval Gate: Experiment Plan
                 </h2>
-                <span className="badge-orange-outline rounded-none">
+                <span className="badge-orange-outline rounded-[6px]">
                   {hasLiveGate
                     ? repair
                       ? 'REPAIR APPROVAL'
@@ -103,7 +103,7 @@ export const ApprovalModal: React.FC<ApprovalModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="rounded-none p-1.5 text-[var(--text-dim)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition"
+            className="rounded-[6px] p-1.5 text-[var(--text-dim)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition"
           >
             <X className="h-4 w-4" />
           </button>
@@ -170,7 +170,7 @@ export const ApprovalModal: React.FC<ApprovalModalProps> = ({
 
           {/* Resource & Isolation Boundary Cards with Sharp Corners */}
           <div className="grid grid-cols-3 gap-3">
-            <div className="c p-3 flex items-center gap-3 bg-[var(--card-bg)] border border-[var(--border-primary)] rounded-none">
+            <div className="c p-3 flex items-center gap-3 bg-[var(--card-bg)] border border-[var(--border-primary)] rounded-[10px]">
               <WifiOff className="h-5 w-5 text-[#f97316]" />
               <div>
                 <div className="l text-[9px] text-[#f97316]">
@@ -182,7 +182,7 @@ export const ApprovalModal: React.FC<ApprovalModalProps> = ({
               </div>
             </div>
 
-            <div className="c p-3 flex items-center gap-3 bg-[var(--card-bg)] border border-[var(--border-primary)] rounded-none">
+            <div className="c p-3 flex items-center gap-3 bg-[var(--card-bg)] border border-[var(--border-primary)] rounded-[10px]">
               <Cpu className="h-5 w-5 text-[var(--text-primary)]" />
               <div>
                 <div className="l text-[9px]">
@@ -194,7 +194,7 @@ export const ApprovalModal: React.FC<ApprovalModalProps> = ({
               </div>
             </div>
 
-            <div className="c p-3 flex items-center gap-3 bg-[var(--card-bg)] border border-[var(--border-primary)] rounded-none">
+            <div className="c p-3 flex items-center gap-3 bg-[var(--card-bg)] border border-[var(--border-primary)] rounded-[10px]">
               <HardDrive className="h-5 w-5 text-[var(--text-primary)]" />
               <div>
                 <div className="l text-[9px]">
@@ -208,7 +208,7 @@ export const ApprovalModal: React.FC<ApprovalModalProps> = ({
           </div>
 
           {/* Dataset Lock & Spec */}
-          <div className="c p-4 bg-[var(--card-bg)] border border-[var(--border-primary)] text-xs space-y-1.5 rounded-none">
+          <div className="c p-4 bg-[var(--card-bg)] border border-[var(--border-primary)] text-xs space-y-1.5 rounded-[10px]">
             <div className="flex items-center justify-between">
               <span className="l">Dataset Reference:</span>
               <span className="m text-[var(--text-primary)] font-bold">
@@ -241,7 +241,7 @@ export const ApprovalModal: React.FC<ApprovalModalProps> = ({
                 Timeout = {spec.timeoutSeconds}s
               </span>
             </div>
-            <pre className="max-h-60 overflow-y-auto rounded-none border border-[var(--border-primary)] bg-[var(--card-bg)] p-4 font-mono text-[11px] text-[var(--text-primary)] leading-relaxed">
+            <pre className="max-h-60 overflow-y-auto rounded-[6px] border border-[var(--border-primary)] bg-[var(--card-bg)] p-4 font-mono text-[11px] text-[var(--text-primary)] leading-relaxed">
               <code>{entrypointScript}</code>
             </pre>
           </div>
@@ -253,7 +253,7 @@ export const ApprovalModal: React.FC<ApprovalModalProps> = ({
             onClick={() => hasLiveGate && experimentId && gateSeq != null && onReject(experimentId, gateSeq)}
             disabled={!hasLiveGate || isSubmitting}
             title={!hasLiveGate ? 'Open a live pipeline stream to receive an approval gate' : undefined}
-            className="h-8 px-4 rounded-none border border-[var(--border-primary)] bg-transparent text-xs font-mono uppercase text-[var(--text-dim)] hover:text-[var(--text-primary)] hover:border-[var(--border-secondary)] transition disabled:opacity-40 disabled:cursor-not-allowed"
+            className="h-8 px-4 rounded-[6px] border border-[var(--border-primary)] bg-transparent text-xs font-mono uppercase text-[var(--text-dim)] hover:text-[var(--text-primary)] hover:border-[var(--border-secondary)] transition disabled:opacity-40 disabled:cursor-not-allowed"
           >
             Reject Plan
           </button>
@@ -261,7 +261,7 @@ export const ApprovalModal: React.FC<ApprovalModalProps> = ({
             onClick={() => hasLiveGate && experimentId && gateSeq != null && onApprove(experimentId, gateSeq)}
             disabled={!hasLiveGate || isSubmitting}
             title={!hasLiveGate ? 'Open a live pipeline stream to receive an approval gate' : undefined}
-            className="h-8 px-4 rounded-none bg-[#f97316] text-black font-mono uppercase text-xs font-bold hover:bg-[#ea580c] transition shadow-[0_0_15px_rgba(249,115,22,0.3)] disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5"
+            className="h-8 px-4 rounded-[6px] bg-[#f97316] text-black font-mono uppercase text-xs font-bold hover:bg-[#ea580c] transition shadow-[0_0_15px_rgba(249,115,22,0.3)] disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5"
           >
             {isSubmitting ? 'Posting Approval...' : 'Confirm Plan Specification'}
           </button>

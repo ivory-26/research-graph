@@ -585,7 +585,7 @@ function CanvasInner({
             <div
               role="status"
               aria-live="polite"
-              className="flex items-center gap-2 border border-[var(--border-primary)] bg-[var(--bg-surface)] px-3 py-2 font-mono text-[11px] text-[var(--text-secondary)] shadow-xl backdrop-blur-md"
+              className="flex items-center gap-2 rounded-[10px] border border-[var(--border-primary)] bg-[var(--bg-surface)] px-3 py-2 font-mono text-[11px] text-[var(--text-secondary)] shadow-xl backdrop-blur-md"
             >
               <Loader2 className="h-3.5 w-3.5 animate-spin text-[#f97316]" />
               <span>Loading workspace graph from database…</span>
@@ -597,9 +597,9 @@ function CanvasInner({
         <Panel position="top-left" className="m-3 flex items-center justify-between w-[calc(100%-24px)] pointer-events-none gap-2">
           {/* Left: Quick Search Dock & Lineage Badge */}
           <div className="flex items-center gap-2 pointer-events-auto min-w-0">
-            {/* Node Quick Search Dock with Sharp Corners */}
+            {/* Node Quick Search Dock */}
             <div className="relative">
-              <div className="flex items-center gap-1.5 rounded-none border border-[var(--border-primary)] bg-[var(--bg-surface)] px-2.5 py-1.5 shadow-xl backdrop-blur-md">
+              <div className="flex items-center gap-1.5 rounded-[8px] border border-[var(--border-primary)] bg-[var(--bg-surface)] px-2.5 py-1.5 shadow-xl backdrop-blur-md">
                 <Search className="h-3.5 w-3.5 text-[var(--text-dim)]" />
                 <input
                   type="text"
@@ -625,18 +625,18 @@ function CanvasInner({
                 )}
               </div>
 
-              {/* Search Dropdown Results with Sharp Corners */}
+              {/* Search Dropdown Results */}
               {isSearchOpen && matchingNodes.length > 0 && (
-                <div className="absolute left-0 top-11 z-50 w-72 rounded-none border border-[var(--border-primary)] bg-[var(--bg-surface)] p-2 shadow-2xl backdrop-blur-xl animate-fade-in space-y-1">
-                  <div className="px-2 py-1 l text-[9px]">Matching Nodes</div>
+                <div className="absolute left-0 top-11 z-50 w-72 rounded-[10px] border border-[var(--border-primary)] bg-[var(--bg-surface)] p-2 shadow-2xl backdrop-blur-xl animate-fade-in space-y-1">
+                  <div className="px-2 py-1 l text-[10px]">Matching Nodes</div>
                   {matchingNodes.map((n) => (
                     <div
                       key={n.id}
                       onClick={() => handleJumpToNode(n)}
-                      className="flex items-center justify-between rounded-none px-2.5 py-1.5 text-xs text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] cursor-pointer transition"
+                      className="flex items-center justify-between rounded-[6px] px-2.5 py-1.5 text-xs text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] cursor-pointer transition"
                     >
                       <div className="truncate font-medium">{n.title}</div>
-                      <span className="font-mono text-[9px] uppercase text-[var(--text-dim)] ml-2">
+                      <span className="font-mono text-[10px] uppercase text-[var(--text-dim)] ml-2">
                         {n.type}
                       </span>
                     </div>
@@ -645,9 +645,9 @@ function CanvasInner({
               )}
             </div>
 
-            {/* Lineage Focus Badge with Sharp Corners */}
+            {/* Lineage Focus Badge */}
             {hasLineage && (
-              <div className="flex items-center gap-1.5 rounded-none border border-[#f97316]/60 bg-[#f97316]/10 px-2.5 py-1.5 text-[11px] font-mono text-[#f97316] shadow-xl backdrop-blur-md animate-fade-in truncate max-w-[220px]">
+              <div className="flex items-center gap-1.5 rounded-[8px] border border-[#f97316]/60 bg-[#f97316]/10 px-2.5 py-1.5 text-[11px] font-mono text-[#f97316] shadow-xl backdrop-blur-md animate-fade-in truncate max-w-[220px]">
                 <Zap className="h-3.5 w-3.5 text-[#f97316] flex-shrink-0" />
                 <span className="truncate">
                   Focus: <strong className="text-[var(--text-primary)]">{selectedNodeTitle}</strong>
@@ -657,7 +657,7 @@ function CanvasInner({
                     onSelectNode(null);
                     setHoveredNodeId(null);
                   }}
-                  className="ml-1 rounded-none p-0.5 hover:bg-[#f97316]/20 text-[#f97316] flex-shrink-0"
+                  className="ml-1 rounded-[4px] p-0.5 hover:bg-[#f97316]/20 text-[#f97316] flex-shrink-0"
                   title="Clear focus"
                 >
                   <X className="h-3 w-3" />
@@ -668,11 +668,11 @@ function CanvasInner({
 
           {/* Right: View Mode Switcher & Exploration Toolbar */}
           <div className="flex items-center gap-1.5 pointer-events-auto flex-shrink-0">
-            {/* Switchable View Mode: CARDS (Image 1) vs MEMORY GRAPH (Image 2) */}
-            <div className="flex items-center gap-0.5 rounded-none border border-[var(--border-primary)] bg-[var(--bg-surface)] p-1 shadow-xl backdrop-blur-md">
+            {/* Switchable View Mode: CARDS vs MEMORY GRAPH */}
+            <div className="flex items-center gap-0.5 rounded-[8px] border border-[var(--border-primary)] bg-[var(--bg-surface)] p-1 shadow-xl backdrop-blur-md">
               <button
                 onClick={() => handleToggleViewMode('cards')}
-                className={`flex items-center gap-1.5 rounded-none px-2.5 py-1 text-[11px] font-mono tracking-wider transition ${viewMode === 'cards'
+                className={`flex items-center gap-1.5 rounded-[6px] px-2.5 py-1 text-[11px] font-mono tracking-wider transition ${viewMode === 'cards'
                   ? 'bg-[var(--text-primary)] text-[var(--bg-primary)] font-bold shadow-sm'
                   : 'text-[var(--text-dim)] hover:text-[var(--text-primary)]'
                   }`}
@@ -683,7 +683,7 @@ function CanvasInner({
               </button>
               <button
                 onClick={() => handleToggleViewMode('memory')}
-                className={`flex items-center gap-1.5 rounded-none px-2.5 py-1 text-[11px] font-mono tracking-wider transition ${viewMode === 'memory'
+                className={`flex items-center gap-1.5 rounded-[6px] px-2.5 py-1 text-[11px] font-mono tracking-wider transition ${viewMode === 'memory'
                   ? 'bg-[#f97316] text-black font-bold shadow-[0_0_15px_rgba(249,115,22,0.55)]'
                   : 'text-[var(--text-dim)] hover:text-[var(--text-primary)]'
                   }`}
@@ -711,10 +711,10 @@ function CanvasInner({
             ) : (
               <>
                 {/* Cards Mode Category Filter Dock */}
-                <div className="flex items-center gap-1 rounded-none border border-[var(--border-primary)] bg-[var(--bg-surface)] p-1 shadow-xl backdrop-blur-md">
+                <div className="flex items-center gap-1 rounded-[8px] border border-[var(--border-primary)] bg-[var(--bg-surface)] p-1 shadow-xl backdrop-blur-md">
                   <button
                     onClick={() => setActiveFilter('all')}
-                    className={`rounded-none px-2.5 py-1 text-[11px] font-mono uppercase tracking-wider transition ${activeFilter === 'all'
+                    className={`rounded-[6px] px-2.5 py-1 text-[11px] font-mono uppercase tracking-wider transition ${activeFilter === 'all'
                       ? 'bg-[var(--text-primary)] text-[var(--bg-primary)] font-bold'
                       : 'text-[var(--text-dim)] hover:text-[var(--text-primary)]'
                       }`}
@@ -723,7 +723,7 @@ function CanvasInner({
                   </button>
                   <button
                     onClick={() => setActiveFilter('sources')}
-                    className={`rounded-none px-2.5 py-1 text-[11px] font-mono uppercase tracking-wider transition ${activeFilter === 'sources'
+                    className={`rounded-[6px] px-2.5 py-1 text-[11px] font-mono uppercase tracking-wider transition ${activeFilter === 'sources'
                       ? 'bg-[var(--text-primary)] text-[var(--bg-primary)] font-bold'
                       : 'text-[var(--text-dim)] hover:text-[var(--text-primary)]'
                       }`}
@@ -732,7 +732,7 @@ function CanvasInner({
                   </button>
                   <button
                     onClick={() => setActiveFilter('claims')}
-                    className={`rounded-none px-2.5 py-1 text-[11px] font-mono uppercase tracking-wider transition ${activeFilter === 'claims'
+                    className={`rounded-[6px] px-2.5 py-1 text-[11px] font-mono uppercase tracking-wider transition ${activeFilter === 'claims'
                       ? 'bg-[#f97316] text-black font-bold'
                       : 'text-[var(--text-dim)] hover:text-[var(--text-primary)]'
                       }`}
@@ -741,7 +741,7 @@ function CanvasInner({
                   </button>
                   <button
                     onClick={() => setActiveFilter('methods')}
-                    className={`rounded-none px-2.5 py-1 text-[11px] font-mono uppercase tracking-wider transition ${activeFilter === 'methods'
+                    className={`rounded-[6px] px-2.5 py-1 text-[11px] font-mono uppercase tracking-wider transition ${activeFilter === 'methods'
                       ? 'bg-[var(--text-primary)] text-[var(--bg-primary)] font-bold'
                       : 'text-[var(--text-dim)] hover:text-[var(--text-primary)]'
                       }`}
@@ -750,7 +750,7 @@ function CanvasInner({
                   </button>
                   <button
                     onClick={() => setActiveFilter('runs')}
-                    className={`rounded-none px-2.5 py-1 text-[11px] font-mono uppercase tracking-wider transition ${activeFilter === 'runs'
+                    className={`rounded-[6px] px-2.5 py-1 text-[11px] font-mono uppercase tracking-wider transition ${activeFilter === 'runs'
                       ? 'bg-[var(--text-primary)] text-[var(--bg-primary)] font-bold'
                       : 'text-[var(--text-dim)] hover:text-[var(--text-primary)]'
                       }`}
@@ -759,7 +759,7 @@ function CanvasInner({
                   </button>
                 </div>
 
-                {/* Grid Mode Switcher with Sharp Corners */}
+                {/* Grid Mode Switcher */}
                 <button
                   onClick={() => {
                     if (gridVariant === BackgroundVariant.Dots) setGridVariant(BackgroundVariant.Lines);
@@ -767,7 +767,7 @@ function CanvasInner({
                       setGridVariant(BackgroundVariant.Cross);
                     else setGridVariant(BackgroundVariant.Dots);
                   }}
-                  className="flex items-center gap-1 rounded-none border border-[var(--border-primary)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs text-[var(--text-dim)] shadow-xl backdrop-blur-md hover:text-[var(--text-primary)] transition"
+                  className="flex items-center gap-1 rounded-[8px] border border-[var(--border-primary)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs text-[var(--text-dim)] shadow-xl backdrop-blur-md hover:text-[var(--text-primary)] transition"
                   title="Toggle Grid Type"
                 >
                   <Grid className="h-3.5 w-3.5" />
@@ -782,10 +782,10 @@ function CanvasInner({
               </>
             )}
 
-            {/* Minimap Toggle with Sharp Corners */}
+            {/* Minimap Toggle */}
             <button
               onClick={() => setShowMinimap(!showMinimap)}
-              className={`flex items-center gap-1 rounded-none border border-[var(--border-primary)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs transition shadow-xl backdrop-blur-md ${showMinimap
+              className={`flex items-center gap-1 rounded-[8px] border border-[var(--border-primary)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs transition shadow-xl backdrop-blur-md ${showMinimap
                 ? 'text-[#f97316]'
                 : 'text-[var(--text-dim)] hover:text-[var(--text-primary)]'
                 }`}
@@ -796,13 +796,13 @@ function CanvasInner({
           </div>
         </Panel>
 
-        {/* BOTTOM-LEFT: MEMORY GRAPH CONSTELLATION OVERLAY (Obsidian / Kinetic AI Style) */}
+        {/* BOTTOM-LEFT: MEMORY GRAPH CONSTELLATION OVERLAY */}
         {viewMode === 'memory' && !isLoading && (
           <Panel
             position="bottom-left"
             className="m-3 ml-14 mb-3 select-none pointer-events-none animate-fade-in"
           >
-            <div className="space-y-1 font-mono text-xs backdrop-blur-md bg-[var(--bg-surface)]/90 border border-[var(--border-primary)] px-3 py-2 shadow-2xl">
+            <div className="space-y-1 rounded-[10px] font-mono text-xs backdrop-blur-md bg-[var(--bg-surface)]/90 border border-[var(--border-primary)] px-3 py-2 shadow-2xl">
               <div className="flex items-center gap-2 text-sky-400 font-semibold tracking-wide">
                 <span className="inline-block h-2 w-2 rounded-full bg-sky-400 shadow-[0_0_10px_#38bdf8] animate-pulse" />
                 <span>
@@ -844,7 +844,7 @@ function CanvasInner({
             nodeStrokeWidth={2}
             zoomable
             pannable
-            className="!rounded-none"
+            className="!rounded-[10px]"
             nodeColor={(n) => {
               if (theme === 'dark') {
                 switch (n.type) {

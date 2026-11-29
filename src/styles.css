@@ -1,58 +1,59 @@
-@import url("https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&family=Geist+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&display=swap");
 @import "tailwindcss";
 @import "@xyflow/react/dist/style.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: "Geist", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: "Geist Mono", "JetBrains Mono", monospace;
+  --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: "Source Serif 4", Georgia, Cambria, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 :root {
-  --bg-primary: #08090b;
-  --bg-surface: #08090b;
-  --bg-surface-hover: #121418;
-  --bg-surface-elevated: #15181f;
-  --border-primary: #1e2229;
-  --border-secondary: #2d333d;
+  --bg-primary: #10141d;
+  --bg-surface: #0d1017;
+  --bg-surface-hover: #151a24;
+  --bg-surface-elevated: #181e2a;
+  --border-primary: #222834;
+  --border-secondary: #323b4c;
   --text-primary: #ffffff;
   --text-secondary: #e5e5e5;
   --text-muted: #a3a3a3;
-  --text-dim: #737373;
+  --text-dim: #7c8596;
   --accent-orange: #f97316;
   --accent-orange-hover: #ea580c;
   --accent-orange-glow: rgba(249, 115, 22, 0.35);
-  --canvas-bg: #08090b;
-  --grid-dot: #171b22;
-  --minimap-mask: rgba(8, 9, 11, 0.85);
+  --canvas-bg: #10141d;
+  --grid-dot: #232a38;
+  --minimap-mask: rgba(16, 20, 29, 0.85);
   --header-bg: #08090b;
   --card-bg: #08090b;
-  --card-border: #1e2229;
-  --card-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --card-border: #222834;
+  --card-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 html.light {
-  --bg-primary: #f8fafc;
-  --bg-surface: #ffffff;
-  --bg-surface-hover: #f1f5f9;
+  --bg-primary: #f1f5f9;
+  --bg-surface: #f8fafc;
+  --bg-surface-hover: #e2e8f0;
   --bg-surface-elevated: #ffffff;
-  --border-primary: #e2e8f0;
-  --border-secondary: #cbd5e1;
+  --border-primary: #cbd5e1;
+  --border-secondary: #94a3b8;
   --text-primary: #0f172a;
   --text-secondary: #334155;
-  --text-muted: #64748b;
-  --text-dim: #94a3b8;
+  --text-muted: #475569;
+  --text-dim: #64748b;
   --accent-orange: #ea580c;
   --accent-orange-hover: #c2410c;
   --accent-orange-glow: rgba(234, 88, 12, 0.2);
-  --canvas-bg: #f8fafc;
+  --canvas-bg: #f1f5f9;
   --grid-dot: #cbd5e1;
-  --minimap-mask: rgba(248, 250, 252, 0.85);
+  --minimap-mask: rgba(241, 245, 249, 0.85);
   --header-bg: #ffffff;
   --card-bg: #ffffff;
-  --card-border: #e2e8f0;
-  --card-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --card-border: #dbe2ea;
+  --card-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
 /* Light theme contrast parity: map dark-tuned pastel accents to WCAG AA >= 4.5:1 values on light backgrounds */
@@ -95,41 +96,44 @@ body,
   margin: 0;
   background: var(--bg-primary);
   color: var(--text-secondary);
-  font-family: "Geist", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 html.dark,
 html.dark body,
 html.dark #app {
-  background: #08090b;
-  color: #e5e5e5;
+  background: var(--bg-primary);
+  color: var(--text-secondary);
   background-image: 
-    radial-gradient(at 0% 0%, rgba(249, 115, 22, 0.025) 0px, transparent 40%),
-    radial-gradient(at 100% 100%, rgba(255, 255, 255, 0.01) 0px, transparent 40%);
+    radial-gradient(at 15% 0%, rgba(249, 115, 22, 0.055) 0px, transparent 48%),
+    radial-gradient(at 90% 100%, rgba(56, 189, 248, 0.04) 0px, transparent 45%);
   background-attachment: fixed;
 }
 
 html.light,
 html.light body,
 html.light #app {
-  background: #f8fafc !important;
-  background-color: #f8fafc !important;
+  background: var(--bg-primary) !important;
+  background-color: var(--bg-primary) !important;
   background-image: none !important;
   color: #0f172a !important;
 }
 
 /* Technical Monospace & Numeral Scaling */
 .m {
-  font-family: "Geist Mono", "JetBrains Mono", monospace;
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
-/* Micro badges with 100% sharp corners */
+/* Micro badges with Efferd-style subtle 6px corners */
 .b {
-  font: 600 10px "Geist Mono", "JetBrains Mono", monospace;
-  padding: 2px 7px;
-  border-radius: 0px;
+  font: 600 11px var(--font-mono);
+  padding: 2px 8px;
+  border-radius: 6px;
   border: 1px solid;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -139,16 +143,16 @@ html.light #app {
   gap: 4px;
 }
 
-/* Inverted Solid Badge with sharp corners */
+/* Inverted Solid Badge */
 .badge-solid-white {
   background-color: var(--text-primary);
   color: var(--bg-primary);
   border: 1px solid var(--text-primary);
-  font: 700 9px "Geist Mono", monospace;
+  font: 600 10px var(--font-mono);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  padding: 1px 6px;
-  border-radius: 0px;
+  letter-spacing: 0.05em;
+  padding: 2px 7px;
+  border-radius: 6px;
   transition: all 0.2s ease;
 }
 
@@ -162,11 +166,11 @@ html.light .badge-solid-white {
   border: 1px solid rgba(249, 115, 22, 0.6);
   background-color: rgba(249, 115, 22, 0.08);
   color: var(--accent-orange);
-  font: 600 9px "Geist Mono", monospace;
+  font: 600 10px var(--font-mono);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  padding: 1px 6px;
-  border-radius: 0px;
+  letter-spacing: 0.05em;
+  padding: 2px 7px;
+  border-radius: 6px;
 }
 
 html.light .badge-orange-outline {
@@ -175,11 +179,11 @@ html.light .badge-orange-outline {
   color: #c2410c;
 }
 
-/* Precision Sharp Technical Surface */
+/* Efferd-inspired Card Surface with 10px Rounded Corners */
 .c {
   background: var(--card-bg);
   border: 1px solid var(--card-border);
-  border-radius: 0px;
+  border-radius: 10px;
   box-shadow: var(--card-shadow);
   transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
@@ -194,8 +198,8 @@ html.light .badge-orange-outline {
 }
 
 .l {
-  font: 600 10px "Geist Mono", "JetBrains Mono", monospace;
-  letter-spacing: 0.1em;
+  font: 600 11px var(--font-mono);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-dim);
 }
@@ -216,10 +220,10 @@ html.light .badge-orange-outline {
   animation: pulseGlow 1.8s ease-in-out infinite;
 }
 
-/* Precision Aerospace Node Cards with Sharp 0px Corners */
+/* Node Cards with Efferd-style 10px Rounded Corners */
 .node-premium-card {
   position: relative;
-  border-radius: 0px !important;
+  border-radius: 10px !important;
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   box-shadow: var(--card-shadow);
   backdrop-filter: blur(16px);
@@ -270,14 +274,14 @@ html.dark .node-premium-card:hover {
   transform: scale(1.6);
 }
 
-/* React Flow Canvas Customization with Sharp 0px Corners */
+/* React Flow Canvas Customization with Efferd-style Rounded Corners */
 .react-flow__renderer {
   background-color: transparent !important;
 }
 
 .react-flow__node {
-  border-radius: 0px !important;
-  font-family: "Geist", "Inter", sans-serif;
+  border-radius: 10px !important;
+  font-family: var(--font-sans);
   z-index: 10 !important;
 }
 
@@ -300,7 +304,7 @@ html.dark .node-premium-card:hover {
   border: 2px solid var(--bg-primary) !important;
   width: 8px !important;
   height: 8px !important;
-  border-radius: 0px !important;
+  border-radius: 9999px !important;
   transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -313,7 +317,7 @@ html.dark .node-premium-card:hover {
 .react-flow__controls {
   background-color: var(--card-bg) !important;
   border: 1px solid var(--card-border) !important;
-  border-radius: 0px !important;
+  border-radius: 8px !important;
   box-shadow: var(--card-shadow) !important;
   backdrop-filter: blur(12px) !important;
   overflow: hidden;
@@ -341,16 +345,17 @@ html.dark .node-premium-card:hover {
 .react-flow__minimap {
   background-color: var(--card-bg) !important;
   border: 1px solid var(--card-border) !important;
-  border-radius: 0px !important;
+  border-radius: 10px !important;
   box-shadow: var(--card-shadow) !important;
   backdrop-filter: blur(12px) !important;
+  overflow: hidden;
 }
 
 .react-flow__minimap-mask {
   fill: var(--minimap-mask) !important;
 }
 
-/* Custom Scrollbars with Sharp 0px Corners */
+/* Custom Scrollbars */
 ::-webkit-scrollbar {
   width: 5px;
   height: 5px;
@@ -358,15 +363,15 @@ html.dark .node-premium-card:hover {
 
 ::-webkit-scrollbar-track {
   background: var(--bg-primary);
-  border-radius: 0px;
+  border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb {
   background: var(--border-primary);
-  border-radius: 0px;
+  border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--border-secondary);
-  border-radius: 0px;
+  border-radius: 9999px;
 }
