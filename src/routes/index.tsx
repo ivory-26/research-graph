@@ -5,6 +5,7 @@ import { Navbar } from '../components/layout/Navbar';
 import { ResearchCanvas } from '../components/canvas/ResearchCanvas';
 import { EvidencePanel } from '../components/panels/EvidencePanel';
 import { OverviewPage } from '../components/panels/OverviewPage';
+import { LandingPage } from '../components/landing/LandingPage';
 import { SourcesPage } from '../components/panels/SourcesPage';
 import { AskResearchPage } from '../components/panels/AskResearchPage';
 import { AgentMonitorPage } from '../components/panels/AgentMonitorPage';
@@ -105,20 +106,36 @@ export const Route = createFileRoute('/')({
   beforeLoad: async ({ location }) => {
     const search = location.search as Record<string, unknown>;
     if (import.meta.env.DEV && search?.preview === 'true') {
-      return { user: null, isPreview: true };
+      return { user: null, isPreview: true, isLanding: false };
     }
 
     const user = await getCurrentUser();
     if (!user) {
-      throw redirect({
-        to: '/sign-in',
-        search: { redirect: location.href },
-      });
+      const hasWorkspaceIntent =
+        typeof search?.page === 'string' ||
+        typeof search?.workspace === 'string' ||
+        typeof search?.experimentId === 'string' ||
+        typeof search?.monitorExperiment === 'string';
+      if (hasWorkspaceIntent) {
+        throw redirect({
+          to: '/sign-in',
+          search: { redirect: location.href },
+        });
+      }
+      return { user: null, isPreview: false, isLanding: true };
     }
-    return { user, isPreview: false };
+    return { user, isPreview: false, isLanding: false };
   },
-  component: WorkspacePage,
+  component: IndexRouteComponent,
 });
+
+function IndexRouteComponent() {
+  const { isLanding } = Route.useRouteContext();
+  if (isLanding) {
+    return <LandingPage />;
+  }
+  return <WorkspacePage />;
+}
 
 function WorkspacePage() {
   const navigate = useNavigate({ from: '/' });
@@ -140,9 +157,51 @@ function WorkspacePage() {
   }));
   const [workspaces, setWorkspaces] = useState(WORKSPACES);
   const [workspaceRevision, setWorkspaceRevision] = useState(0);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    try {
+      return localStorage.getItem('researchgraph_sidebar_collapsed') === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
+
+  const toggleSidebarCollapse = () => {
+    setIsSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('researchgraph_sidebar_collapsed', String(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    const handleShortcut = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'b') {
+        const target = event.target as HTMLElement | null;
+        if (
+          target &&
+          (target.tagName === 'INPUT' ||
+            target.tagName === 'TEXTAREA' ||
+            target.tagName === 'SELECT' ||
+            target.isContentEditable)
+        ) {
+          return;
+        }
+        event.preventDefault();
+        toggleSidebarCollapse();
+      }
+    };
+    window.addEventListener('keydown', handleShortcut);
+    return () => window.removeEventListener('keydown', handleShortcut);
+  }, []);
 
   // URL-addressable active page and workspace (active id derived directly from search.workspace)
-  const currentPage: PageId = search.page ?? 'graph';
+  const currentPage: PageId = search.page ?? 'overview';
   const currentPageRef = useRef<PageId>(currentPage);
   currentPageRef.current = currentPage;
   const activeWorkspaceId =
@@ -914,11 +973,15 @@ function WorkspacePage() {
   };
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-[var(--bg-primary)] text-[var(--text-secondary)] font-sans">
-      {/* Ambient Seamless Left Navigation Rail */}
+    <div className="flex h-screen w-screen overflow-hidden bg-background text-foreground font-sans">
+      {/* Expandable Workspace Navigation Rail */}
       <Sidebar
         currentPage={currentPage}
         showFixtureCounts={graphSource === 'fixture'}
+        isCollapsed={isSidebarCollapsed}
+        onToggleCollapse={toggleSidebarCollapse}
+        mobileOpen={isMobileNavOpen}
+        onCloseMobile={() => setIsMobileNavOpen(false)}
         onNavigate={(page) => {
           setCurrentPage(page);
           if (page === 'graph') setIsInspectorOpen(true);
@@ -926,7 +989,7 @@ function WorkspacePage() {
       />
 
       {/* Main Continuous Workspace Area */}
-      <div className="flex flex-1 flex-col overflow-hidden min-w-0 bg-[var(--bg-primary)]">
+      <div className="flex flex-1 flex-col overflow-hidden min-w-0 bg-background">
         {/* Top Navbar */}
         <Navbar
           currentWorkspace={`${activeWorkspaceObj.name} · ${
@@ -941,6 +1004,7 @@ function WorkspacePage() {
           activeWorkspaceId={activeWorkspaceObj.id}
           workspaces={workspaces}
           onSelectWorkspace={handleSelectWorkspace}
+          currentPage={currentPage}
           showInspectorToggle={currentPage === 'graph'}
           isInspectorOpen={isInspectorOpen}
           onToggleInspector={() => setIsInspectorOpen(!isInspectorOpen)}
@@ -952,6 +1016,8 @@ function WorkspacePage() {
             setNoteCenterPosition(center ?? null);
             setIsNoteComposerOpen(true);
           }}
+          onToggleSidebar={toggleSidebarCollapse}
+          onOpenMobileNav={() => setIsMobileNavOpen(true)}
           onSignOut={handleSignOut}
         />
 
@@ -1116,8 +1182,12 @@ function WorkspacePage() {
 
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-5 right-5 z-50 border border-emerald-500/50 bg-[#101e16] text-emerald-200 px-4 py-2.5 text-xs font-mono shadow-2xl animate-fade-in flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-5 right-5 z-50 rounded-lg border border-status-ok/45 bg-card px-4 py-2.5 text-xs font-mono text-foreground shadow-2xl animate-fade-in flex items-center gap-2.5"
+        >
+          <span className="size-2 rounded-full bg-status-ok" />
           <span>{toastMessage}</span>
         </div>
       )}

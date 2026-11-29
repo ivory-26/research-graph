@@ -1,23 +1,30 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { DEMO_WORKSPACE_SUBTITLE } from '../../data/demoWorkspace';
+import { useState, useRef, useEffect } from 'react';
 import {
-  Play,
+  ChevronDown,
+  ChevronRight,
+  Download,
   Terminal,
   PanelRight,
+  PanelLeft,
+  Menu,
+  Play,
   Sun,
   Moon,
   MoreHorizontal,
-  Download,
-  ChevronDown,
+  PenSquare,
   LogOut,
-  StickyNote,
+  Check,
 } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
+import { PAGE_TITLES, type PageId } from './Sidebar';
 
-interface WorkspaceOption {
+export interface WorkspaceOption {
   id: string;
   name: string;
-  subtitle: string;
+  subtitle?: string;
 }
 
 interface NavbarProps {
@@ -25,6 +32,7 @@ interface NavbarProps {
   activeWorkspaceId?: string;
   workspaces?: WorkspaceOption[];
   onSelectWorkspace?: (workspaceId: string) => void;
+  currentPage?: PageId;
   showInspectorToggle?: boolean;
   isInspectorOpen?: boolean;
   onToggleInspector?: () => void;
@@ -33,13 +41,32 @@ interface NavbarProps {
   onToggleConsole: () => void;
   onOpenNoteComposer?: () => void;
   onSignOut?: () => void;
+  onToggleSidebar?: () => void;
+  onOpenMobileNav?: () => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({
-  currentWorkspace = 'Research Graph',
+function getWorkspaceStatus(currentWorkspace: string): {
+  label: string;
+  variant: 'success' | 'brand' | 'warning' | 'destructive';
+} {
+  if (currentWorkspace.includes('database') && !currentWorkspace.includes('loading')) {
+    return { label: 'Database', variant: 'success' };
+  }
+  if (currentWorkspace.includes('loading')) {
+    return { label: 'Loading', variant: 'warning' };
+  }
+  if (currentWorkspace.includes('unavailable')) {
+    return { label: 'Unavailable', variant: 'destructive' };
+  }
+  return { label: 'Demo Fixture', variant: 'brand' };
+}
+
+export function Navbar({
+  currentWorkspace = 'research-graph · demo fixture',
   activeWorkspaceId,
-  workspaces,
+  workspaces = [{ id: 'research-graph', name: 'Research Graph' }],
   onSelectWorkspace,
+  currentPage = 'overview',
   showInspectorToggle = false,
   isInspectorOpen = false,
   onToggleInspector,
@@ -48,33 +75,28 @@ export const Navbar: React.FC<NavbarProps> = ({
   onToggleConsole,
   onOpenNoteComposer,
   onSignOut,
-}) => {
+  onToggleSidebar,
+  onOpenMobileNav,
+}: NavbarProps) {
   const { theme, toggleTheme } = useTheme();
-  const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false);
-  const [isWorkspaceMenuOpen, setIsWorkspaceMenuOpen] = useState(false);
-  const moreMenuRef = useRef<HTMLDivElement>(null);
-  const moreButtonRef = useRef<HTMLButtonElement>(null);
-  const workspaceMenuRef = useRef<HTMLDivElement>(null);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
 
-  // Close menus on outside click or Escape
   useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (moreMenuRef.current && !moreMenuRef.current.contains(e.target as Node)) {
-        setIsMoreMenuOpen(false);
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setDropdownOpen(false);
       }
-      if (workspaceMenuRef.current && !workspaceMenuRef.current.contains(e.target as Node)) {
-        setIsWorkspaceMenuOpen(false);
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setMenuOpen(false);
       }
     };
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        if (isMoreMenuOpen) {
-          setIsMoreMenuOpen(false);
-          moreButtonRef.current?.focus();
-        }
-        if (isWorkspaceMenuOpen) {
-          setIsWorkspaceMenuOpen(false);
-        }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setDropdownOpen(false);
+        setMenuOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -83,273 +105,253 @@ export const Navbar: React.FC<NavbarProps> = ({
       document.removeEventListener('mousedown', handleClickOutside);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isMoreMenuOpen, isWorkspaceMenuOpen]);
+  }, []);
 
-  const handleMenuKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    const items = Array.from(
-      e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="menuitem"]'),
-    );
-    if (items.length === 0) return;
-    const currentIndex = items.indexOf(document.activeElement as HTMLButtonElement);
-
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      items[(currentIndex + 1) % items.length]?.focus();
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      items[(currentIndex - 1 + items.length) % items.length]?.focus();
-    } else if (e.key === 'Home') {
-      e.preventDefault();
-      items[0]?.focus();
-    } else if (e.key === 'End') {
-      e.preventDefault();
-      items[items.length - 1]?.focus();
-    }
-  };
-
-  useEffect(() => {
-    if (isMoreMenuOpen) {
-      const firstItem = moreMenuRef.current?.querySelector<HTMLButtonElement>('[role="menuitem"]');
-      firstItem?.focus();
-    }
-  }, [isMoreMenuOpen]);
+  const currentWsObj =
+    workspaces.find((w) => w.id === activeWorkspaceId) || workspaces[0];
+  const workspaceDisplayName = currentWsObj?.name ?? 'Research Graph';
+  const statusInfo = getWorkspaceStatus(currentWorkspace);
+  const pageTitle = PAGE_TITLES[currentPage];
 
   return (
-    <header className="flex flex-col w-full z-30 select-none border-b border-[var(--border-primary)] bg-[var(--header-bg)] transition-colors duration-200">
-      {/* Prithvi Twin Signature 2px Tri-color Header Accent Stripe */}
-      <div className="flex h-[2px] w-full">
-        <div className={`w-1/3 ${theme === 'dark' ? 'bg-white' : 'bg-[#f97316]/40'}`} />
-        <div className="w-1/3 bg-[#f97316]" />
-        <div className={`w-1/3 ${theme === 'dark' ? 'bg-[var(--border-primary)]' : 'bg-slate-200'}`} />
-      </div>
+    <header className="sticky top-0 z-40 flex h-14 w-full shrink-0 items-center justify-between gap-3 border-b border-border bg-card/95 px-4 backdrop-blur-md select-none">
+      {/* Left: Mobile Nav + Breadcrumb + Workspace Selector */}
+      <div className="flex min-w-0 items-center gap-2.5">
+        {onOpenMobileNav && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            onClick={onOpenMobileNav}
+            aria-label="Open navigation menu"
+            className="md:hidden shrink-0"
+          >
+            <Menu className="size-4" />
+          </Button>
+        )}
 
-      <div className="flex h-16 min-h-[64px] w-full items-center justify-between gap-3 px-5 text-[var(--text-secondary)]">
-        {/* LEFT SECTION: Brand Identity, Digital Twin Badge, Subtitle & Workspace Selector (Icon removed from top nav; preserved on left rail) */}
-        <div className="flex items-center gap-3 min-w-0">
-          {/* Brand Identity & Subtitle */}
-          <div className="flex flex-col min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-xs font-black tracking-tight text-[var(--text-primary)] uppercase">
-                RESEARCHGRAPH
-              </span>
-              <span className="badge-solid-white !text-[8px] !px-1 rounded-none">
-                DIGITAL TWIN
-              </span>
-            </div>
-            <span className="text-[9px] text-[var(--text-dim)] font-mono tracking-widest uppercase truncate hidden sm:inline">
-              EMPIRICAL REPRODUCIBILITY ENGINE
-            </span>
-          </div>
+        {onToggleSidebar && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            onClick={onToggleSidebar}
+            aria-label="Toggle sidebar width"
+            title="Toggle sidebar (⌘B)"
+            className="hidden md:inline-flex shrink-0"
+          >
+            <PanelLeft className="size-4" />
+          </Button>
+        )}
 
-          {/* Vertical Separator */}
-          <div className="h-6 w-[1px] bg-[var(--border-primary)] hidden md:block" />
+        {/* Workspace Switcher Dropdown */}
+        <div className="relative min-w-0" ref={dropdownRef}>
+          <button
+            type="button"
+            onClick={() => setDropdownOpen((o) => !o)}
+            aria-expanded={dropdownOpen}
+            aria-haspopup="listbox"
+            className={cn(
+              'flex items-center gap-1.5 rounded-lg border border-transparent px-2 py-1 text-sm font-medium text-foreground transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              dropdownOpen ? 'border-border bg-accent' : 'hover:bg-accent/70'
+            )}
+          >
+            <span className="truncate max-w-44 font-semibold">{workspaceDisplayName}</span>
+            <ChevronDown
+              className={cn(
+                'size-3.5 shrink-0 text-muted-foreground transition-transform duration-150',
+                dropdownOpen && 'rotate-180'
+              )}
+            />
+          </button>
 
-          {/* Workspace Selector (Displaying: Research Graph) */}
-          <div className="relative hidden md:block" ref={workspaceMenuRef}>
-            <button
-              onClick={() => setIsWorkspaceMenuOpen(!isWorkspaceMenuOpen)}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 border border-[var(--border-primary)] bg-[var(--bg-surface)] hover:border-[var(--border-secondary)] hover:bg-[var(--bg-surface-hover)] transition text-xs font-mono text-[var(--text-primary)] group"
-              title="Current Workspace: Research Graph"
+          {dropdownOpen && (
+            <div
+              role="listbox"
+              aria-label="Workspaces"
+              className="absolute left-0 top-full z-50 mt-1.5 w-72 rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-xl animate-fade-in"
             >
-              <span className="font-semibold">{currentWorkspace}</span>
-              <ChevronDown className="h-3 w-3 text-[var(--text-dim)] group-hover:text-[var(--text-primary)] transition-transform duration-150" />
-            </button>
-
-            {/* Workspace Selection Popover */}
-            {isWorkspaceMenuOpen && (
-              <div className="absolute left-0 top-10 z-50 w-72 bg-[var(--bg-surface-elevated)] border border-[var(--border-primary)] p-2 shadow-2xl backdrop-blur-2xl animate-fade-in text-xs font-mono space-y-1">
-                <div className="px-2 py-1 text-[9px] uppercase tracking-wider text-[var(--text-dim)] border-b border-[var(--border-primary)] flex justify-between items-center">
-                  <span>Workspaces</span>
-                  <span className="text-emerald-400">Switch</span>
-                </div>
-                {(workspaces && workspaces.length > 0
-                  ? workspaces
-                  : [
-                      {
-                        id: 'research-graph',
-                        name: currentWorkspace,
-                        subtitle: DEMO_WORKSPACE_SUBTITLE,
-                      },
-                    ]
-                ).map((ws) => {
-                  const isActive = activeWorkspaceId
-                    ? ws.id === activeWorkspaceId
-                    : ws.name === currentWorkspace || ws.id === currentWorkspace;
+              <div className="px-2.5 py-1.5 text-xs font-mono uppercase tracking-wider text-muted-foreground">
+                Switch Workspace
+              </div>
+              <div className="space-y-0.5">
+                {workspaces.map((ws) => {
+                  const isSelected = ws.id === activeWorkspaceId;
                   return (
                     <button
                       key={ws.id}
                       type="button"
+                      role="option"
+                      aria-selected={isSelected}
                       onClick={() => {
                         onSelectWorkspace?.(ws.id);
-                        setIsWorkspaceMenuOpen(false);
+                        setDropdownOpen(false);
                       }}
-                      className={`w-full text-left p-2 flex items-center justify-between transition border ${
-                        isActive
-                          ? 'bg-[var(--bg-surface-hover)] text-[var(--text-primary)] border-[#f97316]/50'
-                          : 'bg-transparent text-[var(--text-secondary)] border-transparent hover:bg-[var(--bg-surface-hover)] hover:border-[var(--border-primary)]'
-                      }`}
-                    >
-                      <div className="min-w-0 pr-2">
-                        <div className="font-bold flex items-center gap-1.5 text-xs truncate">
-                          <span>{ws.name}</span>
-                        </div>
-                        <div className="text-[10px] text-[var(--text-dim)] mt-0.5 truncate">
-                          {ws.subtitle}
-                        </div>
-                      </div>
-                      {isActive && (
-                        <span className="text-[9px] text-[#f97316] uppercase font-bold shrink-0">Active</span>
+                      className={cn(
+                        'flex w-full items-start justify-between gap-2 rounded-lg px-2.5 py-2 text-left transition-colors cursor-pointer',
+                        isSelected
+                          ? 'bg-accent text-accent-foreground'
+                          : 'text-foreground hover:bg-accent/60'
                       )}
+                    >
+                      <div className="min-w-0">
+                        <div className="truncate text-sm font-medium">{ws.name}</div>
+                        {ws.subtitle && (
+                          <div className="truncate text-xs text-muted-foreground mt-0.5">
+                            {ws.subtitle}
+                          </div>
+                        )}
+                      </div>
+                      {isSelected && <Check className="size-4 shrink-0 text-brand mt-0.5" />}
                     </button>
                   );
                 })}
               </div>
-            )}
-          </div>
-
+            </div>
+          )}
         </div>
 
-        {/* RIGHT SECTION: Plan & Run + Overflow Menu */}
-        <div className="flex items-center gap-2 flex-shrink-0">
-          {onOpenNoteComposer && (
-            <button
-              type="button"
-              onClick={onOpenNoteComposer}
-              className="flex items-center gap-1.5 h-9 px-3 rounded-[6px] border border-amber-500/50 bg-amber-500/10 text-amber-500 font-mono text-xs uppercase font-bold hover:bg-amber-500 hover:text-black transition-colors"
-              title="Add Auditor Note"
-            >
-              <StickyNote className="h-3.5 w-3.5" />
-              <span>Note</span>
-            </button>
-          )}
+        {/* Breadcrumb separator & Active Page Title */}
+        <ChevronRight className="hidden sm:inline size-3.5 shrink-0 text-dim" />
+        <span className="hidden sm:inline truncate text-sm font-medium text-muted-foreground">
+          {pageTitle}
+        </span>
 
-          <button
+        {/* Data Mode Indicator Badge */}
+        <Badge variant={statusInfo.variant} className="hidden lg:inline-flex shrink-0">
+          {statusInfo.label}
+        </Badge>
+      </div>
+
+      {/* Right: Contextual Actions */}
+      <div className="flex shrink-0 items-center gap-2">
+        {onOpenNoteComposer && showInspectorToggle && (
+          <Button
             type="button"
-            onClick={onOpenApproval}
-            className="flex items-center gap-1.5 h-9 px-3.5 rounded-[6px] bg-[#f97316] text-black font-medium text-[14px] hover:bg-[#ea580c] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f97316]"
-            title="Review experiment plan and execute reproducible run"
+            variant="outline"
+            size="sm"
+            onClick={onOpenNoteComposer}
+            title="Add freehand note node"
+            aria-label="Add Note"
           >
-            <Play className="h-3.5 w-3.5 fill-current" />
-            <span>Plan &amp; Run</span>
-          </button>
+            <PenSquare className="size-3.5" />
+            <span className="hidden sm:inline">Note</span>
+          </Button>
+        )}
 
-          {/* Overflow Menu */}
-          <div className="relative" ref={moreMenuRef}>
-            <button
-              ref={moreButtonRef}
-              type="button"
-              onClick={() => setIsMoreMenuOpen(!isMoreMenuOpen)}
-              aria-expanded={isMoreMenuOpen}
-              aria-haspopup="menu"
-              aria-label="More actions"
-              className={`w-9 h-9 rounded-[6px] border flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f97316] ${isMoreMenuOpen
-                ? 'border-[var(--border-secondary)] text-[var(--text-primary)] bg-[var(--bg-surface-hover)]'
-                : 'border-[var(--border-primary)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--border-secondary)]'
-                }`}
-              title="More actions"
-            >
-              <MoreHorizontal className="h-4 w-4" />
-            </button>
+        <Button
+          type="button"
+          variant="default"
+          size="sm"
+          onClick={onOpenApproval}
+        >
+          <Play className="size-3.5 fill-current" />
+          <span>Plan & Run</span>
+        </Button>
 
-            {isMoreMenuOpen && (
-              <div
-                role="menu"
-                onKeyDown={handleMenuKeyDown}
-                className="absolute right-0 top-11 z-50 w-52 rounded-[10px] bg-[var(--bg-surface-elevated)] border border-[var(--border-primary)] p-1.5 shadow-xl space-y-0.5 text-[14px]"
+        {/* Secondary Overflow Menu */}
+        <div className="relative" ref={menuRef}>
+          <Button
+            type="button"
+            variant="outline"
+            size="icon-sm"
+            onClick={() => setMenuOpen((o) => !o)}
+            aria-label="More workspace options"
+            aria-expanded={menuOpen}
+          >
+            <MoreHorizontal className="size-4" />
+          </Button>
+
+          {menuOpen && (
+            <div className="absolute right-0 top-full z-50 mt-1.5 w-52 rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-xl animate-fade-in">
+              <button
+                type="button"
+                onClick={() => {
+                  onToggleConsole();
+                  setMenuOpen(false);
+                }}
+                className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-foreground hover:bg-accent transition-colors cursor-pointer"
               >
+                <Terminal className="size-4 text-muted-foreground" />
+                <span>Console</span>
+              </button>
+
+              {showInspectorToggle && onToggleInspector && (
                 <button
                   type="button"
-                  role="menuitem"
                   onClick={() => {
-                    setIsMoreMenuOpen(false);
-                    onToggleConsole();
+                    onToggleInspector();
+                    setMenuOpen(false);
                   }}
-                  className="w-full flex items-center gap-2.5 rounded-[6px] px-2.5 py-2 text-left text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f97316]"
-                >
-                  <Terminal className="h-4 w-4 text-[var(--text-muted)]" />
-                  <span>Terminal</span>
-                </button>
-
-                {showInspectorToggle && onToggleInspector && (
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      setIsMoreMenuOpen(false);
-                      onToggleInspector();
-                    }}
-                    className="w-full flex items-center justify-between rounded-[6px] px-2.5 py-2 text-left text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f97316]"
-                  >
-                    <span className="flex items-center gap-2.5">
-                      <PanelRight className="h-4 w-4 text-[var(--text-muted)]" />
-                      <span>Inspector</span>
-                    </span>
-                    {isInspectorOpen && (
-                      <span className="text-xs text-[var(--text-muted)]">On</span>
-                    )}
-                  </button>
-                )}
-
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setIsMoreMenuOpen(false);
-                    onOpenExport();
-                  }}
-                  className="w-full flex items-center gap-2.5 rounded-[6px] px-2.5 py-2 text-left text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f97316]"
-                >
-                  <Download className="h-4 w-4 text-[var(--text-muted)]" />
-                  <span>Export workspace…</span>
-                </button>
-
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setIsMoreMenuOpen(false);
-                    toggleTheme();
-                  }}
-                  className="w-full flex items-center justify-between rounded-[6px] px-2.5 py-2 text-left text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f97316]"
+                  className="flex w-full items-center justify-between gap-2.5 rounded-lg px-2.5 py-2 text-sm text-foreground hover:bg-accent transition-colors cursor-pointer"
                 >
                   <span className="flex items-center gap-2.5">
-                    {theme === 'dark' ? (
-                      <Moon className="h-4 w-4 text-[var(--text-muted)]" />
-                    ) : (
-                      <Sun className="h-4 w-4 text-[var(--text-muted)]" />
-                    )}
-                    <span>Theme</span>
+                    <PanelRight className="size-4 text-muted-foreground" />
+                    <span>Inspector</span>
                   </span>
-                  <span className="text-xs text-[var(--text-muted)]">
-                    {theme === 'dark' ? 'Dark' : 'Light'}
+                  <span
+                    className={cn(
+                      'text-xs font-mono',
+                      isInspectorOpen ? 'text-brand font-semibold' : 'text-muted-foreground'
+                    )}
+                  >
+                    {isInspectorOpen ? 'Open' : 'Closed'}
                   </span>
                 </button>
+              )}
 
-                {onSignOut && (
-                  <>
-                    <div
-                      role="separator"
-                      className="my-1 border-t border-[var(--border-primary)]"
-                    />
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={() => {
-                        setIsMoreMenuOpen(false);
-                        onSignOut();
-                      }}
-                      className="w-full flex items-center gap-2.5 rounded-[6px] px-2.5 py-2 text-left text-red-400 hover:bg-[var(--bg-surface-hover)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f97316]"
-                    >
-                      <LogOut className="h-4 w-4" />
-                      <span>Sign out</span>
-                    </button>
-                  </>
-                )}
-              </div>
-            )}
-          </div>
+              <button
+                type="button"
+                onClick={() => {
+                  onOpenExport();
+                  setMenuOpen(false);
+                }}
+                className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-foreground hover:bg-accent transition-colors cursor-pointer"
+              >
+                <Download className="size-4 text-muted-foreground" />
+                <span>Export workspace…</span>
+              </button>
+
+              <div className="my-1 border-t border-border" />
+
+              <button
+                type="button"
+                onClick={() => toggleTheme()}
+                className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-sm text-foreground hover:bg-accent transition-colors cursor-pointer"
+              >
+                <span className="flex items-center gap-2.5">
+                  {theme === 'dark' ? (
+                    <Sun className="size-4 text-muted-foreground" />
+                  ) : (
+                    <Moon className="size-4 text-muted-foreground" />
+                  )}
+                  <span>Theme</span>
+                </span>
+                <span className="text-xs font-mono text-muted-foreground capitalize">
+                  {theme}
+                </span>
+              </button>
+
+              {onSignOut && (
+                <>
+                  <div className="my-1 border-t border-border" />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      onSignOut();
+                    }}
+                    className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
+                  >
+                    <LogOut className="size-4" />
+                    <span>Sign out</span>
+                  </button>
+                </>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </header>
   );
-};
+}

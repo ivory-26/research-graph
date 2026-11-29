@@ -1,12 +1,16 @@
-import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
+import { createFileRoute, Link, redirect, useNavigate } from '@tanstack/react-router';
 import { useState, type FormEvent } from 'react';
+import { getCurrentUser } from '../server/auth';
 import { signInWithGoogle, signUp } from '../utils/authClient';
-import { UserPlus, ShieldCheck, ArrowRight, AlertCircle, Loader2 } from 'lucide-react';
+import { UserPlus, ShieldCheck, ArrowRight, ArrowLeft, AlertCircle, Loader2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Separator } from '@/components/ui/separator';
 
 /** The Google mark, inline so the sign-up screen needs no remote asset. */
 function GoogleMark() {
   return (
-    <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <svg className="size-4" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <path
         fill="#4285F4"
         d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47a5.53 5.53 0 0 1-2.4 3.63v3h3.88c2.27-2.09 3.54-5.17 3.54-8.87Z"
@@ -28,6 +32,15 @@ function GoogleMark() {
 }
 
 export const Route = createFileRoute('/sign-up')({
+  beforeLoad: async () => {
+    const user = await getCurrentUser();
+    if (user) {
+      throw redirect({
+        to: '/',
+        search: { page: 'overview' },
+      });
+    }
+  },
   component: SignUpPage,
 });
 
@@ -46,7 +59,7 @@ function SignUpPage() {
     setVerificationNotice(null);
     setIsGoogleLoading(true);
 
-    const res = await signInWithGoogle('/');
+    const res = await signInWithGoogle('/?page=overview');
     if (res.ok && res.data?.url) {
       window.location.assign(res.data.url);
       return;
@@ -71,16 +84,18 @@ function SignUpPage() {
     try {
       const res = await signUp({ name, email, password });
       if (res.ok) {
-        const hasSession = Boolean((res.data as any)?.session);
+        const hasSession = Boolean((res.data as { session?: unknown } | undefined)?.session);
         if (hasSession) {
-          navigate({ to: '/' });
+          navigate({ to: '/', search: { page: 'overview' } });
         } else {
-          setVerificationNotice('Account created. If email verification is enabled, check your inbox before signing in.');
+          setVerificationNotice(
+            'Account created. If email verification is enabled, check your inbox before signing in.'
+          );
         }
       } else {
         setErrorMessage(res.error || 'Sign up failed');
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       setErrorMessage(err instanceof Error ? err.message : String(err));
     } finally {
       setIsLoading(false);
@@ -88,158 +103,191 @@ function SignUpPage() {
   };
 
   return (
-    <div className="flex min-h-screen w-screen items-center justify-center bg-[#08090b] text-[#e5e5e5] p-4 font-sans select-none">
-      <div className="w-full max-w-md border border-[#1e2229] bg-[#0d0f12] p-8 shadow-2xl rounded-none">
-        {/* Brand Header */}
-        <div className="flex items-center gap-3 mb-6 border-b border-[#1e2229] pb-5">
-          <div className="p-2.5 bg-[#f97316]/10 border border-[#f97316]/30 text-[#f97316] rounded-none">
-            <ShieldCheck className="h-6 w-6" />
-          </div>
-          <div>
-            <h1 className="text-lg font-bold font-mono tracking-tight text-white uppercase">
-              ResearchGraph
-            </h1>
-            <p className="text-xs text-[#888888] font-mono">
-              Create an account for collaborative research
-            </p>
-          </div>
-        </div>
-
-        {/* Error Alert */}
-        {errorMessage && (
-          <div className="mb-5 flex items-center gap-2 border border-red-500/40 bg-red-950/20 p-3 text-xs text-red-300 font-mono">
-            <AlertCircle className="h-4 w-4 text-red-400 shrink-0" />
-            <span>{errorMessage}</span>
-          </div>
-        )}
-
-        {/* Verification Notice */}
-        {verificationNotice && (
-          <div className="mb-5 border border-emerald-500/40 bg-emerald-950/20 p-3 text-xs text-emerald-300 font-mono space-y-2">
-            <div>{verificationNotice}</div>
-            <Link to="/sign-in" className="text-[#f97316] hover:underline inline-block font-semibold">
-              Proceed to Sign In →
-            </Link>
-          </div>
-        )}
-
-        {/* Google sign-in */}
-        <button
-          type="button"
-          onClick={handleGoogleSignIn}
-          disabled={isLoading || isGoogleLoading}
-          className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-white text-[#1f2328] font-bold font-mono text-xs uppercase hover:bg-[#e6e6e6] transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed rounded-none"
-        >
-          {isGoogleLoading ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" />
-              <span>Redirecting to Google...</span>
-            </>
-          ) : (
-            <>
-              <GoogleMark />
-              <span>Continue with Google</span>
-            </>
-          )}
-        </button>
-
-        <div className="my-5 flex items-center gap-3" aria-hidden="true">
-          <span className="h-px flex-1 bg-[#1e2229]" />
-          <span className="text-[10px] font-mono uppercase tracking-wider text-[#666]">
-            or use email
-          </span>
-          <span className="h-px flex-1 bg-[#1e2229]" />
-        </div>
-
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-xs font-mono text-[#a3a3a3] uppercase mb-1.5 tracking-wider">
-              Full Name
-            </label>
-            <input
-              type="text"
-              required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Dr. Claude Shannon"
-              className="w-full border border-[#262b33] bg-[#12151a] px-3.5 py-2.5 text-xs text-white placeholder-[#555] font-mono focus:border-[#f97316] focus:outline-none transition rounded-none"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-mono text-[#a3a3a3] uppercase mb-1.5 tracking-wider">
-              Email Address
-            </label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="shannon@bell-labs.com"
-              className="w-full border border-[#262b33] bg-[#12151a] px-3.5 py-2.5 text-xs text-white placeholder-[#555] font-mono focus:border-[#f97316] focus:outline-none transition rounded-none"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-mono text-[#a3a3a3] uppercase mb-1.5 tracking-wider">
-              Password (min. 8 characters)
-            </label>
-            <input
-              type="password"
-              required
-              minLength={8}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••••••"
-              className="w-full border border-[#262b33] bg-[#12151a] px-3.5 py-2.5 text-xs text-white placeholder-[#555] font-mono focus:border-[#f97316] focus:outline-none transition rounded-none"
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={isLoading || isGoogleLoading}
-            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-[#f97316] text-black font-bold font-mono text-xs uppercase hover:bg-[#ea580c] transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed rounded-none mt-2"
+    <div className="flex min-h-screen w-full flex-col items-center justify-center bg-background text-foreground px-4 py-10 font-sans">
+      <div className="w-full max-w-md space-y-4">
+        <div className="flex items-center justify-between">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
           >
-            {isLoading ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                <span>Creating Account...</span>
-              </>
-            ) : (
-              <>
-                <UserPlus className="h-4 w-4" />
-                <span>Create Neon Auth Account</span>
-              </>
-            )}
-          </button>
-        </form>
-
-        {/* Footer Navigation */}
-        <div className="mt-6 pt-5 border-t border-[#1e2229] flex flex-col gap-3 text-xs font-mono text-[#888888]">
-          <div className="flex items-center justify-between">
-            <span>Already have an account?</span>
-            <Link
-              to="/sign-in"
-              className="text-[#f97316] hover:underline flex items-center gap-1 font-semibold"
-            >
-              <span>Sign in</span>
-              <ArrowRight className="h-3 w-3" />
-            </Link>
-          </div>
-
-          {import.meta.env.DEV && (
-            <div className="pt-2 text-center">
-              <Link
-                to="/"
-                search={{ preview: 'true' }}
-                className="text-[#666] hover:text-[#999] transition text-[11px] underline"
-              >
-                Explore workspace in preview mode
-              </Link>
-            </div>
-          )}
+            <ArrowLeft className="size-3.5" />
+            <span>Back to Home</span>
+          </Link>
         </div>
+
+        <Card>
+          <CardHeader className="pb-5">
+            <div className="flex items-center gap-3">
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-brand/35 bg-brand-muted text-brand">
+                <ShieldCheck className="size-5" />
+              </div>
+              <div>
+                <CardTitle className="text-lg font-bold tracking-tight">
+                  ResearchGraph
+                </CardTitle>
+                <CardDescription className="text-xs">
+                  Create an account for auditable research verification
+                </CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+
+          <Separator />
+
+          <CardContent className="space-y-5 pt-6">
+            {errorMessage && (
+              <div
+                role="alert"
+                className="flex items-center gap-2 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive"
+              >
+                <AlertCircle className="size-4 shrink-0" />
+                <span>{errorMessage}</span>
+              </div>
+            )}
+
+            {verificationNotice && (
+              <div className="rounded-lg border border-status-ok/40 bg-status-ok/10 p-3 text-xs text-foreground space-y-2">
+                <div>{verificationNotice}</div>
+                <Link
+                  to="/sign-in"
+                  className="text-brand hover:underline inline-block font-semibold"
+                >
+                  Proceed to Sign In →
+                </Link>
+              </div>
+            )}
+
+            <Button
+              type="button"
+              variant="outline"
+              size="lg"
+              onClick={handleGoogleSignIn}
+              disabled={isLoading || isGoogleLoading}
+              className="w-full"
+            >
+              {isGoogleLoading ? (
+                <>
+                  <Loader2 className="size-4 animate-spin" />
+                  <span>Redirecting to Google…</span>
+                </>
+              ) : (
+                <>
+                  <GoogleMark />
+                  <span>Continue with Google</span>
+                </>
+              )}
+            </Button>
+
+            <div className="flex items-center gap-3" aria-hidden="true">
+              <span className="h-px flex-1 bg-border" />
+              <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
+                or use email
+              </span>
+              <span className="h-px flex-1 bg-border" />
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="signup-name"
+                  className="block text-xs font-medium text-muted-foreground uppercase tracking-wider"
+                >
+                  Full Name
+                </label>
+                <input
+                  id="signup-name"
+                  type="text"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Dr. Claude Shannon"
+                  className="w-full rounded-lg border border-input bg-secondary/50 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/20 focus:outline-none transition-colors"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="signup-email"
+                  className="block text-xs font-medium text-muted-foreground uppercase tracking-wider"
+                >
+                  Email Address
+                </label>
+                <input
+                  id="signup-email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="shannon@bell-labs.com"
+                  className="w-full rounded-lg border border-input bg-secondary/50 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/20 focus:outline-none transition-colors"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="signup-password"
+                  className="block text-xs font-medium text-muted-foreground uppercase tracking-wider"
+                >
+                  Password (min. 8 characters)
+                </label>
+                <input
+                  id="signup-password"
+                  type="password"
+                  required
+                  minLength={8}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••••••"
+                  className="w-full rounded-lg border border-input bg-secondary/50 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/20 focus:outline-none transition-colors"
+                />
+              </div>
+
+              <Button
+                type="submit"
+                size="lg"
+                disabled={isLoading || isGoogleLoading}
+                className="w-full"
+              >
+                {isLoading ? (
+                  <>
+                    <Loader2 className="size-4 animate-spin" />
+                    <span>Creating Account…</span>
+                  </>
+                ) : (
+                  <>
+                    <UserPlus className="size-4" />
+                    <span>Create Neon Auth Account</span>
+                  </>
+                )}
+              </Button>
+            </form>
+
+            <div className="border-t border-border pt-4 flex flex-col gap-3 text-xs text-muted-foreground">
+              <div className="flex items-center justify-between">
+                <span>Already have an account?</span>
+                <Link
+                  to="/sign-in"
+                  className="text-brand hover:underline inline-flex items-center gap-1 font-semibold"
+                >
+                  <span>Sign in</span>
+                  <ArrowRight className="size-3.5" />
+                </Link>
+              </div>
+
+              {import.meta.env.DEV && (
+                <div className="pt-1 text-center">
+                  <Link
+                    to="/"
+                    search={{ preview: 'true', page: 'overview' }}
+                    className="text-muted-foreground hover:text-foreground transition-colors underline"
+                  >
+                    Explore workspace in preview mode
+                  </Link>
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );

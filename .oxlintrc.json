@@ -56,10 +56,8 @@
     {
       "files": [
         "src/components/canvas/**",
-        "src/components/layout/**",
         "src/components/modals/**",
-        "src/components/panels/**",
-        "src/routes/**"
+        "src/components/panels/**"
       ],
       "rules": {
         "shadcn/no-arbitrary-values": "warn",
