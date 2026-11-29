@@ -105,6 +105,7 @@ function SidebarContent({
         key={item.id}
         type="button"
         onClick={() => handleSelect(item.id)}
+        aria-label={item.label}
         aria-current={isActive ? 'page' : undefined}
         className={cn(
           'group relative flex w-full items-center gap-3 rounded-lg text-sm font-medium transition-colors duration-150 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring',
@@ -263,9 +264,11 @@ function SidebarContent({
             <span className="font-mono text-muted-foreground">
               {showFixtureCounts ? 'Fixture Demo' : 'Live DB'}
             </span>
-            <kbd className="rounded border border-border bg-secondary px-1.5 py-0.5 font-mono text-xs text-muted-foreground">
-              ⌘B
-            </kbd>
+            {!isMobile && (
+              <kbd className="rounded border border-border bg-secondary px-1.5 py-0.5 font-mono text-xs text-muted-foreground">
+                ⌘B
+              </kbd>
+            )}
           </div>
         )}
       </div>

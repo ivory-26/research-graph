@@ -117,27 +117,25 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
       </div>
 
       {/* Derived Changed Parameter Banner */}
-      <Card>
-        <CardContent className="flex flex-wrap items-center gap-4 p-4">
-          <Badge variant="secondary">
-            {changedParams.length} PARAMETER{changedParams.length === 1 ? '' : 'S'} CHANGED
-          </Badge>
-          {changedParams.length > 0 ? (
-            changedParams.map((diff) => (
-              <div key={diff.key} className="flex items-center gap-2 font-mono text-sm">
-                <span className="font-semibold text-foreground">{diff.key}</span>
-                <span className="font-semibold text-brand">{diff.from}</span>
-                <ArrowRight className="size-4 text-muted-foreground" />
-                <span className="font-semibold text-status-ok">{diff.to}</span>
-              </div>
-            ))
-          ) : (
-            <span className="text-xs font-mono text-muted-foreground">
-              No parameter differences detected
-            </span>
-          )}
-        </CardContent>
-      </Card>
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card px-5 py-3 shadow-sm">
+        <Badge variant="secondary">
+          {changedParams.length} PARAMETER{changedParams.length === 1 ? '' : 'S'} CHANGED
+        </Badge>
+        {changedParams.length > 0 ? (
+          changedParams.map((diff) => (
+            <div key={diff.key} className="flex items-center gap-2 font-mono text-sm">
+              <span className="font-semibold text-foreground">{diff.key}</span>
+              <span className="font-semibold text-brand">{diff.from}</span>
+              <ArrowRight className="size-4 text-muted-foreground" />
+              <span className="font-semibold text-status-ok">{diff.to}</span>
+            </div>
+          ))
+        ) : (
+          <span className="text-xs font-mono text-muted-foreground">
+            No parameter differences detected
+          </span>
+        )}
+      </div>
 
       {/* Side-by-Side Run Cards */}
       <NumberFlowGroup>
@@ -278,10 +276,15 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
         <CardContent className="pt-2">
           <div className="h-52 w-full">
             {mounted && (
-              <BarChart data={chartData} config={COMPARE_CHART_CONFIG} className="h-52 w-full">
+              <BarChart
+                data={chartData}
+                config={COMPARE_CHART_CONFIG}
+                margins={{ top: 16 }}
+                className="h-52 w-full"
+              >
                 <Grid horizontal />
                 <XAxis dataKey="run" />
-                <YAxis tickCount={4} />
+                <YAxis tickCount={6} />
                 <Bar dataKey="rank" variant="gradient" />
                 <ChartTooltip labelKey="run" />
               </BarChart>
@@ -292,7 +295,7 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
 
       {/* Delta Verdict Card */}
       <Card>
-        <CardContent className="p-5">
+        <CardContent>
           <div className="flex items-start gap-3.5">
             <div className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-brand/35 bg-brand-muted text-brand">
               <CheckCircle2 className="size-4" />

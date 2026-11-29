@@ -67,9 +67,9 @@ export const MemoryGraphToolbar: React.FC<MemoryGraphToolbarProps> = ({
   ];
 
   return (
-    <div className="relative flex flex-col gap-1.5 pointer-events-auto select-none">
+    <div className="relative flex max-w-full flex-col gap-1.5 pointer-events-auto select-none">
       {/* Top Bar: Category Filter Pills & Quick Actions */}
-      <div className="flex items-center gap-1.5 flex-wrap rounded-xl border border-border bg-card/95 p-1 shadow-xl backdrop-blur-xl">
+      <div className="flex max-w-full items-center gap-1.5 flex-wrap rounded-xl border border-border bg-card/95 p-1 shadow-xl backdrop-blur-xl">
         <div className="flex items-center gap-0.5 flex-wrap">
           {filters.map((f) => {
             const isActive = activeFilter === f.id;

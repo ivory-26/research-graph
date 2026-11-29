@@ -196,6 +196,8 @@ function SignUpPage() {
                 </label>
                 <input
                   id="signup-name"
+                  name="name"
+                  autoComplete="name"
                   type="text"
                   required
                   value={name}
@@ -214,6 +216,8 @@ function SignUpPage() {
                 </label>
                 <input
                   id="signup-email"
+                  name="email"
+                  autoComplete="email"
                   type="email"
                   required
                   value={email}
@@ -232,6 +236,8 @@ function SignUpPage() {
                 </label>
                 <input
                   id="signup-password"
+                  name="password"
+                  autoComplete="new-password"
                   type="password"
                   required
                   minLength={8}

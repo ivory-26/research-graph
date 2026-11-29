@@ -114,9 +114,9 @@ export function Navbar({
   const pageTitle = PAGE_TITLES[currentPage];
 
   return (
-    <header className="sticky top-0 z-40 flex h-14 w-full shrink-0 items-center justify-between gap-3 border-b border-border bg-card/95 px-4 backdrop-blur-md select-none">
+    <header className="sticky top-0 z-40 flex h-14 w-full shrink-0 items-center justify-between gap-2 border-b border-border bg-card/95 px-3 sm:px-4 backdrop-blur-md select-none">
       {/* Left: Mobile Nav + Breadcrumb + Workspace Selector */}
-      <div className="flex min-w-0 items-center gap-2.5">
+      <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-2.5">
         {onOpenMobileNav && (
           <Button
             type="button"
@@ -152,11 +152,11 @@ export function Navbar({
             aria-expanded={dropdownOpen}
             aria-haspopup="listbox"
             className={cn(
-              'flex items-center gap-1.5 rounded-lg border border-transparent px-2 py-1 text-sm font-medium text-foreground transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              'flex max-w-full items-center gap-1.5 rounded-lg border border-transparent px-2 py-1 text-sm font-medium text-foreground transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring',
               dropdownOpen ? 'border-border bg-accent' : 'hover:bg-accent/70'
             )}
           >
-            <span className="truncate max-w-44 font-semibold">{workspaceDisplayName}</span>
+            <span className="truncate max-w-28 sm:max-w-44 font-semibold">{workspaceDisplayName}</span>
             <ChevronDown
               className={cn(
                 'size-3.5 shrink-0 text-muted-foreground transition-transform duration-150',
@@ -246,7 +246,8 @@ export function Navbar({
           onClick={onOpenApproval}
         >
           <Play className="size-3.5 fill-current" />
-          <span>Plan & Run</span>
+          <span className="sm:hidden">Run</span>
+          <span className="hidden sm:inline">Plan &amp; Run</span>
         </Button>
 
         {/* Secondary Overflow Menu */}

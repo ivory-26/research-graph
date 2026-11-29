@@ -152,6 +152,9 @@ export const ApprovalModal: React.FC<ApprovalModalProps> = ({
             <div className="rounded-xl border border-border bg-secondary/40 p-3.5 space-y-2 text-xs font-mono">
               <div className="flex flex-wrap items-center gap-2">
                 <input
+                  id="approval-experiment-uuid"
+                  name="experimentUuid"
+                  aria-label="Experiment UUID"
                   type="text"
                   value={inputExperimentId}
                   onChange={(e) => {

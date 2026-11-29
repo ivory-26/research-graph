@@ -551,6 +551,14 @@ function CanvasInner({
     setEdges(rfEdges);
   }, [rfEdges, setEdges]);
 
+  // Refit the viewport smoothly when the right-hand inspector panel opens or closes so right-edge nodes stay unclipped.
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      fitView({ padding: FIT_PADDING[viewMode], duration: 240 });
+    }, 180);
+    return () => window.clearTimeout(timer);
+  }, [selectedNodeId, selectedEdgeId, viewMode, fitView]);
+
   // Click on node selects it and opens Contextual Inspector
   const handleNodeClick = useCallback(
     (_: any, node: Node) => {
@@ -658,13 +666,19 @@ function CanvasInner({
         )}
 
         {/* Unified Top Bar: Search, Focus & Toolbar */}
-        <Panel position="top-left" className="m-3 flex items-center justify-between right-3 pointer-events-none gap-2">
+        <Panel
+          position="top-left"
+          className="m-3 left-0 right-0 flex flex-wrap items-start justify-between pointer-events-none gap-2"
+        >
           {/* Left: Quick Search Dock & Lineage Badge */}
-          <div className="flex items-center gap-2 pointer-events-auto min-w-0">
+          <div className="flex flex-wrap items-center gap-2 pointer-events-auto min-w-0 max-w-full">
             <div className="relative">
               <div className="flex items-center gap-2 rounded-xl border border-border bg-card/95 px-3 py-1.5 shadow-xl backdrop-blur-md">
                 <Search className="size-3.5 text-muted-foreground" />
                 <input
+                  id="canvas-node-search"
+                  name="canvasNodeSearch"
+                  aria-label="Jump to node"
                   type="text"
                   placeholder="Jump to node..."
                   value={searchQuery}
@@ -732,7 +746,7 @@ function CanvasInner({
           </div>
 
           {/* Right: View Mode Switcher & Exploration Toolbar */}
-          <div className="flex items-center gap-1.5 pointer-events-auto shrink-0 flex-wrap justify-end">
+          <div className="flex min-w-0 max-w-full flex-wrap items-center justify-end gap-1.5 pointer-events-auto">
             <div className="flex items-center gap-0.5 rounded-xl border border-border bg-card/95 p-1 shadow-xl backdrop-blur-md">
               <button
                 type="button"
@@ -777,7 +791,7 @@ function CanvasInner({
               />
             ) : (
               <>
-                <div className="flex items-center gap-1 rounded-xl border border-border bg-card/95 p-1 shadow-xl backdrop-blur-md">
+                <div className="flex max-w-full flex-wrap items-center justify-end gap-1 rounded-xl border border-border bg-card/95 p-1 shadow-xl backdrop-blur-md">
                   <button
                     type="button"
                     onClick={() => setActiveFilter('all')}
@@ -886,6 +900,7 @@ function CanvasInner({
                 <Tag className="size-3 text-brand" />
                 <span className="font-mono text-xs text-brand uppercase font-semibold">Topic:</span>
                 <select
+                  aria-label="Filter by topic"
                   value={selectedTopicTag || ''}
                   onChange={(e) => setSelectedTopicTag(e.target.value || null)}
                   className="bg-transparent font-mono text-xs text-foreground outline-none cursor-pointer"
@@ -926,11 +941,11 @@ function CanvasInner({
           </div>
         </Panel>
 
-        {/* Bottom-left Constellation Status Overlay */}
+        {/* Bottom-center Constellation Status Overlay (wide viewports only so Controls & MiniMap never collide) */}
         {viewMode === 'memory' && !isLoading && (
           <Panel
-            position="bottom-left"
-            className="m-3 ml-14 mb-3 select-none pointer-events-none animate-fade-in"
+            position="bottom-center"
+            className="m-3 hidden 2xl:block select-none pointer-events-none animate-fade-in"
           >
             <div className="space-y-1 font-mono text-xs backdrop-blur-md bg-card/90 rounded-xl border border-border px-3.5 py-2.5 shadow-2xl">
               <div className="flex items-center gap-2 text-brand font-semibold tracking-wide">
@@ -947,7 +962,7 @@ function CanvasInner({
         )}
 
         {/* Controls Dock */}
-        <Controls>
+        <Controls showInteractive={false}>
           <ControlButton
             onClick={() => setIsLocked(!isLocked)}
             title={isLocked ? 'Unlock canvas navigation' : 'Lock canvas navigation'}
@@ -965,6 +980,7 @@ function CanvasInner({
         {/* Minimap */}
         {showMinimap && (
           <MiniMap
+            className="hidden md:block"
             nodeStrokeWidth={2}
             zoomable
             pannable

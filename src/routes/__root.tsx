@@ -30,11 +30,35 @@ export const Route = createRootRoute({
     ],
     links: [
       {
+        rel: 'icon',
+        type: 'image/svg+xml',
+        href: '/favicon.svg',
+      },
+      {
         rel: 'stylesheet',
         href: appCss,
       },
     ],
   }),
+  notFoundComponent: () => (
+    <div className="flex min-h-screen w-full flex-col items-center justify-center bg-background p-6 text-foreground">
+      <div className="max-w-md w-full rounded-xl border border-border bg-card p-6 text-center space-y-3 shadow-lg">
+        <div className="font-mono text-xs uppercase tracking-wider text-brand">404 · Not Found</div>
+        <h1 className="text-lg font-semibold text-foreground">Page not found</h1>
+        <p className="text-xs text-muted-foreground">
+          The requested workspace route does not exist or has moved.
+        </p>
+        <div className="pt-2">
+          <a
+            href="/"
+            className="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-xs font-medium text-primary-foreground hover:bg-brand-hover transition-colors"
+          >
+            Return Home
+          </a>
+        </div>
+      </div>
+    </div>
+  ),
   errorComponent: ({ error, reset }) => (
     <div className="flex min-h-screen w-full flex-col items-center justify-center bg-background text-foreground p-6 font-mono">
       <div className="max-w-md w-full rounded-xl border border-destructive/40 bg-destructive/10 p-5 space-y-3">

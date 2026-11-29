@@ -398,7 +398,7 @@ export const DatasetNode: React.FC<NodeProps> = ({ data, selected }) => {
 
   return (
     <div
-      className={`node-premium-card w-47.5 rounded-lg p-3 transition-all ${
+      className={`node-premium-card w-56 rounded-lg p-3 transition-all ${
         isDimmed ? 'node-dimmed' : ''
       } ${
         isHighlighted
@@ -440,9 +440,13 @@ export const DatasetNode: React.FC<NodeProps> = ({ data, selected }) => {
         {data.title as string}
       </div>
 
-      <div className="mt-1 flex items-center justify-between font-mono text-2xs text-dim">
-        <span>{(data.rows as number) ? `${data.rows} rows` : (data.sublabel as string) || 'dataset'}</span>
-        <span className="text-muted-foreground">{(data.noiseColumns as string) ? `+${data.noiseColumns}` : ''}</span>
+      <div className="mt-1 flex items-center justify-between gap-2 font-mono text-2xs text-dim">
+        <span className="whitespace-nowrap shrink-0">
+          {(data.rows as number) ? `${data.rows} rows` : (data.sublabel as string) || 'dataset'}
+        </span>
+        <span className="truncate text-muted-foreground">
+          {(data.noiseColumns as string) ? `+${data.noiseColumns}` : ''}
+        </span>
       </div>
     </div>
   );
@@ -616,7 +620,7 @@ export const ResultNode: React.FC<NodeProps> = ({ data, selected }) => {
 
   return (
     <div
-      className={`node-premium-card w-47.5 rounded-lg p-3 transition-all ${
+      className={`node-premium-card w-56 rounded-lg p-3 transition-all ${
         isDimmed ? 'node-dimmed' : ''
       } ${
         isHighlighted

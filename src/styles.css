@@ -509,6 +509,10 @@ html.dark .node-premium-card:hover {
   background: var(--border-secondary);
 }
 
+::-webkit-scrollbar-corner {
+  background: var(--bg-primary);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

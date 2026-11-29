@@ -185,6 +185,8 @@ function SignInPage() {
                 </label>
                 <input
                   id="signin-email"
+                  name="email"
+                  autoComplete="email"
                   type="email"
                   required
                   value={email}
@@ -203,6 +205,8 @@ function SignInPage() {
                 </label>
                 <input
                   id="signin-password"
+                  name="password"
+                  autoComplete="current-password"
                   type="password"
                   required
                   value={password}

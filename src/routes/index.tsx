@@ -93,19 +93,21 @@ interface WorkspaceStrategyState {
 export const Route = createFileRoute('/')({
   validateSearch: (search: Record<string, unknown>): WorkspaceSearchParams => {
     const rawPage = typeof search.page === 'string' ? (search.page as PageId) : undefined;
+    const rawPreview =
+      search.preview === true || search.preview === 'true' ? 'true' : undefined;
     return {
       page: rawPage && VALID_PAGES.has(rawPage) ? rawPage : undefined,
       workspace: typeof search.workspace === 'string' ? search.workspace : undefined,
       experimentId: typeof search.experimentId === 'string' ? search.experimentId : undefined,
       monitorExperiment:
         typeof search.monitorExperiment === 'string' ? search.monitorExperiment : undefined,
-      preview: typeof search.preview === 'string' ? search.preview : undefined,
+      preview: rawPreview,
       redirect: typeof search.redirect === 'string' ? search.redirect : undefined,
     };
   },
   beforeLoad: async ({ location }) => {
     const search = location.search as Record<string, unknown>;
-    if (import.meta.env.DEV && search?.preview === 'true') {
+    if (import.meta.env.DEV && (search?.preview === 'true' || search?.preview === true)) {
       return { user: null, isPreview: true, isLanding: false };
     }
 

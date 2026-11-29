@@ -133,7 +133,7 @@ export const CustomEvidenceEdge: React.FC<EdgeProps> = ({
               pointerEvents: 'all',
               zIndex: 35,
             }}
-            className="nodrag nopan cursor-pointer select-none animate-fade-in"
+            className="nodrag nopan cursor-pointer select-none"
             onClick={(e) => {
               e.stopPropagation();
               if (data?.onSelectEdge && typeof data.onSelectEdge === 'function') {
