@@ -60,6 +60,24 @@ export const getCurrentUser = createServerFn({ method: 'GET' }).handler(
 )
 
 /**
+ * Look up the session for a public auth screen. The form can still render
+ * during an upstream outage. Protected routes use getCurrentUser instead.
+ */
+export const getCurrentUserForAuthPage = createServerFn({ method: 'GET' }).handler(
+  async (): Promise<CurrentUser | null> => {
+    const { AuthUnavailableError, markPrivateResponse, readCurrentUser } = await loadAuth()
+    markPrivateResponse()
+
+    try {
+      return await readCurrentUser()
+    } catch (error) {
+      if (error instanceof AuthUnavailableError) return null
+      throw error
+    }
+  },
+)
+
+/**
  * Function middleware that requires a signed-in user.
  *
  * Adds `context.user`, the verified identity, to the server function. It only

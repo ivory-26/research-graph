@@ -1,4 +1,6 @@
-import { useState, useRef, useEffect } from 'react';
+import type { RefObject } from 'react';
+import { DropdownMenu } from 'radix-ui';
+import type { WorkspaceGraphSource } from '../../utils/graphClient';
 import {
   ChevronDown,
   Download,
@@ -27,7 +29,7 @@ export interface WorkspaceOption {
 }
 
 interface NavbarProps {
-  currentWorkspace?: string;
+  graphSource?: WorkspaceGraphSource;
   activeWorkspaceId?: string;
   workspaces?: WorkspaceOption[];
   onSelectWorkspace?: (workspaceId: string) => void;
@@ -42,26 +44,18 @@ interface NavbarProps {
   onSignOut?: () => void;
   onToggleSidebar?: () => void;
   onOpenMobileNav?: () => void;
+  mobileNavTriggerRef?: RefObject<HTMLButtonElement | null>;
 }
 
-function getWorkspaceStatus(currentWorkspace: string): {
-  label: string;
-  variant: 'success' | 'brand' | 'warning' | 'destructive';
-} {
-  if (currentWorkspace.includes('database') && !currentWorkspace.includes('loading')) {
-    return { label: 'Database', variant: 'success' };
-  }
-  if (currentWorkspace.includes('loading')) {
-    return { label: 'Loading', variant: 'warning' };
-  }
-  if (currentWorkspace.includes('unavailable')) {
-    return { label: 'Unavailable', variant: 'destructive' };
-  }
-  return { label: 'Demo Fixture', variant: 'brand' };
-}
+const WORKSPACE_STATUS = {
+  api: { label: 'Database', variant: 'success' },
+  loading: { label: 'Loading', variant: 'warning' },
+  error: { label: 'Unavailable', variant: 'destructive' },
+  fixture: { label: 'Demo Fixture', variant: 'brand' },
+} as const satisfies Record<WorkspaceGraphSource, { label: string; variant: string }>;
 
 export function Navbar({
-  currentWorkspace = 'research-graph · demo fixture',
+  graphSource = 'fixture',
   activeWorkspaceId,
   workspaces = [{ id: 'research-graph', name: 'Research Graph' }],
   onSelectWorkspace,
@@ -76,40 +70,13 @@ export function Navbar({
   onSignOut,
   onToggleSidebar,
   onOpenMobileNav,
+  mobileNavTriggerRef,
 }: NavbarProps) {
   const { theme, toggleTheme } = useTheme();
-  const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setDropdownOpen(false);
-      }
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setMenuOpen(false);
-      }
-    };
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setDropdownOpen(false);
-        setMenuOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, []);
-
   const currentWsObj =
     workspaces.find((w) => w.id === activeWorkspaceId) || workspaces[0];
   const workspaceDisplayName = currentWsObj?.name ?? 'Research Graph';
-  const statusInfo = getWorkspaceStatus(currentWorkspace);
+  const statusInfo = WORKSPACE_STATUS[graphSource];
   const pageTitle = PAGE_TITLES[currentPage];
 
   return (
@@ -121,6 +88,7 @@ export function Navbar({
             type="button"
             variant="ghost"
             size="icon-sm"
+            ref={mobileNavTriggerRef}
             onClick={onOpenMobileNav}
             aria-label="Open navigation menu"
             className="md:hidden shrink-0"
@@ -144,75 +112,51 @@ export function Navbar({
         )}
 
         {/* Machined Workspace Switcher Dropdown */}
-        <div className="relative min-w-0" ref={dropdownRef}>
-          <button
-            type="button"
-            onClick={() => setDropdownOpen((o) => !o)}
-            aria-expanded={dropdownOpen}
-            aria-haspopup="listbox"
-            className={cn(
-              'flex max-w-full items-center gap-1.5 rounded-machined border px-2.5 py-1 text-sm font-medium text-foreground transition-colors duration-150 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring',
-              dropdownOpen
-                ? 'border-border-strong bg-accent'
-                : 'border-border bg-secondary/40 hover:bg-accent/70'
-            )}
-          >
-            <span className="truncate max-w-28 sm:max-w-44 font-semibold">
-              {workspaceDisplayName}
-            </span>
-            <ChevronDown
-              className={cn(
-                'size-3.5 shrink-0 text-muted-foreground transition-transform duration-150',
-                dropdownOpen && 'rotate-180'
-              )}
-            />
-          </button>
-
-          {dropdownOpen && (
-            <div
-              role="listbox"
-              aria-label="Workspaces"
-              className="absolute left-0 top-full z-50 mt-1.5 w-72 rounded-specimen border border-border bg-popover p-1.5 text-popover-foreground shadow-md animate-fade-in"
+        <DropdownMenu.Root>
+          <DropdownMenu.Trigger asChild>
+            <button
+              type="button"
+              className="group flex max-w-full min-w-0 items-center gap-1.5 rounded-machined border bg-secondary/40 px-2.5 py-1 text-sm font-medium text-foreground transition-colors duration-150 hover:bg-accent/70 data-[state=open]:border-border-strong data-[state=open]:bg-accent cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <div className="px-2.5 py-1.5 text-xs font-mono uppercase tracking-wider text-muted-foreground">
+              <span className="truncate max-w-28 sm:max-w-44 font-semibold">
+                {workspaceDisplayName}
+              </span>
+              <ChevronDown className="size-3.5 shrink-0 text-muted-foreground transition-transform duration-150 group-data-[state=open]:rotate-180" />
+            </button>
+          </DropdownMenu.Trigger>
+          <DropdownMenu.Portal>
+            <DropdownMenu.Content
+              align="start"
+              sideOffset={6}
+              collisionPadding={8}
+              aria-label="Workspaces"
+              className="z-50 w-72 rounded-specimen border border-border bg-popover p-1.5 text-popover-foreground shadow-md animate-fade-in"
+            >
+              <DropdownMenu.Label className="px-2.5 py-1.5 text-xs font-mono uppercase tracking-wider text-muted-foreground">
                 Switch Workspace
-              </div>
-              <div className="space-y-0.5">
-                {workspaces.map((ws) => {
-                  const isSelected = ws.id === activeWorkspaceId;
-                  return (
-                    <button
-                      key={ws.id}
-                      type="button"
-                      role="option"
-                      aria-selected={isSelected}
-                      onClick={() => {
-                        onSelectWorkspace?.(ws.id);
-                        setDropdownOpen(false);
-                      }}
-                      className={cn(
-                        'flex w-full items-start justify-between gap-2 rounded-machined px-2.5 py-2 text-left transition-colors cursor-pointer',
-                        isSelected
-                          ? 'bg-accent text-accent-foreground'
-                          : 'text-foreground hover:bg-accent/60'
+              </DropdownMenu.Label>
+              <DropdownMenu.RadioGroup value={activeWorkspaceId} onValueChange={onSelectWorkspace}>
+                {workspaces.map((ws) => (
+                  <DropdownMenu.RadioItem
+                    key={ws.id}
+                    value={ws.id}
+                    className="flex w-full items-start justify-between gap-2 rounded-machined px-2.5 py-2 text-left transition-colors cursor-pointer outline-none data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground"
+                  >
+                    <div className="min-w-0">
+                      <div className="truncate text-sm font-medium">{ws.name}</div>
+                      {ws.subtitle && (
+                        <div className="truncate text-xs text-muted-foreground mt-0.5">{ws.subtitle}</div>
                       )}
-                    >
-                      <div className="min-w-0">
-                        <div className="truncate text-sm font-medium">{ws.name}</div>
-                        {ws.subtitle && (
-                          <div className="truncate text-xs text-muted-foreground mt-0.5">
-                            {ws.subtitle}
-                          </div>
-                        )}
-                      </div>
-                      {isSelected && <Check className="size-4 shrink-0 text-brand mt-0.5" />}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-        </div>
+                    </div>
+                    <DropdownMenu.ItemIndicator>
+                      <Check className="size-4 shrink-0 text-brand mt-0.5" />
+                    </DropdownMenu.ItemIndicator>
+                  </DropdownMenu.RadioItem>
+                ))}
+              </DropdownMenu.RadioGroup>
+            </DropdownMenu.Content>
+          </DropdownMenu.Portal>
+        </DropdownMenu.Root>
 
         {/* Hairline Breadcrumb Divider & Active Page Title */}
         <span
@@ -257,40 +201,32 @@ export function Navbar({
         </Button>
 
         {/* Secondary Overflow Menu */}
-        <div className="relative" ref={menuRef}>
-          <Button
-            type="button"
-            variant="outline"
-            size="icon-sm"
-            onClick={() => setMenuOpen((o) => !o)}
-            aria-label="More workspace options"
-            aria-expanded={menuOpen}
-          >
-            <MoreHorizontal className="size-4" />
-          </Button>
-
-          {menuOpen && (
-            <div className="absolute right-0 top-full z-50 mt-1.5 w-52 rounded-specimen border border-border bg-popover p-1.5 text-popover-foreground shadow-md animate-fade-in">
-              <button
-                type="button"
-                onClick={() => {
-                  onToggleConsole();
-                  setMenuOpen(false);
-                }}
-                className="flex w-full items-center gap-2.5 rounded-machined px-2.5 py-2 text-sm text-foreground hover:bg-accent transition-colors cursor-pointer"
+        <DropdownMenu.Root>
+          <DropdownMenu.Trigger asChild>
+            <Button type="button" variant="outline" size="icon-sm" aria-label="More workspace options">
+              <MoreHorizontal className="size-4" />
+            </Button>
+          </DropdownMenu.Trigger>
+          <DropdownMenu.Portal>
+            <DropdownMenu.Content
+              align="end"
+              sideOffset={6}
+              collisionPadding={8}
+              aria-label="More workspace options"
+              className="z-50 w-52 rounded-specimen border border-border bg-popover p-1.5 text-popover-foreground shadow-md animate-fade-in"
+            >
+              <DropdownMenu.Item
+                onSelect={onToggleConsole}
+                className="flex w-full items-center gap-2.5 rounded-machined px-2.5 py-2 text-sm text-foreground outline-none data-[highlighted]:bg-accent transition-colors cursor-pointer"
               >
                 <Terminal className="size-4 text-muted-foreground" />
                 <span>Console</span>
-              </button>
+              </DropdownMenu.Item>
 
               {showInspectorToggle && onToggleInspector && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onToggleInspector();
-                    setMenuOpen(false);
-                  }}
-                  className="flex w-full items-center justify-between gap-2.5 rounded-machined px-2.5 py-2 text-sm text-foreground hover:bg-accent transition-colors cursor-pointer"
+                <DropdownMenu.Item
+                onSelect={onToggleInspector}
+                  className="flex w-full items-center justify-between gap-2.5 rounded-machined px-2.5 py-2 text-sm text-foreground outline-none data-[highlighted]:bg-accent transition-colors cursor-pointer"
                 >
                   <span className="flex items-center gap-2.5">
                     <PanelRight className="size-4 text-muted-foreground" />
@@ -304,27 +240,25 @@ export function Navbar({
                   >
                     {isInspectorOpen ? 'Open' : 'Closed'}
                   </span>
-                </button>
+                </DropdownMenu.Item>
               )}
 
-              <button
-                type="button"
-                onClick={() => {
-                  onOpenExport();
-                  setMenuOpen(false);
-                }}
-                className="flex w-full items-center gap-2.5 rounded-machined px-2.5 py-2 text-sm text-foreground hover:bg-accent transition-colors cursor-pointer"
+              <DropdownMenu.Item
+                onSelect={onOpenExport}
+                className="flex w-full items-center gap-2.5 rounded-machined px-2.5 py-2 text-sm text-foreground outline-none data-[highlighted]:bg-accent transition-colors cursor-pointer"
               >
                 <Download className="size-4 text-muted-foreground" />
                 <span>Export workspace…</span>
-              </button>
+              </DropdownMenu.Item>
 
-              <div className="my-1 border-t border-border" />
+              <DropdownMenu.Separator className="my-1 border-t border-border" />
 
-              <button
-                type="button"
-                onClick={() => toggleTheme()}
-                className="flex w-full items-center justify-between rounded-machined px-2.5 py-2 text-sm text-foreground hover:bg-accent transition-colors cursor-pointer"
+              <DropdownMenu.Item
+                onSelect={(event) => {
+                  event.preventDefault();
+                  toggleTheme();
+                }}
+                className="flex w-full items-center justify-between rounded-machined px-2.5 py-2 text-sm text-foreground outline-none data-[highlighted]:bg-accent transition-colors cursor-pointer"
               >
                 <span className="flex items-center gap-2.5">
                   {theme === 'dark' ? (
@@ -337,27 +271,23 @@ export function Navbar({
                 <span className="text-xs font-mono text-muted-foreground capitalize">
                   {theme}
                 </span>
-              </button>
+              </DropdownMenu.Item>
 
               {onSignOut && (
                 <>
-                  <div className="my-1 border-t border-border" />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMenuOpen(false);
-                      onSignOut();
-                    }}
-                    className="flex w-full items-center gap-2.5 rounded-machined px-2.5 py-2 text-sm text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
+                  <DropdownMenu.Separator className="my-1 border-t border-border" />
+                  <DropdownMenu.Item
+                onSelect={onSignOut}
+                    className="flex w-full items-center gap-2.5 rounded-machined px-2.5 py-2 text-sm text-destructive outline-none data-[highlighted]:bg-destructive/10 transition-colors cursor-pointer"
                   >
                     <LogOut className="size-4" />
                     <span>Sign out</span>
-                  </button>
+                  </DropdownMenu.Item>
                 </>
               )}
-            </div>
-          )}
-        </div>
+            </DropdownMenu.Content>
+          </DropdownMenu.Portal>
+        </DropdownMenu.Root>
       </div>
     </header>
   );

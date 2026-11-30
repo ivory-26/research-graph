@@ -212,7 +212,7 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
   // Empty selection -> Workspace & Variables Inspector
   if (!node && !edge) {
     return (
-      <aside className="w-full md:w-90 shrink-0 max-md:absolute max-md:inset-0 max-md:z-40 border-l border-border bg-card p-5 flex flex-col gap-4 text-card-foreground overflow-y-auto animate-fade-in select-text">
+      <aside className="w-full lg:w-90 shrink-0 max-lg:absolute max-lg:inset-0 max-lg:z-40 border-l border-border bg-card p-5 flex flex-col gap-4 text-card-foreground overflow-y-auto animate-fade-in select-text">
         <div className="flex items-center justify-between border-b border-border pb-3">
           <div className="flex items-center gap-2">
             <Layers className="size-4 text-brand" />
@@ -344,7 +344,7 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
     );
 
     return (
-      <aside className="w-full md:w-90 shrink-0 max-md:absolute max-md:inset-0 max-md:z-40 border-l border-border bg-card p-5 flex flex-col gap-4 text-card-foreground overflow-y-auto animate-fade-in select-text">
+      <aside className="w-full lg:w-90 shrink-0 max-lg:absolute max-lg:inset-0 max-lg:z-40 border-l border-border bg-card p-5 flex flex-col gap-4 text-card-foreground overflow-y-auto animate-fade-in select-text">
         <div className="flex items-center justify-between border-b border-border pb-3">
           <div className="flex items-center gap-2">
             {getIcon()}
@@ -829,7 +829,7 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
   const isRejected = status === 'rejected';
 
   return (
-    <aside className="w-full md:w-90 shrink-0 max-md:absolute max-md:inset-0 max-md:z-40 border-l border-border bg-card p-5 flex flex-col gap-4 text-card-foreground overflow-y-auto animate-fade-in select-text">
+    <aside className="w-full lg:w-90 shrink-0 max-lg:absolute max-lg:inset-0 max-lg:z-40 border-l border-border bg-card p-5 flex flex-col gap-4 text-card-foreground overflow-y-auto animate-fade-in select-text">
       {/* Header */}
       <div className="flex items-center justify-between border-b border-border pb-3">
         <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground">

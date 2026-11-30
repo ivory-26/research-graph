@@ -1,4 +1,4 @@
-import { useId, useState, type ElementType } from 'react';
+import { useId, useState, type ElementType, type RefObject } from 'react';
 import {
   LayoutDashboard,
   Network,
@@ -14,6 +14,8 @@ import {
   X,
 } from 'lucide-react';
 import { LayoutGroup, motion, useReducedMotion } from 'motion/react';
+import { Dialog } from 'radix-ui';
+import { DEMO_NODES, DEMO_SOURCES, DEMO_STRATEGIES } from '../../data/demoWorkspace';
 import { cn } from '../../lib/utils';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
@@ -54,6 +56,7 @@ interface SidebarProps {
   onToggleCollapse?: () => void;
   mobileOpen?: boolean;
   onCloseMobile?: () => void;
+  mobileTriggerRef?: RefObject<HTMLButtonElement | null>;
 }
 
 interface NavItem {
@@ -61,18 +64,18 @@ interface NavItem {
   label: string;
   icon: ElementType;
   group: 'workspace' | 'verify';
-  fixtureBadge?: string;
+  fixtureBadge?: number;
 }
 
 const NAV_ITEMS: NavItem[] = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard, group: 'workspace' },
-  { id: 'graph', label: 'Research Graph', icon: Network, group: 'workspace' },
-  { id: 'sources', label: 'Sources', icon: BookOpen, group: 'workspace', fixtureBadge: '2' },
+  { id: 'graph', label: 'Research Graph', icon: Network, group: 'workspace', fixtureBadge: DEMO_NODES.length },
+  { id: 'sources', label: 'Sources', icon: BookOpen, group: 'workspace', fixtureBadge: DEMO_SOURCES.length },
   { id: 'ask', label: 'Ask Research', icon: MessageSquare, group: 'workspace' },
   { id: 'agents', label: 'Agent Monitor', icon: Bot, group: 'verify' },
-  { id: 'experiments', label: 'Experiments', icon: FlaskConical, group: 'verify', fixtureBadge: '4' },
+  { id: 'experiments', label: 'Experiments', icon: FlaskConical, group: 'verify' },
   { id: 'compare', label: 'Run Comparison', icon: GitCompare, group: 'verify' },
-  { id: 'strategies', label: 'Strategies', icon: Cpu, group: 'verify', fixtureBadge: '3' },
+  { id: 'strategies', label: 'Strategies', icon: Cpu, group: 'verify', fixtureBadge: DEMO_STRATEGIES.length },
   { id: 'settings', label: 'Settings', icon: Settings, group: 'verify' },
 ];
 
@@ -320,7 +323,7 @@ function SidebarContent({
 }
 
 export function Sidebar(props: SidebarProps) {
-  const { isCollapsed = false, mobileOpen = false, onCloseMobile } = props;
+  const { isCollapsed = false, mobileOpen = false, onCloseMobile, mobileTriggerRef } = props;
 
   return (
     <>
@@ -334,24 +337,22 @@ export function Sidebar(props: SidebarProps) {
         <SidebarContent {...props} />
       </aside>
 
-      {/* Mobile Drawer Overlay */}
-      {mobileOpen && (
-        <div
-          className="fixed inset-0 z-50 flex md:hidden"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Workspace Navigation"
-        >
-          <div
-            className="fixed inset-0 bg-background/80 backdrop-blur-xs"
-            onClick={onCloseMobile}
-            aria-hidden="true"
-          />
-          <div className="relative z-10 flex w-72 max-w-full flex-col border-r border-sidebar-border bg-sidebar shadow-xl">
+      <Dialog.Root open={mobileOpen} onOpenChange={(open) => { if (!open) onCloseMobile?.(); }}>
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-background/80 backdrop-blur-xs md:hidden" />
+          <Dialog.Content
+            aria-describedby={undefined}
+            className="fixed inset-y-0 left-0 z-50 flex w-72 max-w-full flex-col border-r border-sidebar-border bg-sidebar shadow-xl outline-none md:hidden"
+            onCloseAutoFocus={(event) => {
+              event.preventDefault();
+              mobileTriggerRef?.current?.focus();
+            }}
+          >
+            <Dialog.Title className="sr-only">Workspace navigation</Dialog.Title>
             <SidebarContent {...props} isMobile />
-          </div>
-        </div>
-      )}
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
     </>
   );
 }

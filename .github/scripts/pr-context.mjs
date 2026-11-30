@@ -90,7 +90,126 @@ writeFileSync("pr-discussion.md", discussion.join("\n---\n\n") || "No reviews or
 
 // The model has a 1M-token window; a 1MB diff is a safe ceiling and leaves room for the repo.
 const MAX_DIFF = 1_000_000
-let diff = gh("pr", "diff", pr)
+
+const git = (...args) =>
+  execFileSync("git", ["--no-pager", ...args], {
+    encoding: "utf8",
+    maxBuffer: 64 * 1024 * 1024,
+  })
+
+const fail = (message) => {
+  console.error(`::error::${message}`)
+  process.exit(1)
+}
+
+// gh reports a PR whose diff is over the API's line limit as HTTP 406 with
+// this body. Only that exact condition may fall back to local git; every other
+// gh failure must still stop the review instead of producing an unverified diff.
+const isDiffTooLarge = (error) => {
+  const text = [error?.stderr, error?.stdout, error?.message]
+    .filter((part) => typeof part === "string")
+    .join("\n")
+  return (
+    /HTTP 406/.test(text) && /(PullRequest\.diff too_large|diff exceeded the maximum)/.test(text)
+  )
+}
+
+// Rebuild a diff the GitHub API refuses to render, from committed trees only.
+// The review job checks out the verified PR head for same-repository PRs and
+// the base branch is restored from origin, so both commits exist locally. The
+// working tree is never read, and no network or credentials are used.
+const localMergeBaseDiff = (meta) => {
+  const head = meta.headRefOid
+  if (typeof head !== "string" || !/^[0-9a-f]{40}$/.test(head)) {
+    fail(`Local diff fallback refused: pr-context.json has no usable headRefOid (${head}).`)
+  }
+  if (process.env.REVIEW_HEAD && process.env.REVIEW_HEAD !== head) {
+    fail(
+      `Local diff fallback refused: pr-context.json head ${head} does not match REVIEW_HEAD ${process.env.REVIEW_HEAD}.`,
+    )
+  }
+
+  const baseRefName = meta.baseRefName
+  if (typeof baseRefName !== "string" || !/^[^\s\x00-\x1f\x7f]+$/.test(baseRefName)) {
+    fail(`Local diff fallback refused: unusable baseRefName (${baseRefName}).`)
+  }
+  if (process.env.BASE_REF && process.env.BASE_REF !== baseRefName) {
+    fail(
+      `Local diff fallback refused: pr-context.json says base "${baseRefName}" but BASE_REF is "${process.env.BASE_REF}".`,
+    )
+  }
+
+  const checkedOut = git("rev-parse", "--verify", "HEAD^{commit}").trim()
+  if (checkedOut !== head) {
+    fail(
+      `Local diff fallback refused: the checkout is at ${checkedOut}, not the verified PR head ${head}.` +
+        (process.env.FORK_REVIEW === "true"
+          ? " Fork reviews check out the trusted base, so the PR head is not available locally."
+          : ""),
+    )
+  }
+
+  const baseRef = `refs/remotes/origin/${baseRefName}`
+  let base
+  try {
+    base = git("rev-parse", "--verify", "--end-of-options", `${baseRef}^{commit}`).trim()
+  } catch {
+    fail(`Local diff fallback refused: ${baseRef} is not available in this checkout.`)
+  }
+
+  let mergeBase
+  try {
+    mergeBase = git("merge-base", "--end-of-options", head, base).trim()
+  } catch {
+    fail(`Local diff fallback refused: ${head} and ${baseRef} have no merge base.`)
+  }
+  if (mergeBase === head) {
+    fail(
+      "Local diff fallback refused: the PR head is the merge base, so there are no PR commits to diff. " +
+        "A fork review checked out at the base looks like this.",
+    )
+  }
+
+  const lockfile = "pnpm-lock.yaml"
+  const lockfileChange = git("diff", "--shortstat", mergeBase, head, "--", lockfile).trim()
+  const provenance = [
+    "[pr-context] LOCAL FALLBACK DIFF",
+    "The GitHub API refused gh pr diff for this PR: HTTP 406, PullRequest.diff too_large.",
+    `Base: ${baseRef} @ ${base}`,
+    `Head: ${head} (matches the checked-out HEAD)`,
+    `Merge base: ${mergeBase}; the range is merge-base..head over committed trees.`,
+    lockfileChange
+      ? `Omitted from this diff: ${lockfile} (${lockfileChange}). Its path stays in pr-context.json.`
+      : `Omitted from this diff: ${lockfile} (unchanged in this range; excluded by the fallback).`,
+    "External diff drivers, textconv and color output are disabled.",
+    "",
+  ].join("\n")
+
+  const body = git(
+    "diff",
+    "--no-ext-diff",
+    "--no-textconv",
+    "--no-color",
+    "--find-renames",
+    mergeBase,
+    head,
+    "--",
+    ".",
+    `:(exclude)${lockfile}`,
+  )
+
+  return provenance + body
+}
+
+let diff
+let diffSource = "gh pr diff"
+try {
+  diff = gh("pr", "diff", pr)
+} catch (error) {
+  if (!isDiffTooLarge(error)) throw error
+  diff = localMergeBaseDiff(meta)
+  diffSource = "local merge-base fallback"
+}
 if (diff.length > MAX_DIFF) {
   diff =
     diff.slice(0, MAX_DIFF) +
@@ -126,5 +245,5 @@ writeFileSync(
 console.log(
   `PR #${meta.number}: ${meta.files.length} changed file(s), ${issues.length} linked issue(s), ` +
     `${meta.reviews.length} review(s), ${meta.inlineReviewComments.length} inline review comment(s), ` +
-    `${meta.issueComments.length} issue comment(s), ${diff.length} diff characters`,
+    `${meta.issueComments.length} issue comment(s), ${diff.length} diff characters from ${diffSource}`,
 )

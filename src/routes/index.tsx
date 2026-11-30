@@ -159,15 +159,37 @@ function WorkspacePage() {
   }));
   const [workspaces, setWorkspaces] = useState(WORKSPACES);
   const [workspaceRevision, setWorkspaceRevision] = useState(0);
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    try {
-      return localStorage.getItem('researchgraph_sidebar_collapsed') === 'true';
-    } catch {
-      return false;
-    }
-  });
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
+  const mobileNavTriggerRef = useRef<HTMLButtonElement>(null);
+  const [isInspectorDocked, setIsInspectorDocked] = useState(false);
+  const [inspectorOverride, setInspectorOverride] = useState<boolean | null>(null);
+  const isInspectorOpen = inspectorOverride ?? isInspectorDocked;
+
+  useEffect(() => {
+    try {
+      setIsSidebarCollapsed(localStorage.getItem('researchgraph_sidebar_collapsed') === 'true');
+    } catch {
+      // The sidebar can still be toggled when storage is unavailable.
+    }
+
+    const dockedInspector = window.matchMedia('(min-width: 64rem)');
+    const desktopNav = window.matchMedia('(min-width: 48rem)');
+    const syncInspector = () => {
+      setIsInspectorDocked(dockedInspector.matches);
+      setInspectorOverride(null);
+    };
+    const closeMobileNav = () => {
+      if (desktopNav.matches) setIsMobileNavOpen(false);
+    };
+    syncInspector();
+    dockedInspector.addEventListener('change', syncInspector);
+    desktopNav.addEventListener('change', closeMobileNav);
+    return () => {
+      dockedInspector.removeEventListener('change', syncInspector);
+      desktopNav.removeEventListener('change', closeMobileNav);
+    };
+  }, []);
 
   const toggleSidebarCollapse = () => {
     setIsSidebarCollapsed((prev) => {
@@ -236,6 +258,9 @@ function WorkspacePage() {
   const { tasks: agentTasks, source: strategiesSource } = strategiesForWorkspace;
 
   const setCurrentPage = (page: PageId) => {
+    if (currentPage === 'graph' && page !== 'graph' && !isInspectorDocked) {
+      setInspectorOverride(null);
+    }
     navigate({
       search: (prev) => ({ ...prev, page }),
     });
@@ -256,7 +281,6 @@ function WorkspacePage() {
   };
 
   // UI state
-  const [isInspectorOpen, setIsInspectorOpen] = useState(true);
   const [isConsoleOpen, setIsConsoleOpen] = useState(false);
   const [isApprovalOpen, setIsApprovalOpen] = useState(false);
   const [isExportOpen, setIsExportOpen] = useState(false);
@@ -613,7 +637,7 @@ function WorkspacePage() {
       }));
       setSelectedNodeId(created.id);
       setSelectedEdgeId(null);
-      setIsInspectorOpen(true);
+      setInspectorOverride(true);
       showToast(`Note created: ${title}`);
     } else {
       const tempId = `note-${Date.now()}`;
@@ -636,7 +660,7 @@ function WorkspacePage() {
       }));
       setSelectedNodeId(tempId);
       setSelectedEdgeId(null);
-      setIsInspectorOpen(true);
+      setInspectorOverride(true);
       showToast(`Note created in local memory (fixture mode)`);
     }
   };
@@ -975,7 +999,7 @@ function WorkspacePage() {
   };
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-background text-foreground font-sans">
+    <div className="flex h-dvh w-full overflow-hidden bg-background text-foreground font-sans">
       {/* Expandable Workspace Navigation Rail */}
       <Sidebar
         currentPage={currentPage}
@@ -984,32 +1008,22 @@ function WorkspacePage() {
         onToggleCollapse={toggleSidebarCollapse}
         mobileOpen={isMobileNavOpen}
         onCloseMobile={() => setIsMobileNavOpen(false)}
-        onNavigate={(page) => {
-          setCurrentPage(page);
-          if (page === 'graph') setIsInspectorOpen(true);
-        }}
+        mobileTriggerRef={mobileNavTriggerRef}
+        onNavigate={setCurrentPage}
       />
 
       {/* Main Continuous Workspace Area */}
       <div className="flex flex-1 flex-col overflow-hidden min-w-0 bg-background">
         {/* Top Navbar */}
         <Navbar
-          currentWorkspace={`${activeWorkspaceObj.name} · ${
-            graphSource === 'api'
-              ? 'database'
-              : graphSource === 'error'
-                ? 'unavailable'
-                : graphSource === 'loading'
-                  ? 'loading database…'
-                  : 'demo fixture'
-          }`}
+          graphSource={graphSource}
           activeWorkspaceId={activeWorkspaceObj.id}
           workspaces={workspaces}
           onSelectWorkspace={handleSelectWorkspace}
           currentPage={currentPage}
           showInspectorToggle={currentPage === 'graph'}
           isInspectorOpen={isInspectorOpen}
-          onToggleInspector={() => setIsInspectorOpen(!isInspectorOpen)}
+          onToggleInspector={() => setInspectorOverride(!isInspectorOpen)}
           onOpenApproval={() => handleOpenPipelineRun()}
           onOpenExport={() => setIsExportOpen(true)}
           onToggleConsole={() => setIsConsoleOpen(!isConsoleOpen)}
@@ -1019,6 +1033,7 @@ function WorkspacePage() {
             setIsNoteComposerOpen(true);
           }}
           onToggleSidebar={toggleSidebarCollapse}
+          mobileNavTriggerRef={mobileNavTriggerRef}
           onOpenMobileNav={() => setIsMobileNavOpen(true)}
           onSignOut={handleSignOut}
         />
@@ -1046,11 +1061,12 @@ function WorkspacePage() {
                 onSelectEdge={(id) => {
                   setSelectedEdgeId(id);
                   setSelectedNodeId(null);
-                  setIsInspectorOpen(true);
+                  setInspectorOverride(true);
                 }}
-                onSelectNode={(id) => {
+                onSelectNode={(id, focusCanvas) => {
                   setSelectedNodeId(id);
-                  if (id) setIsInspectorOpen(true);
+                  if (id && (!focusCanvas || isInspectorDocked)) setInspectorOverride(true);
+                  if (focusCanvas && !isInspectorDocked) setInspectorOverride(false);
                 }}
                 onOpenNoteComposer={(pos) => {
                   setNoteCenterPosition(pos ?? null);
@@ -1066,18 +1082,18 @@ function WorkspacePage() {
                   allEdges={edges}
                   onSelectNode={(id) => {
                     setSelectedNodeId(id);
-                    setIsInspectorOpen(true);
+                    setInspectorOverride(true);
                   }}
                   onSelectEdge={(id) => {
                     setSelectedEdgeId(id);
                     setSelectedNodeId(null);
-                    setIsInspectorOpen(true);
+                    setInspectorOverride(true);
                   }}
                   onUpdateStatus={handleUpdateEdgeStatus}
                   onUpdateNote={handleUpdateNote}
                   workspaceTags={allWorkspaceTags}
                   isDatabaseWorkspace={activeIsDatabaseWorkspace}
-                  onClose={() => setIsInspectorOpen(false)}
+                  onClose={() => setInspectorOverride(false)}
                 />
               )}
             </div>

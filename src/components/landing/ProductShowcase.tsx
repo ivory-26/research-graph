@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { DEMO_STRATEGIES } from '../../data/demoWorkspace';
 import { Badge } from '../ui/badge';
 import { RegistrationCrosshair } from '../ui/registration-crosshair';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
@@ -19,6 +20,14 @@ interface ShowcaseItem {
   alt: string;
   annotations: [SpecimenAnnotation, SpecimenAnnotation, SpecimenAnnotation];
 }
+
+const fixtureAttempts = DEMO_STRATEGIES.reduce((sum, strategy) => sum + strategy.attempts, 0);
+const fixtureLatencies = DEMO_STRATEGIES.map((strategy) => strategy.avgLatencyMs);
+const fixtureMeanSeconds = fixtureLatencies.reduce((sum, latency) => sum + latency, 0)
+  / fixtureLatencies.length / 1000;
+const taskLedger = fixtureLatencies.length
+  ? `${fixtureAttempts} tasks · ${fixtureMeanSeconds.toFixed(1)}s recorded mean per strategy`
+  : 'No recorded tasks';
 
 const SHOWCASE_ITEMS: ShowcaseItem[] = [
   {
@@ -81,7 +90,7 @@ const SHOWCASE_ITEMS: ShowcaseItem[] = [
     alt: 'Agent Monitor view displaying fixed pipeline stage ordering and recorded extract_claims task specification',
     annotations: [
       { label: 'Stage Order', value: 'Ingest -> Extract -> Validate -> Run' },
-      { label: 'Task Ledger', value: '29 tasks · 2.2s recorded mean' },
+      { label: 'Task Ledger', value: taskLedger },
       { label: 'Task Payload', value: 'extract_claims spec inspected' },
     ],
   },

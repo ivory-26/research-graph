@@ -1,6 +1,6 @@
 import { createFileRoute, Link, redirect, useNavigate } from '@tanstack/react-router';
 import { useState, type FormEvent } from 'react';
-import { getCurrentUser } from '../server/auth';
+import { getCurrentUserForAuthPage } from '../server/auth';
 import { sameOriginPath, signIn, signInWithGoogle } from '../utils/authClient';
 import { ShieldCheck, LogIn, ArrowRight, ArrowLeft, AlertCircle, Loader2 } from 'lucide-react';
 import { Button } from '../components/ui/button';
@@ -36,7 +36,7 @@ export const Route = createFileRoute('/sign-in')({
     redirect: typeof search.redirect === 'string' ? search.redirect : undefined,
   }),
   beforeLoad: async () => {
-    const user = await getCurrentUser();
+    const user = await getCurrentUserForAuthPage();
     if (user) {
       throw redirect({
         to: '/',

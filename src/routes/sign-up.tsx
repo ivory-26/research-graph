@@ -1,6 +1,6 @@
 import { createFileRoute, Link, redirect, useNavigate } from '@tanstack/react-router';
 import { useState, type FormEvent } from 'react';
-import { getCurrentUser } from '../server/auth';
+import { getCurrentUserForAuthPage } from '../server/auth';
 import { signInWithGoogle, signUp } from '../utils/authClient';
 import { UserPlus, ShieldCheck, ArrowRight, ArrowLeft, AlertCircle, Loader2 } from 'lucide-react';
 import { Button } from '../components/ui/button';
@@ -33,7 +33,7 @@ function GoogleMark() {
 
 export const Route = createFileRoute('/sign-up')({
   beforeLoad: async () => {
-    const user = await getCurrentUser();
+    const user = await getCurrentUserForAuthPage();
     if (user) {
       throw redirect({
         to: '/',

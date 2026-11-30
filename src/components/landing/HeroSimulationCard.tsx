@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import NumberFlow, { NumberFlowGroup } from '@number-flow/react';
 import { CheckCircle2, ShieldCheck } from 'lucide-react';
+import { HERO_EXPERIMENT_SPEC_RUN_A, HERO_RECORDED_RUN_RESULT } from '../../../fixtures/hero-spec';
 import { cn } from '../../lib/utils';
 import { Bar } from '../dither-kit/bar';
 import { BarChart } from '../dither-kit/bar-chart';
@@ -26,13 +27,16 @@ interface SimulationRunSpec {
   badgeVariant: 'brand' | 'success';
 }
 
+const { metrics, durationMs, environment } = HERO_RECORDED_RUN_RESULT;
+const { parameters, network } = HERO_EXPERIMENT_SPEC_RUN_A;
+
 const SIMULATION_RUNS: Record<SimMode, SimulationRunSpec> = {
   impurity: {
     id: 'run-a',
     tabTitle: 'Run A · Impurity',
     paramExpr: 'importance_method=impurity',
-    rank: 4,
-    importance: 0.082,
+    rank: metrics.rank_impurity_noise_20,
+    importance: metrics.noise_20_gini_importance,
     shift: 0,
     criterion: 'rank_impurity_noise_20 <= 5',
     verdict: 'MATCH · Bias reproduced',
@@ -42,9 +46,9 @@ const SIMULATION_RUNS: Record<SimMode, SimulationRunSpec> = {
     id: 'run-b',
     tabTitle: 'Run B · Permutation',
     paramExpr: 'importance_method=permutation',
-    rank: 11,
-    importance: -0.019,
-    shift: 7,
+    rank: metrics.rank_permutation_noise_20,
+    importance: metrics.noise_20_perm_importance,
+    shift: metrics.rank_permutation_noise_20 - metrics.rank_impurity_noise_20,
     criterion: 'rank_permutation_noise_20 > 5',
     verdict: 'MATCH · Bias eliminated',
     badgeVariant: 'success',
@@ -52,7 +56,7 @@ const SIMULATION_RUNS: Record<SimMode, SimulationRunSpec> = {
 };
 
 const HERO_CHART_CONFIG = {
-  rank: { label: 'noise_20 Rank (# of 12)', color: 'orange' as const },
+  rank: { label: `noise_20 Rank (# of ${metrics.n_features})`, color: 'orange' as const },
 };
 
 /**
@@ -90,7 +94,7 @@ export function HeroSimulationCard() {
           <div className="flex flex-wrap items-start justify-between gap-3 px-4 py-3.5 sm:px-5">
             <div className="min-w-0 space-y-1">
               <div className="font-mono text-xs text-muted-foreground">
-                Recorded fixture · Strobl et al. (2007) breast-w (n=120, seed=42)
+                Recorded fixture · Strobl et al. (2007) breast-w (n={metrics.n_samples}, seed={environment.seeds[0]})
               </div>
               <h2 className="font-serif text-base sm:text-lg font-semibold tracking-tight text-foreground">
                 High-Cardinality Noise Rank Counterfactual
@@ -163,7 +167,7 @@ export function HeroSimulationCard() {
                   )}
                 >
                   #<NumberFlow value={active.rank} respectMotionPreference />
-                  <span className="text-xs font-normal text-muted-foreground"> / 12</span>
+                  <span className="text-xs font-normal text-muted-foreground"> / {metrics.n_features}</span>
                 </div>
               </div>
 
@@ -208,7 +212,7 @@ export function HeroSimulationCard() {
           <div className="px-4 py-3.5 sm:px-5 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-muted-foreground">
               <span>Higher rank clears bias threshold</span>
-              <span>100 trees · breast-w</span>
+              <span>{String(parameters.n_estimators)} trees · breast-w</span>
             </div>
             <div className="h-40 w-full">
               <BarChart
@@ -251,7 +255,7 @@ export function HeroSimulationCard() {
               </span>
               <span className="inline-flex items-center gap-1.5 text-muted-foreground">
                 <ShieldCheck className="size-3.5 text-brand shrink-0" />
-                <span>network: &apos;none&apos; · 1420ms</span>
+                <span>network: &apos;{network}&apos; · {durationMs}ms</span>
               </span>
             </div>
           </div>

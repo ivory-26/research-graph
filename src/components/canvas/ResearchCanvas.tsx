@@ -65,7 +65,7 @@ interface ResearchCanvasProps {
   selectedEdgeId: string | null;
   selectedNodeId: string | null;
   onSelectEdge: (edgeId: string) => void;
-  onSelectNode: (nodeId: string | null) => void;
+  onSelectNode: (nodeId: string | null, focusCanvas?: boolean) => void;
   onOpenNoteComposer?: (viewportCenter?: { x: number; y: number }) => void;
   getViewportCenterRef?: React.MutableRefObject<(() => { x: number; y: number }) | null>;
 }
@@ -169,9 +169,6 @@ function CanvasInner({
       localStorage.setItem('rg_view_mode', mode);
       localStorage.setItem('rg_node_shape', mode === 'memory' ? 'circles' : 'cards');
     }
-    setTimeout(() => {
-      fitView({ padding: FIT_PADDING[mode], duration: 500 });
-    }, 60);
   };
 
   const nodeCounts = useMemo(() => {
@@ -221,25 +218,14 @@ function CanvasInner({
     setPersistedPositions(loaded);
   }, [viewMode, workspaceId]);
 
-  const viewModeRef = useRef(viewMode);
-  useEffect(() => {
-    viewModeRef.current = viewMode;
-  }, [viewMode]);
-
-  const fittedGraphKeyRef = useRef<string | null>(
-    initialNodes.length > 0 ? `${workspaceId ?? 'fixture'}:${initialNodes.length}` : null,
-  );
-
   useEffect(() => {
     if (initialNodes.length === 0) return;
-    const graphKey = `${workspaceId ?? 'fixture'}:${initialNodes.length}`;
-    if (fittedGraphKeyRef.current === graphKey) return;
-    fittedGraphKeyRef.current = graphKey;
-    const timer = setTimeout(() => {
-      fitView({ padding: FIT_PADDING[viewModeRef.current], duration: 0 });
+    // Let React Flow measure the cards or memory nodes before fitting their bounds.
+    const timer = window.setTimeout(() => {
+      fitView({ padding: FIT_PADDING[viewMode], duration: 240 });
     }, 60);
-    return () => clearTimeout(timer);
-  }, [initialNodes.length, workspaceId, fitView]);
+    return () => window.clearTimeout(timer);
+  }, [initialNodes.length, workspaceId, viewMode, fitView]);
 
   const handleNodeDoubleClick = useCallback(
     (nodeId: string) => {
@@ -252,7 +238,7 @@ function CanvasInner({
 
       if (nodePos) {
         setCenter(nodePos.x + 30, nodePos.y + 30, { zoom: 1.55, duration: 600 });
-        onSelectNode(nodeId);
+        onSelectNode(nodeId, true);
       }
     },
     [viewMode, forceLayout, initialNodes, setCenter, onSelectNode],
@@ -521,13 +507,6 @@ function CanvasInner({
     setEdges(rfEdges);
   }, [rfEdges, setEdges]);
 
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      fitView({ padding: FIT_PADDING[viewMode], duration: 240 });
-    }, 180);
-    return () => window.clearTimeout(timer);
-  }, [selectedNodeId, selectedEdgeId, viewMode, fitView]);
-
   const handleNodeClick = useCallback(
     (_: any, node: Node) => {
       if (selectedNodeId === node.id) {
@@ -575,7 +554,7 @@ function CanvasInner({
       zoom: 1.35,
       duration: 600,
     });
-    onSelectNode(node.id);
+    onSelectNode(node.id, true);
     setSearchQuery('');
     setIsSearchOpen(false);
   };
@@ -676,16 +655,17 @@ function CanvasInner({
                   </div>
                   <div className="py-0.5">
                     {matchingNodes.map((n) => (
-                      <div
+                      <button
                         key={n.id}
+                        type="button"
                         onClick={() => handleJumpToNode(n)}
-                        className="flex items-center justify-between rounded-specimen px-2.5 py-1.5 text-xs text-foreground hover:bg-surface-hover cursor-pointer transition-colors"
+                        className="flex w-full items-center justify-between rounded-specimen px-2.5 py-1.5 text-left text-xs text-foreground hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-ring cursor-pointer transition-colors"
                       >
-                        <div className="truncate font-medium">{n.title}</div>
+                        <span className="truncate font-medium">{n.title}</span>
                         <span className="font-mono text-xs uppercase text-muted-foreground ml-2 shrink-0">
                           {n.type}
                         </span>
-                      </div>
+                      </button>
                     ))}
                   </div>
                 </div>

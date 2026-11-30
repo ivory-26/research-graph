@@ -66,9 +66,9 @@ The plan above is intent; this table is what is on `main`. Updated as PRs merge.
 
 | Piece | Owner issue | Notes |
 |---|---|---|
-| Sign-in / sign-up screens & route gate | #16 | `src/routes/sign-in.tsx`, `sign-up.tsx`, `index.tsx` `beforeLoad`, `src/utils/authClient.ts` |
+| Sign-in / sign-up screens & route gate | #16 | `src/routes/sign-in.tsx`, `sign-up.tsx`, `index.tsx` `beforeLoad`, `src/utils/authClient.ts`. Signed-out visitors see the public landing page at `/`; signed-in visitors default to the workspace overview. Sign-in and sign-up forms remain available during a session lookup outage. |
 | Browser→pipeline SSE & approval client | #20 | `src/utils/pipelineClient.ts`, `ApprovalModal.tsx`, `src/routes/index.tsx` |
-| Guarded graph and workspace routes | #18 | `src/routes/api/graph.ts`, `src/routes/api/workspaces.ts`, `src/utils/graphClient.ts`. The canvas fits the workspace overview with 8% padding for cards and 12% for memory, within a 0.2×–2.4× zoom range. **Jump to node** focuses a card at 1.35× for reading. |
+| Guarded graph and workspace routes | #18 | `src/routes/api/graph.ts`, `src/routes/api/workspaces.ts`, `src/utils/graphClient.ts`. The canvas fits the workspace overview with 10% padding for cards and 18% for memory, within a 0.2×–2.4× zoom range. **Jump to node** focuses a card at 1.35× for reading. |
 | Fixture run comparison | #21 | `src/components/panels/ComparisonView.tsx` shows the changed importance method and signed rank delta. |
 | Guarded strategy dashboard data | Related to #22 | `src/routes/api/strategies.ts` reads workspace tasks, and `src/utils/strategyClient.ts` aggregates them per `(run, task_kind, strategy_id)` for the dashboard. Extraction and edge calls write a stable `input_ref.extractionRunId`; rows without one remain in the unattributed bucket. |
 

@@ -543,7 +543,7 @@ export const DatasetNode: React.FC<NodeProps> = ({ data, selected }) => {
           <div className="flex items-center justify-between gap-2 px-2.5 py-1">
             <span className="text-dim uppercase">sha</span>
             <span className="text-muted-foreground truncate">
-              {data.sha256 ? `${String(data.sha256).slice(0, 12)}…` : 'OpenML 52350'}
+              {data.sha256 ? `${String(data.sha256).slice(0, 12)}…` : 'Unpinned'}
             </span>
           </div>
         </div>

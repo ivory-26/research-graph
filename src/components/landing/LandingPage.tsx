@@ -150,7 +150,7 @@ export function LandingPage() {
               </div>
 
               {/* Right Interactive Live Proof Instrument */}
-              <div id="live-demo" className="lg:col-span-7 min-w-0">
+              <div id="live-demo" className="scroll-mt-16 lg:col-span-7 min-w-0">
                 <HeroSimulationCard />
               </div>
             </div>
@@ -158,7 +158,7 @@ export function LandingPage() {
         </section>
 
         {/* Trust-Boundary Verification Architecture */}
-        <section id="how-it-works" className="border-b border-border bg-secondary/20 py-16 sm:py-20">
+        <section id="how-it-works" className="scroll-mt-16 border-b border-border bg-secondary/20 py-16 sm:py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 space-y-8">
             <div className="max-w-2xl space-y-2.5">
               <h2 className="font-serif text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
@@ -175,7 +175,7 @@ export function LandingPage() {
         </section>
 
         {/* Numbered Specimen Showcase */}
-        <section id="showcase" className="border-b border-border py-16 sm:py-20">
+        <section id="showcase" className="scroll-mt-16 border-b border-border py-16 sm:py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 space-y-8">
             <div className="max-w-2xl space-y-2.5">
               <h2 className="font-serif text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
