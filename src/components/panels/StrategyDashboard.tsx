@@ -25,7 +25,7 @@ const RunKpiCard: React.FC<{ run: AgentTaskRunSummary }> = ({ run }) => {
   const attributed = run.runId !== null;
   return (
     <div
-      className={`c min-w-0 p-4 bg-[var(--card-bg)] border rounded-none ${
+      className={`c min-w-0 p-4 bg-[var(--card-bg)] border rounded-[10px] ${
         attributed ? 'border-[var(--border-primary)]' : 'border-dashed border-[var(--border-secondary)]'
       }`}
     >
@@ -144,7 +144,7 @@ export const StrategyDashboard: React.FC<StrategyDashboardProps> = ({
     if (isModal) {
       return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-md animate-fade-in">
-          <div className="w-full max-w-5xl rounded-none border border-[var(--border-primary)] bg-[var(--bg-primary)] shadow-2xl">
+          <div className="w-full max-w-5xl rounded-[10px] border border-[var(--border-primary)] bg-[var(--bg-primary)] shadow-2xl">
             {loadingContent}
           </div>
         </div>
@@ -218,7 +218,7 @@ export const StrategyDashboard: React.FC<StrategyDashboardProps> = ({
         <div>
           <div className="flex items-center gap-2 mb-1">
             <div className="l">Adaptive Agent Strategies</div>
-            <span className="badge-orange-outline !text-[8px] rounded-none">
+            <span className="badge-orange-outline !text-[8px] rounded-[6px]">
               {source === 'error' ? 'UNAVAILABLE' : isDatabaseMode ? 'LIVE AGENT_TASKS' : 'DEMO FIXTURE'}
             </span>
           </div>
@@ -233,7 +233,7 @@ export const StrategyDashboard: React.FC<StrategyDashboardProps> = ({
           {isModal && onClose && (
             <button
               onClick={onClose}
-              className="rounded-none p-2 text-[var(--text-dim)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition"
+              className="rounded-[6px] p-2 text-[var(--text-dim)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition"
             >
               <X className="h-5 w-5" />
             </button>
@@ -243,7 +243,7 @@ export const StrategyDashboard: React.FC<StrategyDashboardProps> = ({
 
       {/* KPI Cards with Sharp Corners */}
       <div className="flex gap-4 flex-wrap">
-        <div className="c flex-1 min-w-[200px] p-5 bg-[var(--card-bg)] border border-[var(--border-primary)] rounded-none">
+        <div className="c flex-1 min-w-[200px] p-5 bg-[var(--card-bg)] border border-[var(--border-primary)] rounded-[10px]">
           <div className="l">{isDatabaseMode ? 'Tasks Recorded' : 'Fixture Tasks'}</div>
           <div className="text-[32px] font-bold mt-2 text-[var(--text-primary)] font-mono">
             {totalAttempts}
@@ -262,7 +262,7 @@ export const StrategyDashboard: React.FC<StrategyDashboardProps> = ({
           </div>
         </div>
 
-        <div className="c flex-1 min-w-[200px] p-5 bg-[var(--card-bg)] border border-[var(--border-primary)] rounded-none">
+        <div className="c flex-1 min-w-[200px] p-5 bg-[var(--card-bg)] border border-[var(--border-primary)] rounded-[10px]">
           <div className="l">{isDatabaseMode ? 'Recorded Cost' : 'Total Cost'}</div>
           <div className="text-[32px] font-bold mt-2 text-[#f97316] font-mono">
             {totalCost !== null ? `$${totalCost.toFixed(3)}` : '—'}
@@ -275,7 +275,7 @@ export const StrategyDashboard: React.FC<StrategyDashboardProps> = ({
           </div>
         </div>
 
-        <div className="c flex-1 min-w-[200px] p-5 bg-[var(--card-bg)] border border-[var(--border-primary)] rounded-none">
+        <div className="c flex-1 min-w-[200px] p-5 bg-[var(--card-bg)] border border-[var(--border-primary)] rounded-[10px]">
           <div className="l">Average Latency</div>
           <div className="text-[32px] font-bold mt-2 text-[var(--text-primary)] font-mono">
             {avgLatency !== null ? `${avgLatency} s` : '—'}
@@ -302,7 +302,7 @@ export const StrategyDashboard: React.FC<StrategyDashboardProps> = ({
       )}
 
       {/* Leaderboard Table with Sharp Corners */}
-      <div className="c overflow-x-auto bg-[var(--card-bg)] border border-[var(--border-primary)] rounded-none">
+      <div className="c overflow-x-auto bg-[var(--card-bg)] border border-[var(--border-primary)] rounded-[10px]">
         <table className="w-full border-collapse text-[13px] min-w-[1040px]">
           <thead>
             <tr className="l border-b border-[var(--border-primary)] bg-[var(--bg-surface-hover)]">
@@ -356,7 +356,7 @@ export const StrategyDashboard: React.FC<StrategyDashboardProps> = ({
                   <td className="p-3.5 text-[var(--text-primary)]">
                     <span className="font-mono text-[13px]">{strat.strategyId}</span>
                     {strat.preferred && (
-                      <span className="badge-orange-outline ml-2.5 rounded-none">
+                      <span className="badge-orange-outline ml-2.5 rounded-[6px]">
                         PREFERRED
                       </span>
                     )}
@@ -377,9 +377,9 @@ export const StrategyDashboard: React.FC<StrategyDashboardProps> = ({
                   </td>
                   <td className="p-3.5 min-w-[160px]">
                     <div className="flex items-center gap-2.5">
-                      <div className="flex-1 h-2 rounded-none bg-[var(--border-primary)] overflow-hidden">
+                      <div className="flex-1 h-2 rounded-[6px] bg-[var(--border-primary)] overflow-hidden">
                         <div
-                          className="h-full rounded-none transition-all duration-500"
+                          className="h-full rounded-[6px] transition-all duration-500"
                           style={{
                             width: `${percent}%`,
                             backgroundColor: barColor,
@@ -401,7 +401,7 @@ export const StrategyDashboard: React.FC<StrategyDashboardProps> = ({
 
       {/* Explicit Failed Task Rows (only when live agent_tasks are present) */}
       {isDatabaseMode && failedTasks.length > 0 && (
-        <div className="c p-4 bg-[var(--card-bg)] border border-red-500/30 rounded-none space-y-2.5">
+        <div className="c p-4 bg-[var(--card-bg)] border border-red-500/30 rounded-[10px] space-y-2.5">
           <div className="flex items-center gap-2 text-xs font-mono font-bold text-red-400 uppercase">
             <AlertTriangle className="h-3.5 w-3.5" />
             <span>Recorded Task Failures ({failedTasks.length})</span>
@@ -444,7 +444,7 @@ export const StrategyDashboard: React.FC<StrategyDashboardProps> = ({
   if (isModal) {
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-md animate-fade-in overflow-y-auto">
-        <div className="max-h-[92vh] w-full max-w-5xl overflow-y-auto rounded-none border border-[var(--border-primary)] bg-[var(--bg-primary)] shadow-2xl">
+        <div className="max-h-[92vh] w-full max-w-5xl overflow-y-auto rounded-[10px] border border-[var(--border-primary)] bg-[var(--bg-primary)] shadow-2xl">
           {content}
         </div>
       </div>

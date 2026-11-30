@@ -77,7 +77,7 @@ export const NoteComposerModal: React.FC<NoteComposerModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-fade-in">
-      <div className="w-full max-w-lg border border-[var(--border-primary)] bg-[var(--bg-surface)] p-5 shadow-2xl rounded-none text-xs font-mono space-y-4">
+      <div className="w-full max-w-lg border border-[var(--border-primary)] bg-[var(--bg-surface)] p-5 shadow-2xl rounded-[10px] text-xs font-sans space-y-4">
         <div className="flex items-center justify-between border-b border-[var(--border-primary)] pb-3">
           <div className="flex items-center gap-2">
             <StickyNote className="h-4 w-4 text-amber-500" />
@@ -227,14 +227,14 @@ export const NoteComposerModal: React.FC<NoteComposerModalProps> = ({
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="px-3 py-1.5 border border-[var(--border-primary)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] transition uppercase"
+              className="rounded-[6px] px-3 py-1.5 border border-[var(--border-primary)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] transition font-medium"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-4 py-1.5 bg-amber-500 text-black font-bold uppercase hover:bg-amber-400 transition"
+              className="rounded-[6px] px-4 py-1.5 bg-amber-500 text-black font-semibold hover:bg-amber-400 transition"
             >
               {isSubmitting ? 'Creating…' : 'Create Note'}
             </button>

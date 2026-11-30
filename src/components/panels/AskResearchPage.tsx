@@ -101,7 +101,7 @@ export const AskResearchPage: React.FC = () => {
   };
 
   return (
-    <div className="p-6 max-w-5xl mx-auto h-[calc(100vh-140px)] flex flex-col font-mono animate-fade-in">
+    <div className="p-6 max-w-5xl mx-auto h-[calc(100vh-140px)] flex flex-col font-sans animate-fade-in">
       {/* Header Banner */}
       <div className="flex items-center justify-between p-4 border border-[var(--border-primary)] bg-[var(--card-bg)] border-b-0">
         <div>
@@ -151,7 +151,7 @@ export const AskResearchPage: React.FC = () => {
                       <div key={i} className="flex flex-col gap-1 w-full sm:w-auto">
                         <button
                           onClick={() => setExpandedCitation(isExpanded ? null : citKey)}
-                          className="badge-orange-outline !text-[9px] !px-2 !py-1 rounded-none flex items-center gap-1.5 hover:bg-[#f97316]/15 transition text-left cursor-pointer"
+                          className="badge-orange-outline !text-[9px] !px-2 !py-1 rounded-[6px] flex items-center gap-1.5 hover:bg-[#f97316]/15 transition text-left cursor-pointer"
                         >
                           <BookOpen className="h-3 w-3 text-[#f97316] flex-shrink-0" />
                           <span className="font-bold">{c.sourceTitle}</span>

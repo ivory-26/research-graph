@@ -64,7 +64,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   ];
 
   return (
-    <aside className="w-[58px] flex-none h-full flex flex-col items-center justify-between py-3 select-none bg-transparent transition-colors duration-200 z-20">
+    <aside className="w-[58px] flex-none h-full flex flex-col items-center justify-between py-3 select-none bg-[var(--header-bg)] transition-colors duration-200 z-20">
       {/* TOP: ResearchGraph Logo & Ambient Workspace Trigger */}
       <div className="flex flex-col items-center gap-2 relative">
         <button

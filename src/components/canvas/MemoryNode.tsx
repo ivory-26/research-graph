@@ -289,7 +289,7 @@ export const MemoryNode: React.FC<NodeProps> = ({ id, data, selected }) => {
           style={{ width: 'max-content', maxWidth: '130px' }}
         >
           <div
-            className={`px-2 py-0.5 font-mono text-[9px] font-medium rounded-none backdrop-blur-md shadow-md border truncate leading-tight transition-colors ${isSelected
+            className={`px-2 py-0.5 font-mono text-[9px] font-medium rounded-[6px] backdrop-blur-md shadow-md border truncate leading-tight transition-colors ${isSelected
               ? 'bg-[var(--bg-surface)] border-[#f97316] text-[#f97316] font-bold ring-1 ring-[#f97316]/40'
               : 'bg-[var(--bg-surface)]/95 border-[var(--border-primary)] text-[var(--text-secondary)]'
               }`}
@@ -306,7 +306,7 @@ export const MemoryNode: React.FC<NodeProps> = ({ id, data, selected }) => {
           style={{ width: 'max-content' }}
         >
           <div
-            className={`flex flex-col gap-1 px-2.5 py-1.5 border shadow-2xl backdrop-blur-xl rounded-none ${isDark
+            className={`flex flex-col gap-1 px-2.5 py-1.5 border shadow-2xl backdrop-blur-xl rounded-[8px] ${isDark
               ? 'bg-[#08090b]/98 border-[#1e2229] text-[var(--text-primary)]'
               : 'bg-white/98 border-slate-200 text-slate-800 shadow-xl'
               }`}

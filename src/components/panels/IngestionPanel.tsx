@@ -131,11 +131,11 @@ export const IngestionPanel: React.FC<IngestionPanelProps> = ({
       />
 
       {/* Slide-over Drawer Panel */}
-      <div className="fixed inset-y-0 right-0 z-50 w-full max-w-xl border-l border-[var(--border-primary)] bg-[var(--bg-primary)] p-6 text-[var(--text-secondary)] shadow-2xl backdrop-blur-xl transition-all flex flex-col font-mono">
+      <div className="fixed inset-y-0 right-0 z-50 w-full max-w-xl border-l border-[var(--border-primary)] bg-[var(--bg-primary)] p-6 text-[var(--text-secondary)] shadow-2xl backdrop-blur-xl transition-all flex flex-col font-sans">
         {/* Header with Sharp Corners */}
         <div className="flex items-center justify-between border-b border-[var(--border-primary)] pb-4 flex-none">
           <div className="flex items-center gap-2.5">
-            <div className="rounded-none bg-[#f97316]/10 p-2 text-[#f97316] border border-[#f97316]/30">
+            <div className="rounded-[6px] bg-[#f97316]/10 p-2 text-[#f97316] border border-[#f97316]/30">
               <UploadCloud className="h-5 w-5" />
             </div>
             <div>
@@ -143,7 +143,7 @@ export const IngestionPanel: React.FC<IngestionPanelProps> = ({
                 <h3 className="text-sm font-bold text-[var(--text-primary)] uppercase tracking-wide">
                   Ingestion &amp; Chunk Viewer
                 </h3>
-                <span className="badge-solid-white rounded-none">COLLECT</span>
+                <span className="badge-solid-white rounded-[6px]">COLLECT</span>
               </div>
               <p className="text-[11px] text-[var(--text-dim)] mt-0.5">
                 PDF coordinate extraction + Firecrawl project page scraper
@@ -152,7 +152,7 @@ export const IngestionPanel: React.FC<IngestionPanelProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="rounded-none p-1.5 text-[var(--text-dim)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition cursor-pointer"
+            className="rounded-[6px] p-1.5 text-[var(--text-dim)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition cursor-pointer"
             title="Close Drawer"
           >
             <X className="h-4 w-4" />
@@ -201,7 +201,7 @@ export const IngestionPanel: React.FC<IngestionPanelProps> = ({
           {/* Upload Tab */}
           {activeTab === 'upload' && (
             <div className="space-y-4">
-              <div className="c flex flex-col items-center justify-center border-dashed border-[var(--border-primary)] p-8 text-center bg-[var(--card-bg)] rounded-none">
+              <div className="c flex flex-col items-center justify-center border-dashed border-[var(--border-primary)] p-8 text-center bg-[var(--card-bg)] rounded-[10px]">
                 <UploadCloud className="h-10 w-10 text-[#f97316] mb-2" />
                 <div className="text-xs font-bold text-[var(--text-primary)] uppercase">
                   Drop Research Papers (.pdf) here
@@ -224,7 +224,7 @@ export const IngestionPanel: React.FC<IngestionPanelProps> = ({
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="mt-4 rounded-none bg-[#f97316] px-4 py-2 text-xs font-bold uppercase text-black hover:bg-[#ea580c] transition shadow-[0_0_15px_rgba(249,115,22,0.3)] cursor-pointer"
+                  className="mt-4 rounded-[6px] bg-[#f97316] px-4 py-2 text-xs font-bold uppercase text-black hover:bg-[#ea580c] transition shadow-[0_0_15px_rgba(249,115,22,0.3)] cursor-pointer"
                 >
                   Select File
                 </button>
@@ -238,7 +238,7 @@ export const IngestionPanel: React.FC<IngestionPanelProps> = ({
                   {availableSources.map((src) => (
                     <div
                       key={src.id}
-                      className="p-3 bg-[var(--card-bg)] border border-[var(--border-primary)] flex items-center justify-between rounded-none"
+                      className="p-3 bg-[var(--card-bg)] border border-[var(--border-primary)] flex items-center justify-between rounded-[6px]"
                     >
                       <div>
                         <div className="text-xs font-semibold text-[var(--text-primary)]">
@@ -248,7 +248,7 @@ export const IngestionPanel: React.FC<IngestionPanelProps> = ({
                           {src.venue} · {'size' in src ? src.size : `${((src as any).bytes / 1024).toFixed(0)} KB`}
                         </div>
                       </div>
-                      <span className="badge-solid-white rounded-none">
+                      <span className="badge-solid-white rounded-[6px]">
                         {('status' in src && src.status) ? String(src.status) : 'SEEDED'}
                       </span>
                     </div>
@@ -270,11 +270,11 @@ export const IngestionPanel: React.FC<IngestionPanelProps> = ({
                     type="text"
                     value={firecrawlUrl}
                     onChange={(e) => setFirecrawlUrl(e.target.value)}
-                    className="flex-1 rounded-none border border-[var(--border-primary)] bg-[var(--card-bg)] px-3.5 py-2.5 text-xs text-[var(--text-primary)] outline-none focus:border-[#f97316]"
+                    className="flex-1 rounded-[6px] border border-[var(--border-primary)] bg-[var(--card-bg)] px-3.5 py-2.5 text-xs text-[var(--text-primary)] outline-none focus:border-[#f97316]"
                   />
                   <button
                     onClick={handleCrawl}
-                    className="flex items-center gap-1.5 rounded-none bg-[#f97316] px-4 text-xs font-bold uppercase text-black hover:bg-[#ea580c] transition shadow-[0_0_15px_rgba(249,115,22,0.3)] cursor-pointer"
+                    className="flex items-center gap-1.5 rounded-[6px] bg-[#f97316] px-4 text-xs font-bold uppercase text-black hover:bg-[#ea580c] transition shadow-[0_0_15px_rgba(249,115,22,0.3)] cursor-pointer"
                   >
                     <Globe className="h-3.5 w-3.5" />
                     Crawl
@@ -283,7 +283,7 @@ export const IngestionPanel: React.FC<IngestionPanelProps> = ({
               </div>
 
               {crawlStatus && (
-                <div className="p-3 bg-[var(--card-bg)] border-l-[3px] !border-l-[#f97316] text-xs text-[var(--text-primary)] flex items-center gap-2 border border-[var(--border-primary)] rounded-none">
+                <div className="p-3 bg-[var(--card-bg)] border-l-[3px] !border-l-[#f97316] text-xs text-[var(--text-primary)] flex items-center gap-2 border border-[var(--border-primary)] rounded-[6px]">
                   <CheckCircle2 className="h-4 w-4 text-[#f97316] flex-shrink-0" />
                   <span>{crawlStatus}</span>
                 </div>
@@ -370,11 +370,11 @@ export const IngestionPanel: React.FC<IngestionPanelProps> = ({
                     return (
                       <div
                         key={chunk.id}
-                        className="p-3.5 bg-[var(--card-bg)] border border-[var(--border-primary)] hover:border-[var(--border-secondary)] space-y-2.5 rounded-none transition"
+                        className="p-3.5 bg-[var(--card-bg)] border border-[var(--border-primary)] hover:border-[var(--border-secondary)] space-y-2.5 rounded-[6px] transition"
                       >
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
-                            <span className="badge-orange-outline !text-[9px] rounded-none">
+                            <span className="badge-orange-outline !text-[9px] rounded-[6px]">
                               {chunk.ordinal !== undefined
                                 ? `Chunk #${chunk.ordinal}`
                                 : `Chunk ${chunk.id}`}

@@ -914,7 +914,7 @@ function WorkspacePage() {
   };
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-[var(--bg-primary)] text-[var(--text-secondary)] font-sans">
+    <div className="flex h-screen w-screen overflow-hidden bg-transparent text-[var(--text-secondary)] font-sans">
       {/* Ambient Seamless Left Navigation Rail */}
       <Sidebar
         currentPage={currentPage}
@@ -926,7 +926,7 @@ function WorkspacePage() {
       />
 
       {/* Main Continuous Workspace Area */}
-      <div className="flex flex-1 flex-col overflow-hidden min-w-0 bg-[var(--bg-primary)]">
+      <div className="flex flex-1 flex-col overflow-hidden min-w-0 bg-transparent">
         {/* Top Navbar */}
         <Navbar
           currentWorkspace={`${activeWorkspaceObj.name} · ${

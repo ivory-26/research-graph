@@ -182,16 +182,16 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
   // If neither node nor edge is provided, render the Workspace & Variables Inspector
   if (!node && !edge) {
     return (
-      <aside className="w-[360px] flex-shrink-0 border-l border-[var(--border-primary)] bg-[var(--bg-primary)] p-5 flex flex-col gap-4 text-[var(--text-secondary)] overflow-y-auto animate-fade-in select-text">
+      <aside className="w-[360px] flex-shrink-0 border-l border-[var(--border-primary)] bg-[var(--header-bg)] p-5 flex flex-col gap-4 text-[var(--text-secondary)] font-sans overflow-y-auto animate-fade-in select-text">
         <div className="flex items-center justify-between border-b border-[var(--border-primary)] pb-3">
           <div className="flex items-center gap-2">
             <Layers className="h-4 w-4 text-[#f97316]" />
-            <div className="l font-mono text-xs">WORKSPACE & VARIABLES</div>
+            <div className="text-[12px] font-semibold tracking-wider text-[var(--text-dim)]">WORKSPACE &amp; VARIABLES</div>
           </div>
           {onClose && (
             <button
               onClick={onClose}
-              className="text-sm font-bold text-[var(--text-dim)] hover:text-[var(--text-primary)] transition px-1"
+              className="rounded-[6px] text-base font-medium text-[var(--text-dim)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition px-1.5 py-0.5"
               title="Close inspector"
             >
               ×
@@ -200,17 +200,17 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
         </div>
 
         {datasetNode && (
-          <div className="c p-3 bg-[var(--card-bg)] border border-[var(--border-primary)] rounded-none space-y-2.5 font-mono text-[11px]">
+          <div className="rounded-[10px] p-3.5 bg-[var(--card-bg)] border border-[var(--border-primary)] space-y-2.5 text-[13px]">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[var(--text-dim)]">Dataset:</span>
-              <span className="text-right text-[var(--text-primary)] font-bold">
+              <span className="text-[var(--text-dim)]">Dataset</span>
+              <span className="text-right text-[var(--text-primary)] font-semibold">
                 {datasetNode.data.name || datasetNode.title}
               </span>
             </div>
             {datasetNode.data.rows != null && (
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[var(--text-dim)]">Dimensions:</span>
-                <span className="text-[var(--text-primary)]">
+                <span className="text-[var(--text-dim)]">Dimensions</span>
+                <span className="font-mono text-[12px] text-[var(--text-primary)]">
                   {datasetNode.data.rows} rows
                   {datasetNode.data.features != null && ` × ${datasetNode.data.features} features`}
                 </span>
@@ -218,8 +218,8 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
             )}
             {datasetNode.data.noiseColumns && (
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[var(--text-dim)]">Noise variables:</span>
-                <span className="text-right text-[var(--text-primary)]">{datasetNode.data.noiseColumns}</span>
+                <span className="text-[var(--text-dim)]">Noise variables</span>
+                <span className="font-mono text-[12px] text-right text-[var(--text-primary)]">{datasetNode.data.noiseColumns}</span>
               </div>
             )}
           </div>
@@ -227,8 +227,8 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
 
         {/* Quick Entity Navigation */}
         {allNodes.length > 0 && (
-          <div className="space-y-1.5 font-mono">
-            <div className="l text-[10px]">GRAPH NODES ({allNodes.length})</div>
+          <div className="space-y-2">
+            <div className="text-[12px] font-semibold text-[var(--text-primary)]">Graph nodes ({allNodes.length})</div>
             <div className="flex flex-col gap-1 max-h-56 overflow-y-auto pr-1">
               {allNodes.map((n) => {
                 const nTheme = NODE_CATEGORY_THEMES[n.type] || NODE_CATEGORY_THEMES.source;
@@ -236,13 +236,13 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
                   <button
                     key={n.id}
                     onClick={() => onSelectNode?.(n.id)}
-                    className="p-1.5 border border-[var(--border-primary)] bg-[var(--bg-surface)] hover:border-[var(--border-secondary)] hover:bg-[var(--bg-surface-hover)] transition text-left flex items-center justify-between text-[11px]"
+                    className="rounded-[6px] px-2.5 py-1.5 border border-[var(--border-primary)] bg-[var(--bg-surface)] hover:border-[var(--border-secondary)] hover:bg-[var(--bg-surface-hover)] transition text-left flex items-center justify-between text-[12px]"
                   >
-                    <div className="flex items-center gap-1.5 truncate">
-                      <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: nTheme.color }} />
-                      <span className="text-[var(--text-primary)] truncate max-w-[210px]">{n.title}</span>
+                    <div className="flex items-center gap-2 truncate">
+                      <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: nTheme.color }} />
+                      <span className="text-[var(--text-primary)] truncate max-w-[205px]">{n.title}</span>
                     </div>
-                    <span className="text-[9px] uppercase font-bold text-[var(--text-dim)] ml-2">
+                    <span className="font-mono text-[10px] uppercase font-medium text-[var(--text-dim)] ml-2">
                       {n.type}
                     </span>
                   </button>
@@ -306,16 +306,16 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
     );
 
     return (
-      <aside className="w-[360px] flex-shrink-0 border-l border-[var(--border-primary)] bg-[var(--bg-primary)] p-5 flex flex-col gap-4 text-[var(--text-secondary)] overflow-y-auto animate-fade-in select-text">
+      <aside className="w-[360px] flex-shrink-0 border-l border-[var(--border-primary)] bg-[var(--header-bg)] p-5 flex flex-col gap-4 text-[var(--text-secondary)] font-sans overflow-y-auto animate-fade-in select-text">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[var(--border-primary)] pb-3">
           <div className="flex items-center gap-2">
             {getIcon()}
-            <div className="l font-mono text-xs">ENTITY INSPECTOR</div>
+            <div className="text-[12px] font-semibold tracking-wider text-[var(--text-dim)]">ENTITY INSPECTOR</div>
           </div>
           <div className="flex items-center gap-2">
             <span
-              className="text-[9px] font-mono px-2 py-0.5 border font-bold uppercase rounded-none"
+              className="rounded-[6px] text-[11px] px-2 py-0.5 border font-medium"
               style={{
                 borderColor: theme.color,
                 color: theme.color,
@@ -327,7 +327,7 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
             {onClose && (
               <button
                 onClick={onClose}
-                className="text-sm font-bold text-[var(--text-dim)] hover:text-[var(--text-primary)] transition px-1"
+                className="rounded-[6px] text-base font-medium text-[var(--text-dim)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition px-1.5 py-0.5"
                 title="Close inspector"
               >
                 ×
@@ -338,25 +338,25 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
 
         {/* Node Title */}
         <div>
-          <h3 className="text-sm font-bold text-[var(--text-primary)] font-mono leading-snug">
+          <h3 className="text-[16px] font-semibold text-[var(--text-primary)] leading-snug">
             {node.title}
           </h3>
-          <div className="text-[10px] text-[var(--text-dim)] font-mono mt-1 flex items-center gap-2">
-            <span>ID: {node.id}</span>
+          <div className="text-[12px] text-[var(--text-dim)] font-mono mt-1 flex items-center gap-2">
+            <span>{node.id}</span>
             <span>·</span>
             <span>{totalConnections} edges</span>
           </div>
         </div>
 
         {/* Description / Summary / Details */}
-        <div className="c p-3 bg-[var(--card-bg)] border border-[var(--border-primary)] rounded-none space-y-2">
+        <div className="rounded-[10px] p-3.5 bg-[var(--card-bg)] border border-[var(--border-primary)] space-y-2.5">
           {node.data?.text && (
-            <div className="text-[12px] leading-relaxed text-[var(--text-primary)] font-mono">
+            <div className="text-[13px] leading-relaxed text-[var(--text-primary)]">
               {node.data.text}
             </div>
           )}
           {node.data?.summary && (
-            <div className="text-[11px] leading-relaxed text-[var(--text-secondary)] font-mono">
+            <div className="text-[13px] leading-relaxed text-[var(--text-secondary)]">
               {node.data.summary}
             </div>
           )}
@@ -394,7 +394,7 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
           {(node.data?.verdict || node.data?.isPreview) && (
             <div className="flex items-center justify-between text-[10px] font-mono border-t border-[var(--border-primary)] pt-2">
               <span className="text-[var(--text-dim)]">Status:</span>
-              <span className="badge-solid-white rounded-none uppercase">{node.data.verdict || 'PREVIEW'}</span>
+              <span className="badge-solid-white rounded-[6px] uppercase">{node.data.verdict || 'PREVIEW'}</span>
             </div>
           )}
 
@@ -464,26 +464,26 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
 
         {/* Note Body & Title Editor for note nodes */}
         {nodeType === 'note' && (
-          <div className="c p-3 border border-amber-500/40 bg-amber-500/5 rounded-none space-y-2.5 font-mono">
+          <div className="c p-3.5 border border-amber-500/40 bg-amber-500/5 rounded-[10px] space-y-2.5">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] uppercase font-bold text-amber-500 flex items-center gap-1.5">
+              <span className="text-[11px] uppercase font-semibold text-amber-500 flex items-center gap-1.5">
                 <StickyNote className="h-3.5 w-3.5" />
                 <span>Auditor Note Editor</span>
               </span>
               {saveSuccess && (
-                <span className="text-[10px] text-emerald-400 font-bold flex items-center gap-1">
+                <span className="text-[11px] text-emerald-400 font-semibold flex items-center gap-1">
                   <Check className="h-3 w-3" /> Saved
                 </span>
               )}
               {saveError && (
-                <span className="text-[10px] text-red-400 font-bold">
+                <span className="text-[11px] text-red-400 font-semibold">
                   {saveError}
                 </span>
               )}
             </div>
 
             <div>
-              <label className="text-[9px] uppercase text-[var(--text-dim)] block mb-1">
+              <label className="text-[11px] font-medium text-[var(--text-dim)] block mb-1">
                 Note Title
               </label>
               <input
@@ -492,12 +492,12 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
                 onChange={(e) => setNoteTitle(e.target.value)}
                 onBlur={handleInputBlur}
                 placeholder="Note title..."
-                className="w-full border border-[var(--border-primary)] bg-[var(--bg-primary)] px-2 py-1 text-xs text-[var(--text-primary)] outline-none focus:border-amber-500"
+                className="w-full rounded-[6px] border border-[var(--border-primary)] bg-[var(--bg-primary)] px-2.5 py-1.5 text-[13px] text-[var(--text-primary)] outline-none focus:border-amber-500"
               />
             </div>
 
             <div>
-              <label className="text-[9px] uppercase text-[var(--text-dim)] block mb-1">
+              <label className="text-[11px] font-medium text-[var(--text-dim)] block mb-1">
                 Note Body / Annotation
               </label>
               <textarea
@@ -506,7 +506,7 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
                 onBlur={handleInputBlur}
                 rows={5}
                 placeholder="Write observations..."
-                className="w-full border border-[var(--border-primary)] bg-[var(--bg-primary)] px-2 py-1 text-xs text-[var(--text-primary)] outline-none focus:border-amber-500 resize-y"
+                className="w-full rounded-[6px] border border-[var(--border-primary)] bg-[var(--bg-primary)] px-2.5 py-1.5 text-[13px] text-[var(--text-primary)] outline-none focus:border-amber-500 resize-y"
               />
             </div>
 
@@ -515,7 +515,7 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
                 type="button"
                 onClick={() => handleSaveNote()}
                 disabled={isSavingNote}
-                className="px-3 py-1 bg-amber-500 text-black font-bold uppercase text-[10px] hover:bg-amber-400 transition flex items-center gap-1"
+                className="rounded-[6px] px-3 py-1.5 bg-amber-500 text-black font-semibold text-[12px] hover:bg-amber-400 transition flex items-center gap-1"
               >
                 <Save className="h-3 w-3" />
                 <span>{isSavingNote ? 'Saving…' : 'Save Note'}</span>
@@ -525,14 +525,14 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
         )}
 
         {/* Grouped Tags Section */}
-        <div className="c p-3 bg-[var(--card-bg)] border border-[var(--border-primary)] rounded-none space-y-2.5 font-mono">
+        <div className="c p-3.5 bg-[var(--card-bg)] border border-[var(--border-primary)] rounded-[10px] space-y-2.5">
           <div className="flex items-center justify-between border-b border-[var(--border-primary)] pb-1.5">
-            <div className="l text-[10px] flex items-center gap-1.5">
+            <div className="l text-[11px] flex items-center gap-1.5">
               <Tag className="h-3 w-3 text-amber-500" />
-              <span>TAGS & CATEGORIES ({displayTags.length})</span>
+              <span>TAGS &amp; CATEGORIES ({displayTags.length})</span>
             </div>
             {!isDatabaseWorkspace && (
-              <span className="text-[9px] text-[var(--text-dim)] uppercase border border-[var(--border-primary)] px-1 py-0.2">
+              <span className="rounded-[6px] text-[10px] text-[var(--text-dim)] uppercase border border-[var(--border-primary)] px-1.5 py-0.5 font-mono">
                 Offline
               </span>
             )}
@@ -814,39 +814,46 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
   const isRejected = status === 'rejected';
 
   return (
-    <aside className="w-[360px] flex-shrink-0 border-l border-[var(--border-primary)] bg-[var(--bg-primary)] p-5 flex flex-col gap-4 text-[var(--text-secondary)] overflow-y-auto animate-fade-in select-text">
+    <aside className="w-[360px] flex-shrink-0 border-l border-[var(--border-primary)] bg-[var(--header-bg)] p-5 flex flex-col gap-4 text-[var(--text-secondary)] font-sans overflow-y-auto animate-fade-in select-text">
       {/* Header */}
       <div className="flex items-center justify-between border-b border-[var(--border-primary)] pb-3">
-        <div className="l font-mono text-xs">CITATION & EVIDENCE INSPECTOR</div>
-        <div className="flex items-center gap-2">
-          <span className="badge-solid-white rounded-none uppercase">{status}</span>
-          {onClose && (
-            <button
-              onClick={onClose}
-              className="text-sm font-bold text-[var(--text-dim)] hover:text-[var(--text-primary)] transition px-1"
-              title="Close inspector"
-            >
-              ×
-            </button>
-          )}
+        <div className="text-[12px] font-semibold tracking-wider text-[var(--text-dim)]">
+          CITATION &amp; EVIDENCE INSPECTOR
         </div>
+        {onClose && (
+          <button
+            onClick={onClose}
+            className="rounded-[6px] text-base font-medium text-[var(--text-dim)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition px-1.5 py-0.5"
+            title="Close inspector"
+          >
+            ×
+          </button>
+        )}
       </div>
 
-      {/* Badges with Sharp Corners */}
-      <div className="flex gap-2 flex-wrap">
-        <span className="badge-orange-outline rounded-none">{relation}</span>
+      {/* Metadata Pills (single clean status pill, no duplicate) */}
+      <div className="flex items-center gap-2 flex-wrap">
+        <span className="inline-flex h-6 items-center rounded-[6px] border border-[#f97316]/35 bg-[#f97316]/10 px-2.5 text-[12px] font-medium text-[#f97316]">
+          {relation}
+        </span>
         <span
-          className={`b rounded-none ${isAccepted
-            ? 'border-[var(--text-primary)] bg-[var(--text-primary)] text-[var(--bg-primary)] font-bold'
-            : isRejected
-              ? 'border-red-500/50 bg-red-500/10 text-red-500'
-              : 'border-[var(--border-primary)] bg-[var(--bg-surface)] text-[var(--text-dim)]'
-            }`}
+          className={`inline-flex h-6 items-center gap-1.5 rounded-[6px] border px-2.5 text-[12px] font-medium ${
+            isAccepted
+              ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-400'
+              : isRejected
+                ? 'border-red-500/35 bg-red-500/10 text-red-400'
+                : 'border-[var(--border-secondary)] bg-[var(--bg-surface)] text-[var(--text-muted)]'
+          }`}
         >
-          {status}
+          <span
+            className={`h-1.5 w-1.5 rounded-full ${
+              isAccepted ? 'bg-emerald-400' : isRejected ? 'bg-red-400' : 'bg-[var(--text-dim)]'
+            }`}
+          />
+          <span>{status}</span>
         </span>
         {confidence && (
-          <span className="b rounded-none border-[var(--border-primary)] bg-[var(--bg-surface)] text-[var(--text-dim)]">
+          <span className="inline-flex h-6 items-center rounded-[6px] border border-[var(--border-primary)] bg-[var(--bg-surface)] px-2.5 font-mono text-[11px] text-[var(--text-muted)]">
             {confidence}
           </span>
         )}
@@ -854,42 +861,36 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
 
       {/* Persisted Edge Review Information */}
       {(edge?.reviewedBy || edge?.reviewedAt) && (
-        <div className="flex items-center gap-2 p-2 border border-emerald-500/30 bg-emerald-500/5 text-[10px] font-mono text-[var(--text-secondary)]">
+        <div className="flex items-center gap-2 rounded-[10px] p-2.5 border border-emerald-500/30 bg-emerald-500/5 text-[12px] text-[var(--text-secondary)]">
           <UserCheck className="h-3.5 w-3.5 text-emerald-500 flex-shrink-0" />
           <div className="truncate">
             <span>Reviewed by </span>
             <strong className="text-[var(--text-primary)]">{edge.reviewedBy || 'Authenticated User'}</strong>
             {edge.reviewedAt && (
-              <span className="text-[var(--text-dim)]"> · {new Date(edge.reviewedAt).toLocaleDateString()}</span>
+              <span className="font-mono text-[11px] text-[var(--text-dim)]"> · {new Date(edge.reviewedAt).toLocaleDateString()}</span>
             )}
           </div>
         </div>
       )}
 
-      {/* From → To */}
-      <div className="text-[13px] leading-snug font-mono">
-        <span className="text-[var(--text-primary)] font-semibold">{sourceName}</span>{' '}
-        <span className="text-[var(--text-dim)]">→</span>{' '}
+      {/* From → To Relationship Flow */}
+      <div className="rounded-[10px] border border-[var(--border-primary)] bg-[var(--bg-surface)] px-3.5 py-2.5 flex items-center gap-2 flex-wrap text-[14px] leading-snug">
+        <span className="text-[var(--text-primary)] font-semibold">{sourceName}</span>
+        <ArrowRight className="h-4 w-4 text-[#f97316] flex-shrink-0" />
         <span className="text-[var(--text-primary)] font-semibold">{targetName}</span>
       </div>
 
       {/* Source evidence chunk or run evidence */}
       {evidence.kind === 'quote' ? (
-        <div className="c p-4 border-l-[3px] !border-l-[#f97316] !rounded-none bg-[var(--card-bg)] border border-[var(--border-primary)]">
-          {evidence.sourceTitle && (
-            <div className="text-[11px] font-semibold text-[var(--text-secondary)] mb-2">
-              {evidence.sourceTitle}
-            </div>
-          )}
-          <div className="text-[13px] leading-relaxed text-[var(--text-primary)] font-serif italic">
-            &ldquo;{evidence.quote}&rdquo;
-          </div>
-          <div className="m text-[10px] text-[var(--text-dim)] mt-3 border-t border-[var(--border-primary)] pt-2 flex items-center justify-between gap-2">
-            <span>
-              EVIDENCE CHUNK · PAGE {evidence.page}
-              {evidence.chunkNumber !== null && ` · #${evidence.chunkNumber}`}
-              {evidence.charStart !== null && evidence.charEnd !== null && ` · CHUNK CHARS ${evidence.charStart}–${evidence.charEnd}`}
-            </span>
+        <div className="rounded-[10px] p-4 border border-[var(--border-primary)] border-l-[3px] border-l-[#f97316] bg-[var(--card-bg)] space-y-3">
+          <div className="flex items-start justify-between gap-2">
+            {evidence.sourceTitle ? (
+              <div className="text-[13px] font-semibold text-[var(--text-secondary)]">
+                {evidence.sourceTitle}
+              </div>
+            ) : (
+              <span />
+            )}
             <button
               type="button"
               onClick={async () => {
@@ -901,69 +902,81 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
                   // Ignore clipboard rejection
                 }
               }}
-              className="flex items-center gap-1 px-1.5 py-0.5 border border-[var(--border-primary)] bg-[var(--bg-surface)] hover:border-[#f97316] hover:text-[#f97316] transition text-[9px] font-mono uppercase cursor-pointer"
+              className="flex items-center gap-1 rounded-[6px] px-2.5 py-1 border border-[var(--border-primary)] bg-[var(--bg-surface)] hover:border-[#f97316] hover:text-[#f97316] transition text-[12px] font-medium text-[var(--text-muted)] cursor-pointer flex-shrink-0"
               title="Copy evidence text to clipboard"
             >
-              <Copy className="h-2.5 w-2.5" />
+              {copiedQuote?.edgeId === edge?.id ? (
+                <Check className="h-3.5 w-3.5 text-emerald-400" />
+              ) : (
+                <Copy className="h-3.5 w-3.5" />
+              )}
               <span>{copiedQuote?.edgeId === edge?.id ? 'Copied' : 'Copy'}</span>
             </button>
           </div>
+          <blockquote className="text-[15px] leading-[1.65] text-[var(--text-primary)] font-serif italic">
+            &ldquo;{evidence.quote}&rdquo;
+          </blockquote>
+          <div className="font-mono text-[11px] text-[var(--text-dim)] border-t border-[var(--border-primary)] pt-2.5">
+            EVIDENCE CHUNK · PAGE {evidence.page}
+            {evidence.chunkNumber !== null && ` · #${evidence.chunkNumber}`}
+            {evidence.charStart !== null && evidence.charEnd !== null && ` · CHUNK CHARS ${evidence.charStart}–${evidence.charEnd}`}
+          </div>
         </div>
       ) : evidence.kind === 'run' ? (
-        <div className="c p-4 border-l-[3px] !border-l-amber-400 !rounded-none bg-[var(--card-bg)] border border-[var(--border-primary)] space-y-2 font-mono">
+        <div className="rounded-[10px] p-4 border border-[var(--border-primary)] border-l-[3px] border-l-amber-400 bg-[var(--card-bg)] space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[10px] font-bold uppercase text-amber-500 flex items-center gap-1.5">
+            <span className="text-[11px] font-semibold text-amber-500 flex items-center gap-1.5">
               <Play className="h-3 w-3 fill-current" />
               <span>Run-Evidenced Relation</span>
             </span>
             {evidence.status && (
-              <span className="text-[10px] px-1.5 py-0.5 border border-amber-500/40 bg-amber-500/10 text-amber-500 uppercase">
+              <span className="rounded-[6px] font-mono text-[10px] px-2 py-0.5 border border-amber-500/40 bg-amber-500/10 text-amber-500">
                 {evidence.status}
               </span>
             )}
           </div>
           <div className="space-y-0.5">
-            <div className="text-[12px] text-[var(--text-primary)] font-semibold">
+            <div className="text-[13px] text-[var(--text-primary)] font-semibold">
               {evidence.label}
             </div>
             {evidence.sublabel && (
-              <div className="text-[9px] uppercase tracking-wide text-[var(--text-dim)]">
+              <div className="text-[11px] text-[var(--text-dim)]">
                 {evidence.sublabel}
               </div>
             )}
           </div>
-          <div className="text-[11px] text-[var(--text-secondary)]">
+          <div className="text-[12px] text-[var(--text-secondary)]">
             {'This relation rests on run '}
-            <span className="text-[var(--text-primary)] font-semibold">{evidence.runId}</span>
+            <span className="font-mono text-[var(--text-primary)] font-semibold">{evidence.runId}</span>
             {evidence.attempt !== null ? ` (attempt ${evidence.attempt}).` : '.'}
           </div>
           {evidence.mode && (
-            <div className="text-[10px] text-[var(--text-dim)]">
-              Mode: <span className="text-[var(--text-primary)] uppercase">{evidence.mode}</span>
+            <div className="text-[11px] text-[var(--text-dim)]">
+              Mode: <span className="font-mono text-[var(--text-primary)]">{evidence.mode}</span>
             </div>
           )}
           {evidence.nodeId ? (
             <button
               type="button"
               onClick={() => onSelectNode?.(evidence.nodeId as string)}
-              className="text-[10px] text-[#f97316] hover:underline flex items-center gap-1 pt-1"
+              className="text-[12px] font-medium text-[#f97316] hover:underline flex items-center gap-1 pt-1"
             >
               <span>Inspect run node</span>
               <ArrowRight className="h-3 w-3" />
             </button>
           ) : (
-            <div className="text-[10px] text-[var(--text-dim)]">
+            <div className="text-[11px] text-[var(--text-dim)]">
               The run row is evidence, but its node is not in the loaded graph.
             </div>
           )}
         </div>
       ) : (
-        <div className="c p-4 !rounded-none bg-red-500/5 border border-red-500/40 text-xs font-mono space-y-1.5">
-          <div className="text-[10px] font-bold uppercase text-red-500 flex items-center gap-1.5">
-            <XIcon className="h-3 w-3" />
+        <div className="rounded-[10px] p-4 bg-red-500/5 border border-red-500/40 text-xs space-y-1.5">
+          <div className="text-[11px] font-semibold text-red-500 flex items-center gap-1.5">
+            <XIcon className="h-3.5 w-3.5" />
             <span>Evidence unavailable</span>
           </div>
-          <div className="text-[var(--text-secondary)]">
+          <div className="text-[var(--text-secondary)] leading-relaxed">
             {evidence.reason === 'quote_without_page'
               ? 'The cited passage has no page number, so it is not presented as verified evidence.'
               : evidence.reason === 'run_not_in_graph'
@@ -971,12 +984,12 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
                 : 'No quote, page or run is recorded for this edge.'}
           </div>
           {evidence.reference && (
-            <div className="text-[10px] text-[var(--text-dim)]">
+            <div className="font-mono text-[11px] text-[var(--text-dim)]">
               Reference: <span className="text-[var(--text-primary)]">{evidence.reference}</span>
             </div>
           )}
           {isAccepted && (
-            <div className="text-[10px] text-red-500">
+            <div className="text-[11px] text-red-500">
               An accepted edge must open to a quote with a page, or to a named run.
             </div>
           )}
@@ -984,32 +997,34 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
       )}
 
       {/* Rationale */}
-      <div className="l">AUDIT RATIONALE</div>
-      <div className="text-[12px] leading-relaxed text-[var(--text-muted)] font-mono">
-        {rationale}
+      <div className="space-y-1.5">
+        <div className="text-[13px] font-semibold text-[var(--text-primary)]">Audit rationale</div>
+        <div className="text-[14px] leading-relaxed text-[var(--text-secondary)]">
+          {rationale}
+        </div>
       </div>
 
-      {/* Accept / Reject actions with Sharp Corners */}
+      {/* Accept / Reject actions */}
       {edge && (
         <div className="flex gap-2 mt-auto pt-4">
           <button
             onClick={() => onUpdateStatus?.(edge.id, 'accepted')}
-            className={`flex-1 h-9 rounded-none font-mono uppercase text-xs font-bold transition flex items-center justify-center gap-1.5 ${isAccepted
-              ? 'bg-[#f97316] text-black shadow-[0_0_15px_rgba(249,115,22,0.3)]'
+            className={`flex-1 h-10 rounded-[6px] text-[13px] font-semibold transition flex items-center justify-center gap-1.5 ${isAccepted
+              ? 'bg-[#f97316] text-black hover:bg-[#ea580c]'
               : 'bg-[var(--text-primary)] text-[var(--bg-primary)] hover:opacity-90'
               }`}
           >
-            <Check className="h-3.5 w-3.5" />
+            <Check className="h-4 w-4" />
             <span>Accept</span>
           </button>
           <button
             onClick={() => onUpdateStatus?.(edge.id, 'rejected')}
-            className={`flex-1 h-9 rounded-none font-mono uppercase text-xs transition border flex items-center justify-center gap-1.5 ${isRejected
-              ? 'bg-[var(--bg-surface)] text-red-500 border-red-500'
+            className={`flex-1 h-10 rounded-[6px] text-[13px] font-medium transition border flex items-center justify-center gap-1.5 ${isRejected
+              ? 'bg-red-500/10 text-red-400 border-red-500/50'
               : 'bg-[var(--bg-surface)] text-[var(--text-dim)] border-[var(--border-primary)] hover:text-[var(--text-primary)] hover:border-[var(--border-secondary)]'
               }`}
           >
-            <XIcon className="h-3.5 w-3.5" />
+            <XIcon className="h-4 w-4" />
             <span>Reject</span>
           </button>
         </div>

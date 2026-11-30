@@ -142,7 +142,7 @@ export const CustomEvidenceEdge: React.FC<EdgeProps> = ({
             }}
           >
             <div
-              className={`flex items-center gap-1 font-mono text-[9px] px-2 py-0.5 rounded-none shadow-xl border transition-all duration-150 ${
+              className={`flex items-center gap-1 font-mono text-[10px] px-2 py-0.5 rounded-[6px] shadow-xl border transition-all duration-150 ${
                 isLineageActive || isEdgeHovered
                   ? 'bg-[var(--bg-surface)] text-[#f97316] border-[#f97316] ring-1 ring-[#f97316]/40'
                   : 'bg-[var(--bg-surface)] text-[var(--text-muted)] border-[var(--border-primary)]'

@@ -68,7 +68,7 @@ export const MemoryGraphToolbar: React.FC<MemoryGraphToolbarProps> = ({
   return (
     <div className="relative flex flex-col gap-1.5 pointer-events-auto select-none">
       {/* Top Bar: Category Filter Pills & Quick Actions */}
-      <div className="flex items-center gap-1.5 flex-wrap rounded-none border border-[var(--border-primary)] bg-[var(--bg-surface)] p-1 shadow-2xl backdrop-blur-xl">
+      <div className="flex items-center gap-1.5 flex-wrap rounded-[8px] border border-[var(--border-primary)] bg-[var(--bg-surface)] p-1 shadow-2xl backdrop-blur-xl">
         {/* Category Pills */}
         <div className="flex items-center gap-0.5">
           {filters.map((f) => {
@@ -77,7 +77,7 @@ export const MemoryGraphToolbar: React.FC<MemoryGraphToolbarProps> = ({
               <button
                 key={f.id}
                 onClick={() => onFilterChange(f.id)}
-                className={`flex items-center gap-1 px-2 py-1 text-[10px] font-mono rounded-none transition ${
+                className={`flex items-center gap-1 px-2 py-1 text-[10px] font-mono rounded-[6px] transition ${
                   isActive
                     ? 'bg-[var(--text-primary)] text-[var(--bg-primary)] font-bold shadow-sm'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)]'
@@ -101,7 +101,7 @@ export const MemoryGraphToolbar: React.FC<MemoryGraphToolbarProps> = ({
         {/* Physics Controls Toggle */}
         <button
           onClick={() => setIsPhysicsOpen(!isPhysicsOpen)}
-          className={`flex items-center gap-1 px-2 py-1 text-[10px] font-mono border transition ${
+          className={`flex items-center gap-1 rounded-[6px] px-2 py-1 text-[10px] font-mono border transition ${
             isPhysicsOpen
               ? 'border-[#f97316] text-[#f97316] bg-[#f97316]/10'
               : 'border-[var(--border-primary)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
@@ -116,7 +116,7 @@ export const MemoryGraphToolbar: React.FC<MemoryGraphToolbarProps> = ({
         {/* Re-simulate / Animate */}
         <button
           onClick={onAnimateLayout}
-          className="flex items-center gap-1 px-2 py-1 text-[10px] font-mono border border-[var(--border-primary)] text-[var(--text-muted)] hover:text-[#f97316] hover:border-[#f97316]/50 transition"
+          className="flex items-center gap-1 rounded-[6px] px-2 py-1 text-[10px] font-mono border border-[var(--border-primary)] text-[var(--text-muted)] hover:text-[#f97316] hover:border-[#f97316]/50 transition"
           title="Animate Force Relaxation"
         >
           <Sparkles className="h-3 w-3 text-[#f97316]" />
@@ -126,7 +126,7 @@ export const MemoryGraphToolbar: React.FC<MemoryGraphToolbarProps> = ({
         {/* Reset Layout */}
         <button
           onClick={onResetLayout}
-          className="p-1 border border-[var(--border-primary)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition"
+          className="rounded-[6px] p-1 border border-[var(--border-primary)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition"
           title="Reset to Force-Directed Layout"
         >
           <RotateCcw className="h-3 w-3" />
@@ -135,7 +135,7 @@ export const MemoryGraphToolbar: React.FC<MemoryGraphToolbarProps> = ({
         {/* Lock / Unlock */}
         <button
           onClick={onToggleLock}
-          className={`p-1 border border-[var(--border-primary)] transition ${
+          className={`rounded-[6px] p-1 border border-[var(--border-primary)] transition ${
             isLocked ? 'text-[#f97316] border-[#f97316]/60' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
           }`}
           title={isLocked ? 'Unlock canvas navigation' : 'Lock canvas navigation'}
@@ -146,7 +146,7 @@ export const MemoryGraphToolbar: React.FC<MemoryGraphToolbarProps> = ({
         {/* Fit View */}
         <button
           onClick={onFitView}
-          className="p-1 border border-[var(--border-primary)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition"
+          className="rounded-[6px] p-1 border border-[var(--border-primary)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition"
           title="Fit view to graph"
         >
           <Maximize2 className="h-3 w-3" />
@@ -155,7 +155,7 @@ export const MemoryGraphToolbar: React.FC<MemoryGraphToolbarProps> = ({
 
       {/* Expandable Physics & Memory Exploration Drawer */}
       {isPhysicsOpen && (
-        <div className="rounded-none border border-[var(--border-primary)] bg-[var(--bg-surface)] p-3 shadow-2xl backdrop-blur-2xl animate-fade-in w-72 space-y-3 font-mono text-[10px]">
+        <div className="rounded-[10px] border border-[var(--border-primary)] bg-[var(--bg-surface)] p-3 shadow-2xl backdrop-blur-2xl animate-fade-in w-72 space-y-3 font-mono text-[10px]">
           <div className="flex items-center justify-between border-b border-[var(--border-primary)] pb-1.5">
             <span className="font-bold text-[var(--text-primary)] uppercase tracking-wider">
               Force Engine Tuning

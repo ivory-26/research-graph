@@ -64,7 +64,7 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
         <div>
           <div className="flex items-center gap-2 mb-1">
             <div className="l">Run A vs Run B · Differential Analysis</div>
-            <span className="badge-orange-outline !text-[8px] rounded-none">FIXTURE PREVIEW</span>
+            <span className="badge-orange-outline !text-[8px] rounded-[6px]">FIXTURE PREVIEW</span>
           </div>
           <div className="text-[22px] font-bold mt-1 leading-snug text-[var(--text-primary)] font-mono tracking-tight">
             Gini importance is biased toward high-cardinality features; permutation importance is not.
@@ -73,7 +73,7 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
         {isModal && onClose && (
           <button
             onClick={onClose}
-            className="rounded-none p-2 text-[var(--text-dim)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition"
+            className="rounded-[6px] p-2 text-[var(--text-dim)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition"
           >
             <X className="h-5 w-5" />
           </button>
@@ -81,8 +81,8 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
       </div>
 
       {/* Derived Changed Parameter Banner with Sharp Corners */}
-      <div className="c px-5 py-3.5 flex items-center gap-4 flex-wrap bg-[var(--card-bg)] border border-[var(--border-primary)] rounded-none">
-        <span className="badge-solid-white rounded-none">
+      <div className="c px-5 py-3.5 flex items-center gap-4 flex-wrap bg-[var(--card-bg)] border border-[var(--border-primary)] rounded-[10px]">
+        <span className="badge-solid-white rounded-[6px]">
           {changedParams.length} PARAMETER{changedParams.length === 1 ? '' : 'S'} CHANGED
         </span>
         {changedParams.length > 0 ? (
@@ -102,7 +102,7 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
       {/* Side-by-Side Run Cards with Sharp Corners */}
       <div className="flex gap-5 flex-wrap">
         {/* Run A · Root */}
-        <div className="c flex-1 min-w-[320px] p-6 flex flex-col gap-4 bg-[var(--card-bg)] border border-[var(--border-primary)] rounded-none">
+        <div className="c flex-1 min-w-[320px] p-6 flex flex-col gap-4 bg-[var(--card-bg)] border border-[var(--border-primary)] rounded-[10px]">
           <div className="flex justify-between items-center flex-wrap gap-2">
             <div>
               <div className="l">Run A · root</div>
@@ -111,10 +111,10 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
               </div>
             </div>
             <div className="flex gap-2">
-              <span className="badge-orange-outline rounded-none">
+              <span className="badge-orange-outline rounded-[6px]">
                 {runA?.data?.mode ?? 'unspecified'}
               </span>
-              <span className="badge-solid-white rounded-none uppercase">
+              <span className="badge-solid-white rounded-[6px] uppercase">
                 {verdictLabelA}
               </span>
             </div>
@@ -126,8 +126,8 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
           <div className="space-y-3">
             <div className="flex items-center gap-3">
               <span className="m text-[12px] text-[#f97316] w-20 font-semibold">noise_20</span>
-              <div className="flex-1 h-2 rounded-none bg-[var(--border-primary)] overflow-hidden">
-                <div className="h-full bg-[#f97316] rounded-none" style={{ width: barWidthA }} />
+              <div className="flex-1 h-2 rounded-[6px] bg-[var(--border-primary)] overflow-hidden">
+                <div className="h-full bg-[#f97316] rounded-[6px]" style={{ width: barWidthA }} />
               </div>
               <span className="m text-[12px] text-[#f97316] w-9 text-right font-bold">#{rankA}</span>
             </div>
@@ -147,7 +147,7 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
         </div>
 
         {/* Run B · What-If Child */}
-        <div className="c flex-1 min-w-[320px] p-6 flex flex-col gap-4 bg-[var(--card-bg)] border border-[var(--border-primary)] rounded-none">
+        <div className="c flex-1 min-w-[320px] p-6 flex flex-col gap-4 bg-[var(--card-bg)] border border-[var(--border-primary)] rounded-[10px]">
           <div className="flex justify-between items-center flex-wrap gap-2">
             <div>
               <div className="l">Run B · what-if child of A</div>
@@ -156,10 +156,10 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
               </div>
             </div>
             <div className="flex gap-2">
-              <span className="badge-orange-outline rounded-none">
+              <span className="badge-orange-outline rounded-[6px]">
                 {runB?.data?.mode ?? 'unspecified'}
               </span>
-              <span className="badge-solid-white rounded-none uppercase">
+              <span className="badge-solid-white rounded-[6px] uppercase">
                 {verdictLabelB}
               </span>
             </div>
@@ -171,8 +171,8 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
           <div className="space-y-3">
             <div className="flex items-center gap-3">
               <span className="m text-[12px] text-[var(--text-primary)] w-20 font-semibold">noise_20</span>
-              <div className="flex-1 h-2 rounded-none bg-[var(--border-primary)] overflow-hidden">
-                <div className="h-full bg-[var(--text-primary)] rounded-none" style={{ width: barWidthB }} />
+              <div className="flex-1 h-2 rounded-[6px] bg-[var(--border-primary)] overflow-hidden">
+                <div className="h-full bg-[var(--text-primary)] rounded-[6px]" style={{ width: barWidthB }} />
               </div>
               <span className="m text-[12px] text-[var(--text-primary)] w-9 text-right font-bold">#{rankB}</span>
             </div>
@@ -193,9 +193,9 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
       </div>
 
       {/* Delta Verdict Card with Sharp Corners */}
-      <div className="c p-5 bg-[var(--card-bg)] border border-[var(--border-primary)] rounded-none">
+      <div className="c p-5 bg-[var(--card-bg)] border border-[var(--border-primary)] rounded-[10px]">
         <div className="flex items-center gap-3">
-          <div className="flex h-8 w-8 items-center justify-center rounded-none bg-[#f97316]/10 border border-[#f97316]/40 text-[#f97316]">
+          <div className="flex h-8 w-8 items-center justify-center rounded-[6px] bg-[#f97316]/10 border border-[#f97316]/40 text-[#f97316]">
             <CheckCircle2 className="h-4 w-4" />
           </div>
           <div>
@@ -214,7 +214,7 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
   if (isModal) {
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-md animate-fade-in overflow-y-auto">
-        <div className="max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-none border border-[var(--border-primary)] bg-[var(--bg-primary)] shadow-2xl">
+        <div className="max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-[6px] border border-[var(--border-primary)] bg-[var(--bg-primary)] shadow-2xl">
           {content}
         </div>
       </div>

@@ -282,7 +282,7 @@ export const InlineApprovalCard: React.FC<InlineApprovalCardProps> = ({
                 REPAIR APPROVAL
               </span>
             ) : (
-              <span className="badge-orange-outline !text-[10px] rounded-none uppercase">
+              <span className="badge-orange-outline !text-[10px] rounded-[6px] uppercase">
                 AWAIT_APPROVAL
               </span>
             )}
@@ -598,7 +598,7 @@ export const PipelineTimelineBody: React.FC<PipelineTimelineBodyProps> = ({
               {timeline.status}
             </span>
             {timeline.mode && (
-              <span className="badge-orange-outline !text-[9px] rounded-none uppercase">
+              <span className="badge-orange-outline !text-[9px] rounded-[6px] uppercase">
                 {timeline.mode}
               </span>
             )}
