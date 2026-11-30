@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { asc, eq } from 'drizzle-orm';
 
 import { getDb } from '../../db/client';
-import { edges, experiments, nodes, runs, sourceChunks, sources } from '../../db/schema';
+import { edges, experiments, nodeTags, nodes, runs, sourceChunks, sources } from '../../db/schema';
 import { requireWorkspaceAccess } from '../../server/auth/workspace.server';
 import { formatGraphEdges } from '../../server/graph-evidence';
 import { layoutGraphNodes } from '../../server/graph-layout';
@@ -57,7 +57,7 @@ export const Route = createFileRoute('/api/graph')({
             .where(eq(experiments.workspaceId, membership.workspaceId))
             .as('workspace_runs');
 
-          const [dbNodes, dbEdgeRows] = await Promise.all([
+          const [dbNodes, dbEdgeRows, dbTags] = await Promise.all([
             db
               .select()
               .from(nodes)
@@ -80,7 +80,26 @@ export const Route = createFileRoute('/api/graph')({
               .leftJoin(workspaceRuns, eq(edges.evidenceRunId, workspaceRuns.id))
               .where(eq(edges.workspaceId, membership.workspaceId))
               .orderBy(asc(edges.createdAt), asc(edges.id)),
+            db
+              .select({
+                nodeId: nodeTags.nodeId,
+                label: nodeTags.label,
+                category: nodeTags.category,
+              })
+              .from(nodeTags)
+              .where(eq(nodeTags.workspaceId, membership.workspaceId))
+              .orderBy(asc(nodeTags.createdAt), asc(nodeTags.id)),
           ]);
+
+          const tagsByNodeId = new Map<string, { label: string; category: (typeof dbTags)[number]['category'] }[]>();
+          for (const tag of dbTags) {
+            const list = tagsByNodeId.get(tag.nodeId);
+            if (list) {
+              list.push({ label: tag.label, category: tag.category });
+            } else {
+              tagsByNodeId.set(tag.nodeId, [{ label: tag.label, category: tag.category }]);
+            }
+          }
 
           const nodeTitleById = new Map(dbNodes.map((n) => [n.id, n.title]));
 
@@ -96,6 +115,7 @@ export const Route = createFileRoute('/api/graph')({
               type: n.type,
               title: n.title,
               position,
+              tags: tagsByNodeId.get(n.id) ?? [],
               data: {
                 ...(n.data as Record<string, unknown>),
                 title: n.title,

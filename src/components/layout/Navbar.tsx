@@ -10,6 +10,7 @@ import {
   Download,
   ChevronDown,
   LogOut,
+  StickyNote,
 } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 
@@ -30,6 +31,7 @@ interface NavbarProps {
   onOpenApproval: () => void;
   onOpenExport: () => void;
   onToggleConsole: () => void;
+  onOpenNoteComposer?: () => void;
   onSignOut?: () => void;
 }
 
@@ -44,6 +46,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenApproval,
   onOpenExport,
   onToggleConsole,
+  onOpenNoteComposer,
   onSignOut,
 }) => {
   const { theme, toggleTheme } = useTheme();
@@ -208,6 +211,18 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* RIGHT SECTION: Plan & Run + Overflow Menu */}
         <div className="flex items-center gap-2 flex-shrink-0">
+          {onOpenNoteComposer && (
+            <button
+              type="button"
+              onClick={onOpenNoteComposer}
+              className="flex items-center gap-1.5 h-9 px-3 rounded-[6px] border border-amber-500/50 bg-amber-500/10 text-amber-500 font-mono text-xs uppercase font-bold hover:bg-amber-500 hover:text-black transition-colors"
+              title="Add Auditor Note"
+            >
+              <StickyNote className="h-3.5 w-3.5" />
+              <span>Note</span>
+            </button>
+          )}
+
           <button
             type="button"
             onClick={onOpenApproval}

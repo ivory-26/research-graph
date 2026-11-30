@@ -684,6 +684,10 @@ export const NoteNode: React.FC<NodeProps> = ({ data, selected }) => {
   const isCircle = data?.nodeShape === 'circles';
   const isDimmed = Boolean(data.isDimmed);
   const isHighlighted = Boolean(data.isHighlighted) || selected;
+  const tags = (data?.tags as Array<{ label: string; category: string }> | undefined) || [];
+  const importanceTag = tags.find((t) => t.category === 'importance');
+  const isHighImportance =
+    importanceTag && ['p0', 'critical', 'high', 'p1'].includes(importanceTag.label.toLowerCase());
 
   // Image 2: Round Node Mode
   if (isCircle) {
@@ -695,27 +699,45 @@ export const NoteNode: React.FC<NodeProps> = ({ data, selected }) => {
           className="!bg-[#f97316] !w-2 !h-2 !-left-1 !rounded-full"
         />
 
-        <div className="w-10 h-10 rounded-full border-2 border-amber-400 bg-[var(--bg-surface)] text-amber-400 flex items-center justify-center shadow-md cursor-pointer hover:scale-105">
+        <div className={`w-10 h-10 rounded-full border-2 bg-[var(--bg-surface)] text-amber-400 flex items-center justify-center shadow-md cursor-pointer hover:scale-105 ${
+          isHighImportance ? 'border-red-500 text-red-500 shadow-[0_0_12px_rgba(239,68,68,0.5)]' : 'border-amber-400'
+        }`}>
           <FileText className="h-4 w-4" />
         </div>
 
         <div className="absolute left-12 top-1/2 -translate-y-1/2 max-w-[140px] pointer-events-none select-none">
-          <div className="text-[9px] font-mono text-[var(--text-dim)] uppercase">AUDITOR NOTE</div>
-          <div className="text-[10px] text-[var(--text-secondary)] truncate">{data.body as string}</div>
+          <div className="text-[9px] font-mono text-[var(--text-dim)] uppercase flex items-center gap-1">
+            <span>NOTE</span>
+            {importanceTag && (
+              <span className={`px-1 py-0.2 text-[8px] font-bold ${
+                isHighImportance ? 'text-red-400' : 'text-amber-400'
+              }`}>
+                [{importanceTag.label.toUpperCase()}]
+              </span>
+            )}
+          </div>
+          <div className="text-[11px] font-bold text-[var(--text-primary)] truncate font-mono">
+            {(data.title as string) || 'Note'}
+          </div>
+          <div className="text-[10px] text-[var(--text-secondary)] truncate">
+            {(data.body as string) || (data.text as string) || ''}
+          </div>
         </div>
       </div>
     );
   }
 
-  // Image 1: Sharp Detailed Card Node Mode
+  // Cards Mode: Detailed Card Node
   return (
     <div
-      className={`node-premium-card w-[190px] rounded-[10px] p-3 transition-all ${
+      className={`node-premium-card w-[200px] rounded-[10px] p-3 transition-all ${
         isDimmed ? 'node-dimmed' : ''
       } ${
-        isHighlighted
+        isHighImportance
+          ? 'border-2 border-red-500/80 shadow-[0_0_20px_rgba(239,68,68,0.35)]'
+          : isHighlighted
           ? 'border-2 border-[#f97316] shadow-[0_0_25px_rgba(249,115,22,0.45)] node-highlighted'
-          : 'border border-[var(--border-primary)] hover:border-[var(--border-secondary)]'
+          : 'border border-[var(--border-primary)] hover:border-amber-500/50'
       }`}
     >
       <Handle
@@ -723,12 +745,47 @@ export const NoteNode: React.FC<NodeProps> = ({ data, selected }) => {
         position={Position.Left}
         className="!bg-[#f97316] !w-2.5 !h-2.5 !rounded-full"
       />
-      <div className="font-mono text-[9px] uppercase tracking-wider text-[var(--text-muted)] mb-1">
-        AUDITOR NOTE
+      <div className="font-mono text-[9px] uppercase tracking-wider text-[var(--text-muted)] mb-1 flex items-center justify-between">
+        <span>AUDITOR NOTE</span>
+        {importanceTag && (
+          <span className={`rounded-[6px] px-1.5 py-0.5 text-[8px] font-bold border ${
+            isHighImportance
+              ? 'border-red-500/40 bg-red-500/10 text-red-400'
+              : 'border-amber-500/40 bg-amber-500/10 text-amber-400'
+          }`}>
+            {importanceTag.label.toUpperCase()}
+          </span>
+        )}
       </div>
-      <div className="text-[11px] text-[var(--text-secondary)] leading-snug line-clamp-2">
-        {data.body as string}
+      <div className="text-[12px] font-bold text-[var(--text-primary)] truncate mb-1">
+        {(data.title as string) || 'Note'}
       </div>
+      <div className="text-[11px] text-[var(--text-secondary)] leading-snug line-clamp-3 mb-2">
+        {(data.body as string) || (data.text as string) || ''}
+      </div>
+      {tags.length > 0 && (
+        <div className="flex gap-1 flex-wrap pt-1.5 border-t border-[var(--border-primary)]">
+          {tags.slice(0, 3).map((t) => (
+            <span
+              key={t.label}
+              className={`rounded-[6px] px-1.5 py-0.5 text-[8px] font-mono ${
+                t.category === 'topic'
+                  ? 'border border-indigo-500/40 bg-indigo-500/10 text-indigo-400'
+                  : t.category === 'importance'
+                  ? 'border border-amber-500/40 bg-amber-500/10 text-amber-400'
+                  : 'border border-emerald-500/40 bg-emerald-500/10 text-emerald-400'
+              }`}
+            >
+              #{t.label}
+            </span>
+          ))}
+          {tags.length > 3 && (
+            <span className="text-[8px] text-[var(--text-dim)] font-mono">
+              +{tags.length - 3}
+            </span>
+          )}
+        </div>
+      )}
     </div>
   );
 };

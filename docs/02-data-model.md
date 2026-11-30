@@ -1,13 +1,13 @@
 # Data model
 
-Postgres on Neon, accessed through Drizzle. Fourteen tables are on `main`:
+Postgres on Neon, accessed through Drizzle. Fifteen tables are on `main`:
 
-- **the graph** — `workspaces`, `workspace_members`, `sources`, `source_chunks`, `nodes`, `edges`
+- **the graph** — `workspaces`, `workspace_members`, `sources`, `source_chunks`, `nodes`, `node_tags`, `edges`
 - **reproduction** — `experiments`, `runs`, `run_artifacts`
 - **agents** — `agent_strategies`, `agent_tasks`
 - **pipeline foundation** — `pipeline_events`, `execution_claims`, `approval_gates`
 
-The executable form is [`src/db/schema.ts`](../src/db/schema.ts), with generated SQL in [`src/db/migrations/`](../src/db/migrations/) (`0000_initial_schema`, `0001_pipeline_foundation`); exports and connection usage are documented in [`src/db/README.md`](../src/db/README.md). If the code and this document disagree, this document wins and the schema is the bug.
+The executable form is [`src/db/schema.ts`](../src/db/schema.ts), with generated SQL in [`src/db/migrations/`](../src/db/migrations/) (`0000_initial_schema`, `0001_pipeline_foundation`, `0002_repair_approval_gates`, `0003_loving_human_fly`); exports and connection usage are documented in [`src/db/README.md`](../src/db/README.md). If the code and this document disagree, this document wins and the schema is the bug.
 
 ## Enums
 
@@ -19,6 +19,8 @@ export const edgeRelation = pgEnum('edge_relation',
   ['supports', 'contradicts', 'cites', 'uses_dataset', 'tests', 'produced', 'derived_from']);
 
 export const edgeStatus = pgEnum('edge_status', ['suggested', 'accepted', 'rejected']);
+
+export const tagCategory = pgEnum('tag_category', ['topic', 'source_type', 'importance']);
 
 export const runMode = pgEnum('run_mode', ['exact', 'adapted', 'conceptual']);
 
@@ -91,6 +93,18 @@ export const nodes = pgTable('nodes', {
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
 
+export const nodeTags = pgTable('node_tags', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  workspaceId: uuid('workspace_id').references(() => workspaces.id, { onDelete: 'cascade' }).notNull(),
+  nodeId: uuid('node_id').references(() => nodes.id, { onDelete: 'cascade' }).notNull(),
+  label: text('label').notNull(),
+  category: tagCategory('category').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [
+  unique('node_tags_node_id_label_unique').on(t.nodeId, t.label),
+  index('node_tags_workspace_id_category_idx').on(t.workspaceId, t.category),
+]);
+
 export const edges = pgTable('edges', {
   id: uuid('id').primaryKey().defaultRandom(),
   workspaceId: uuid('workspace_id').references(() => workspaces.id, { onDelete: 'cascade' }).notNull(),
@@ -101,6 +115,8 @@ export const edges = pgTable('edges', {
   evidenceRunId: uuid('evidence_run_id').references((): AnyPgColumn => runs.id, { onDelete: 'restrict' }), // forward reference to runs
   confidence: real('confidence'),
   status: edgeStatus('status').notNull().default('suggested'),
+  reviewedBy: text('reviewed_by'),
+  reviewedAt: timestamp('reviewed_at', { withTimezone: true }),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 }, (t) => [
   check('edges_have_evidence',

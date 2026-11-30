@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import type { WorkspaceEdge, WorkspaceNode } from '../../data/demoWorkspace';
 import { NODE_CATEGORY_THEMES } from '../canvas/MemoryNode';
 import { resolveEdgeEvidence } from './evidence-view';
+import type { NodeTag, TagCategory } from '../../shared/types';
 import {
   Check,
   Copy,
@@ -17,6 +18,11 @@ import {
   ExternalLink,
   ShieldCheck,
   Layers,
+  StickyNote,
+  Tag,
+  Plus,
+  Save,
+  UserCheck,
 } from 'lucide-react';
 
 interface EvidencePanelProps {
@@ -27,6 +33,9 @@ interface EvidencePanelProps {
   onSelectNode?: (nodeId: string) => void;
   onSelectEdge?: (edgeId: string) => void;
   onUpdateStatus?: (edgeId: string, newStatus: 'accepted' | 'rejected') => void;
+  onUpdateNote?: (nodeId: string, updates: { title?: string; body?: string; tags?: NodeTag[] }) => Promise<void>;
+  workspaceTags?: NodeTag[];
+  isDatabaseWorkspace?: boolean;
   onClose?: () => void;
 }
 
@@ -38,10 +47,131 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
   onSelectNode,
   onSelectEdge,
   onUpdateStatus,
+  onUpdateNote,
+  workspaceTags = [],
+  isDatabaseWorkspace = false,
   onClose,
 }) => {
   const [copiedQuote, setCopiedQuote] = useState<{ edgeId: string } | null>(null);
   const datasetNode = allNodes.find((n) => n.type === 'dataset');
+
+  // Local state for note editing
+  const [noteTitle, setNoteTitle] = useState(node?.title || '');
+  const [noteBody, setNoteBody] = useState<string>(
+    (node?.data?.body as string) || (node?.data?.text as string) || ''
+  );
+  const [localTags, setLocalTags] = useState<NodeTag[]>(node?.tags || []);
+  const [isSavingNote, setIsSavingNote] = useState(false);
+  const [saveSuccess, setSaveSuccess] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const inFlightPromiseRef = useRef<Promise<void> | null>(null);
+  const [newTagLabel, setNewTagLabel] = useState('');
+  const [newTagCategory, setNewTagCategory] = useState<TagCategory>('topic');
+
+  // Synchronize local note state when active node changes
+  useEffect(() => {
+    if (node) {
+      setNoteTitle(node.title || '');
+      setNoteBody((node.data?.body as string) || (node.data?.text as string) || '');
+      setLocalTags(node.tags || []);
+      setSaveSuccess(false);
+      setNewTagLabel('');
+    }
+  }, [node?.id, node?.title, node?.data?.body, node?.data?.text, node?.tags]);
+
+  const handleSaveNote = async (tagsOverride?: NodeTag[]) => {
+    if (!node || node.type !== 'note' || !onUpdateNote) return;
+    const trimmedBody = noteBody.trim();
+    if (!trimmedBody) {
+      setSaveError('Note body cannot be empty');
+      setTimeout(() => setSaveError(null), 3000);
+      return;
+    }
+
+    // Wait for any active in-flight save to resolve first to serialize requests
+    if (inFlightPromiseRef.current) {
+      try {
+        await inFlightPromiseRef.current;
+      } catch {
+        // continue with latest state
+      }
+    }
+
+    setIsSavingNote(true);
+    setSaveSuccess(false);
+    setSaveError(null);
+
+    const executeSave = async () => {
+      try {
+        const tagsToSave = tagsOverride ?? localTags;
+        await onUpdateNote(node.id, {
+          title: noteTitle.trim() || node.title,
+          body: trimmedBody,
+          tags: tagsToSave,
+        });
+        setSaveSuccess(true);
+        setTimeout(() => setSaveSuccess(false), 2200);
+      } catch (err: any) {
+        setSaveError(err.message || 'Failed to save note');
+        setTimeout(() => setSaveError(null), 3000);
+      } finally {
+        setIsSavingNote(false);
+        inFlightPromiseRef.current = null;
+      }
+    };
+
+    const promise = executeSave();
+    inFlightPromiseRef.current = promise;
+    await promise;
+  };
+
+  const handleInputBlur = (e: React.FocusEvent) => {
+    // If the blur was caused by clicking a button inside the panel (e.g. Save Note, Add Tag, Remove Tag), skip blur save
+    if (e.relatedTarget && (e.relatedTarget as HTMLElement).closest('button')) {
+      return;
+    }
+    // Skip if an in-flight save is running
+    if (inFlightPromiseRef.current) return;
+    // Skip if text hasn't changed from saved state
+    if (
+      noteTitle.trim() === (node?.title || '') &&
+      noteBody.trim() === ((node?.data?.body as string) || (node?.data?.text as string) || '')
+    ) {
+      return;
+    }
+    handleSaveNote();
+  };
+
+  const handleAddTag = async (labelToAdd?: string, catToAdd?: TagCategory) => {
+    const raw = (labelToAdd ?? newTagLabel).trim();
+    if (!raw) return;
+    const cat = catToAdd ?? newTagCategory;
+    const normalized = raw
+      .toLowerCase()
+      .replace(/[\s_]+/g, '-')
+      .replace(/[^a-z0-9-]/g, '')
+      .replace(/-+/g, '-')
+      .replace(/^-|-$/g, '');
+
+    if (!normalized) return;
+    if (localTags.some((t) => t.label === normalized)) return;
+
+    const nextTags = [...localTags, { label: normalized, category: cat }];
+    setLocalTags(nextTags);
+    setNewTagLabel('');
+
+    if (node?.type === 'note' && onUpdateNote) {
+      await handleSaveNote(nextTags);
+    }
+  };
+
+  const handleRemoveTag = async (label: string) => {
+    const nextTags = localTags.filter((t) => t.label !== label);
+    setLocalTags(nextTags);
+    if (node?.type === 'note' && onUpdateNote) {
+      await handleSaveNote(nextTags);
+    }
+  };
 
   useEffect(() => {
     if (!copiedQuote) return;
@@ -159,10 +289,21 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
           return <Play className="h-4 w-4 fill-current" style={{ color: theme.color }} />;
         case 'result':
           return <CheckCircle2 className="h-4 w-4" style={{ color: theme.color }} />;
+        case 'note':
+          return <StickyNote className="h-4 w-4" style={{ color: theme.color }} />;
         default:
           return <Layers className="h-4 w-4" style={{ color: theme.color }} />;
       }
     };
+
+    const canEditTags = isDatabaseWorkspace && node.type === 'note';
+    const displayTags = localTags;
+    const topicTags = displayTags.filter((t) => t.category === 'topic');
+    const importanceTags = displayTags.filter((t) => t.category === 'importance');
+    const sourceTypeTags = displayTags.filter((t) => t.category === 'source_type');
+    const availableSuggestions = workspaceTags.filter(
+      (wt) => !displayTags.some((dt) => dt.label === wt.label)
+    );
 
     return (
       <aside className="w-[360px] flex-shrink-0 border-l border-[var(--border-primary)] bg-[var(--header-bg)] p-5 flex flex-col gap-4 text-[var(--text-secondary)] font-sans overflow-y-auto animate-fade-in select-text">
@@ -318,6 +459,243 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
                 </div>
               )}
             </div>
+          )}
+        </div>
+
+        {/* Note Body & Title Editor for note nodes */}
+        {nodeType === 'note' && (
+          <div className="c p-3.5 border border-amber-500/40 bg-amber-500/5 rounded-[10px] space-y-2.5">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] uppercase font-semibold text-amber-500 flex items-center gap-1.5">
+                <StickyNote className="h-3.5 w-3.5" />
+                <span>Auditor Note Editor</span>
+              </span>
+              {saveSuccess && (
+                <span className="text-[11px] text-emerald-400 font-semibold flex items-center gap-1">
+                  <Check className="h-3 w-3" /> Saved
+                </span>
+              )}
+              {saveError && (
+                <span className="text-[11px] text-red-400 font-semibold">
+                  {saveError}
+                </span>
+              )}
+            </div>
+
+            <div>
+              <label className="text-[11px] font-medium text-[var(--text-dim)] block mb-1">
+                Note Title
+              </label>
+              <input
+                type="text"
+                value={noteTitle}
+                onChange={(e) => setNoteTitle(e.target.value)}
+                onBlur={handleInputBlur}
+                placeholder="Note title..."
+                className="w-full rounded-[6px] border border-[var(--border-primary)] bg-[var(--bg-primary)] px-2.5 py-1.5 text-[13px] text-[var(--text-primary)] outline-none focus:border-amber-500"
+              />
+            </div>
+
+            <div>
+              <label className="text-[11px] font-medium text-[var(--text-dim)] block mb-1">
+                Note Body / Annotation
+              </label>
+              <textarea
+                value={noteBody}
+                onChange={(e) => setNoteBody(e.target.value)}
+                onBlur={handleInputBlur}
+                rows={5}
+                placeholder="Write observations..."
+                className="w-full rounded-[6px] border border-[var(--border-primary)] bg-[var(--bg-primary)] px-2.5 py-1.5 text-[13px] text-[var(--text-primary)] outline-none focus:border-amber-500 resize-y"
+              />
+            </div>
+
+            <div className="flex justify-end pt-1">
+              <button
+                type="button"
+                onClick={() => handleSaveNote()}
+                disabled={isSavingNote}
+                className="rounded-[6px] px-3 py-1.5 bg-amber-500 text-black font-semibold text-[12px] hover:bg-amber-400 transition flex items-center gap-1"
+              >
+                <Save className="h-3 w-3" />
+                <span>{isSavingNote ? 'Saving…' : 'Save Note'}</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Grouped Tags Section */}
+        <div className="c p-3.5 bg-[var(--card-bg)] border border-[var(--border-primary)] rounded-[10px] space-y-2.5">
+          <div className="flex items-center justify-between border-b border-[var(--border-primary)] pb-1.5">
+            <div className="l text-[11px] flex items-center gap-1.5">
+              <Tag className="h-3 w-3 text-amber-500" />
+              <span>TAGS &amp; CATEGORIES ({displayTags.length})</span>
+            </div>
+            {!isDatabaseWorkspace && (
+              <span className="rounded-[6px] text-[10px] text-[var(--text-dim)] uppercase border border-[var(--border-primary)] px-1.5 py-0.5 font-mono">
+                Offline
+              </span>
+            )}
+          </div>
+
+          {/* Grouped Tags Display */}
+          {displayTags.length > 0 ? (
+            <div className="space-y-2">
+              {topicTags.length > 0 && (
+                <div className="space-y-1">
+                  <div className="text-[9px] uppercase text-indigo-400 font-bold tracking-wider">
+                    Topic
+                  </div>
+                  <div className="flex flex-wrap gap-1">
+                    {topicTags.map((t) => (
+                      <span
+                        key={t.label}
+                        className="inline-flex items-center gap-1 px-2 py-0.5 border border-indigo-500/40 bg-indigo-500/10 text-indigo-400 text-[10px]"
+                      >
+                        <span>#{t.label}</span>
+                        {canEditTags && (
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveTag(t.label)}
+                            className="hover:text-red-400 ml-0.5 font-bold"
+                            title="Remove tag"
+                          >
+                            ×
+                          </button>
+                        )}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {importanceTags.length > 0 && (
+                <div className="space-y-1">
+                  <div className="text-[9px] uppercase text-amber-400 font-bold tracking-wider">
+                    Importance
+                  </div>
+                  <div className="flex flex-wrap gap-1">
+                    {importanceTags.map((t) => {
+                      const isHigh = ['p0', 'critical', 'high', 'p1'].includes(t.label.toLowerCase());
+                      return (
+                        <span
+                          key={t.label}
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 border text-[10px] font-bold ${
+                            isHigh
+                              ? 'border-red-500/60 bg-red-500/20 text-red-400 shadow-[0_0_8px_rgba(239,68,68,0.3)]'
+                              : 'border-amber-500/40 bg-amber-500/10 text-amber-400'
+                          }`}
+                        >
+                          <span>{t.label.toUpperCase()}</span>
+                          {canEditTags && (
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveTag(t.label)}
+                              className="hover:text-red-400 ml-0.5 font-bold"
+                              title="Remove tag"
+                            >
+                              ×
+                            </button>
+                          )}
+                        </span>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {sourceTypeTags.length > 0 && (
+                <div className="space-y-1">
+                  <div className="text-[9px] uppercase text-emerald-400 font-bold tracking-wider">
+                    Source Type
+                  </div>
+                  <div className="flex flex-wrap gap-1">
+                    {sourceTypeTags.map((t) => (
+                      <span
+                        key={t.label}
+                        className="inline-flex items-center gap-1 px-2 py-0.5 border border-emerald-500/40 bg-emerald-500/10 text-emerald-400 text-[10px]"
+                      >
+                        <span>{t.label}</span>
+                        {canEditTags && (
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveTag(t.label)}
+                            className="hover:text-red-400 ml-0.5 font-bold"
+                            title="Remove tag"
+                          >
+                            ×
+                          </button>
+                        )}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="text-[10px] text-[var(--text-dim)] italic">
+              {isDatabaseWorkspace ? 'No tags assigned.' : 'No tags in fixture.'}
+            </div>
+          )}
+
+          {/* Tag Editor Controls */}
+          {canEditTags ? (
+            <div className="pt-2 border-t border-[var(--border-primary)] space-y-1.5">
+              <div className="flex gap-1">
+                <select
+                  value={newTagCategory}
+                  onChange={(e) => setNewTagCategory(e.target.value as TagCategory)}
+                  className="border border-[var(--border-primary)] bg-[var(--bg-primary)] px-1.5 py-1 text-[10px] text-[var(--text-primary)] outline-none"
+                >
+                  <option value="topic">Topic</option>
+                  <option value="importance">Importance</option>
+                  <option value="source_type">Source Type</option>
+                </select>
+                <input
+                  type="text"
+                  value={newTagLabel}
+                  onChange={(e) => setNewTagLabel(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleAddTag();
+                    }
+                  }}
+                  placeholder="tag-label"
+                  className="flex-1 border border-[var(--border-primary)] bg-[var(--bg-primary)] px-2 py-1 text-[10px] text-[var(--text-primary)] outline-none focus:border-amber-500"
+                />
+                <button
+                  type="button"
+                  onClick={() => handleAddTag()}
+                  className="px-2 py-1 border border-[var(--border-primary)] bg-[var(--bg-surface-hover)] text-[10px] uppercase hover:border-amber-500 hover:text-amber-500 transition"
+                  title="Add tag"
+                >
+                  <Plus className="h-3 w-3" />
+                </button>
+              </div>
+
+              {availableSuggestions.length > 0 && (
+                <div className="text-[9px] text-[var(--text-dim)] flex items-center gap-1 flex-wrap pt-0.5">
+                  <span>Suggestions:</span>
+                  {availableSuggestions.slice(0, 6).map((st) => (
+                    <button
+                      key={st.label}
+                      type="button"
+                      onClick={() => handleAddTag(st.label, st.category)}
+                      className="px-1 py-0.2 border border-[var(--border-primary)] hover:border-amber-500 transition"
+                    >
+                      +{st.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : (
+            !isDatabaseWorkspace && (
+              <div className="text-[9px] text-[var(--text-dim)] pt-1 border-t border-[var(--border-primary)]">
+                Tag creation disabled in fixture mode.
+              </div>
+            )
           )}
         </div>
 
@@ -480,6 +858,20 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
           </span>
         )}
       </div>
+
+      {/* Persisted Edge Review Information */}
+      {(edge?.reviewedBy || edge?.reviewedAt) && (
+        <div className="flex items-center gap-2 rounded-[10px] p-2.5 border border-emerald-500/30 bg-emerald-500/5 text-[12px] text-[var(--text-secondary)]">
+          <UserCheck className="h-3.5 w-3.5 text-emerald-500 flex-shrink-0" />
+          <div className="truncate">
+            <span>Reviewed by </span>
+            <strong className="text-[var(--text-primary)]">{edge.reviewedBy || 'Authenticated User'}</strong>
+            {edge.reviewedAt && (
+              <span className="font-mono text-[11px] text-[var(--text-dim)]"> · {new Date(edge.reviewedAt).toLocaleDateString()}</span>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* From → To Relationship Flow */}
       <div className="rounded-[10px] border border-[var(--border-primary)] bg-[var(--bg-surface)] px-3.5 py-2.5 flex items-center gap-2 flex-wrap text-[14px] leading-snug">

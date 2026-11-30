@@ -47,6 +47,8 @@ import {
   LayoutGrid,
   Share2,
   Loader2,
+  Tag,
+  StickyNote,
 } from 'lucide-react';
 
 export type VisualizationMode = 'cards' | 'memory';
@@ -63,6 +65,8 @@ interface ResearchCanvasProps {
   selectedNodeId: string | null;
   onSelectEdge: (edgeId: string) => void;
   onSelectNode: (nodeId: string | null) => void;
+  onOpenNoteComposer?: (viewportCenter?: { x: number; y: number }) => void;
+  getViewportCenterRef?: React.MutableRefObject<(() => { x: number; y: number }) | null>;
 }
 
 function CanvasInner({
@@ -74,9 +78,31 @@ function CanvasInner({
   selectedNodeId,
   onSelectEdge,
   onSelectNode,
+  onOpenNoteComposer,
+  getViewportCenterRef,
 }: ResearchCanvasProps) {
-  const { setCenter, fitView } = useReactFlow();
+  const { setCenter, fitView, screenToFlowPosition } = useReactFlow();
   const { theme } = useTheme();
+
+  useEffect(() => {
+    if (getViewportCenterRef) {
+      getViewportCenterRef.current = () => {
+        try {
+          return screenToFlowPosition({
+            x: window.innerWidth / 2,
+            y: window.innerHeight / 2,
+          });
+        } catch {
+          return { x: 0, y: 0 };
+        }
+      };
+    }
+    return () => {
+      if (getViewportCenterRef) {
+        getViewportCenterRef.current = null;
+      }
+    };
+  }, [getViewportCenterRef, screenToFlowPosition]);
 
   // Active visualization mode: 'cards' (Structured pipeline) or 'memory' (Organic force-directed graph)
   const [viewMode, setViewMode] = useState<VisualizationMode>('cards');
@@ -93,11 +119,38 @@ function CanvasInner({
 
   // Filter state for nodes
   const [activeFilter, setActiveFilter] = useState<string>('all');
+  const [selectedTopicTag, setSelectedTopicTag] = useState<string | null>(null);
   const [gridVariant, setGridVariant] = useState<BackgroundVariant>(BackgroundVariant.Dots);
   const [showMinimap, setShowMinimap] = useState(true);
   const [isLocked, setIsLocked] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+
+  // Available topic tags across loaded nodes
+  const availableTopicTags = useMemo(() => {
+    const topics = new Set<string>();
+    initialNodes.forEach((n) => {
+      n.tags?.forEach((t) => {
+        if (t.category === 'topic' && t.label) {
+          topics.add(t.label);
+        }
+      });
+    });
+    return Array.from(topics).sort();
+  }, [initialNodes]);
+
+  const handleOpenNoteComposer = () => {
+    if (!onOpenNoteComposer) return;
+    try {
+      const center = screenToFlowPosition({
+        x: window.innerWidth / 2,
+        y: window.innerHeight / 2,
+      });
+      onOpenNoteComposer(center);
+    } catch {
+      onOpenNoteComposer({ x: 0, y: 0 });
+    }
+  };
 
   // Hover state for organic network focus
   const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
@@ -135,6 +188,7 @@ function CanvasInner({
       dataset: 0,
       run: 0,
       result: 0,
+      note: 0,
     };
     initialNodes.forEach((n) => {
       if (n.type in counts) (counts as any)[n.type] += 1;
@@ -341,10 +395,18 @@ function CanvasInner({
       if (activeFilter === 'datasets' && n.type !== 'dataset') isCategoryDimmed = true;
       if (activeFilter === 'runs' && n.type !== 'run') isCategoryDimmed = true;
       if (activeFilter === 'results' && n.type !== 'result') isCategoryDimmed = true;
+      if (activeFilter === 'notes' && n.type !== 'note') isCategoryDimmed = true;
+
+      const isTopicDimmed = selectedTopicTag
+        ? !n.tags?.some((t) => t.category === 'topic' && t.label === selectedTopicTag)
+        : false;
+      const isTopicHighlighted = selectedTopicTag
+        ? Boolean(n.tags?.some((t) => t.category === 'topic' && t.label === selectedTopicTag))
+        : false;
 
       const isLineageNode = hasLineage ? connectedNodeIds.has(n.id) : false;
-      const isDimmed = isCategoryDimmed || (hasLineage && !isLineageNode);
-      const isHighlighted = hasLineage ? isLineageNode : false;
+      const isDimmed = isCategoryDimmed || isTopicDimmed || (hasLineage && !isLineageNode);
+      const isHighlighted = (hasLineage ? isLineageNode : false) || isTopicHighlighted;
 
       // Position: persisted user drag coordinates (per viewMode & workspace), organic force-directed position, or cards pipeline position
       const fallbackPosition =
@@ -361,6 +423,7 @@ function CanvasInner({
         data: {
           ...n.data,
           title: (n.data as any)?.title || n.title,
+          tags: n.tags,
           nodeShape: viewMode === 'memory' ? 'circles' : 'cards',
           isDimmed,
           isHighlighted,
@@ -381,6 +444,7 @@ function CanvasInner({
   }, [
     initialNodes,
     activeFilter,
+    selectedTopicTag,
     hasLineage,
     connectedNodeIds,
     directNeighborIds,
@@ -757,6 +821,15 @@ function CanvasInner({
                   >
                     Runs
                   </button>
+                  <button
+                    onClick={() => setActiveFilter('notes')}
+                    className={`rounded-[6px] px-2.5 py-1 text-[11px] font-mono uppercase tracking-wider transition ${activeFilter === 'notes'
+                      ? 'bg-amber-500 text-black font-bold'
+                      : 'text-[var(--text-dim)] hover:text-[var(--text-primary)]'
+                      }`}
+                  >
+                    Notes
+                  </button>
                 </div>
 
                 {/* Grid Mode Switcher */}
@@ -793,6 +866,47 @@ function CanvasInner({
             >
               <MapPin className="h-3.5 w-3.5" />
             </button>
+
+            {/* Topic Focus Filter */}
+            {availableTopicTags.length > 0 && (
+              <div className="flex items-center gap-1.5 rounded-[8px] border border-indigo-500/40 bg-[var(--bg-surface)] px-2.5 py-1 text-xs shadow-xl backdrop-blur-md">
+                <Tag className="h-3 w-3 text-indigo-400" />
+                <span className="font-mono text-[10px] text-indigo-400 uppercase font-bold">Topic:</span>
+                <select
+                  value={selectedTopicTag || ''}
+                  onChange={(e) => setSelectedTopicTag(e.target.value || null)}
+                  className="bg-transparent font-mono text-[11px] text-[var(--text-primary)] outline-none cursor-pointer"
+                >
+                  <option value="" className="bg-[var(--bg-surface)] text-[var(--text-primary)]">All Topics</option>
+                  {availableTopicTags.map((tag) => (
+                    <option key={tag} value={tag} className="bg-[var(--bg-surface)] text-[var(--text-primary)]">
+                      #{tag}
+                    </option>
+                  ))}
+                </select>
+                {selectedTopicTag && (
+                  <button
+                    onClick={() => setSelectedTopicTag(null)}
+                    className="text-[10px] text-indigo-400 hover:text-red-400 ml-1 font-bold"
+                    title="Clear topic focus"
+                  >
+                    ×
+                  </button>
+                )}
+              </div>
+            )}
+
+            {/* Note Composer Trigger */}
+            {onOpenNoteComposer && (
+              <button
+                onClick={handleOpenNoteComposer}
+                className="flex items-center gap-1.5 rounded-[8px] border border-amber-500/50 bg-amber-500/10 px-2.5 py-1.5 text-xs text-amber-500 font-mono uppercase font-bold shadow-xl backdrop-blur-md hover:bg-amber-500 hover:text-black transition"
+                title="Add Auditor Note"
+              >
+                <StickyNote className="h-3.5 w-3.5" />
+                <span>New Note</span>
+              </button>
+            )}
           </div>
         </Panel>
 

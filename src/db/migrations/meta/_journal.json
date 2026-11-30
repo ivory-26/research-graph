@@ -22,6 +22,13 @@
       "when": 1795779621297,
       "tag": "0002_repair_approval_gates",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795949914756,
+      "tag": "0003_loving_human_fly",
+      "breakpoints": true
     }
   ]
 }

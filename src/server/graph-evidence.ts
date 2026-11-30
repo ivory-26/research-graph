@@ -21,6 +21,8 @@ export type GraphEdgeRow = {
   confidence: number | null;
   evidenceChunkId: string | null;
   evidenceRunId: string | null;
+  reviewedBy?: string | null;
+  reviewedAt?: Date | null;
 };
 
 export type GraphEdgeSourceRow = {
@@ -59,6 +61,8 @@ export type FormattedGraphEdge = {
   charEnd: number | undefined;
   sourceTitle: string | undefined;
   targetTitle: string | undefined;
+  reviewedBy: string | undefined;
+  reviewedAt: string | undefined;
 };
 
 export function formatGraphEdge(
@@ -90,6 +94,8 @@ export function formatGraphEdge(
     charEnd: row.chunkCharEnd ?? undefined,
     sourceTitle: nodeTitleById.get(row.edge.sourceNodeId),
     targetTitle: nodeTitleById.get(row.edge.targetNodeId),
+    reviewedBy: row.edge.reviewedBy ?? undefined,
+    reviewedAt: row.edge.reviewedAt ? row.edge.reviewedAt.toISOString() : undefined,
   };
 }
 

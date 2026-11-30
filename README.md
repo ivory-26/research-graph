@@ -18,7 +18,7 @@ The graph is the presentation, not the product. The product is the claim:
 
 **Working on `main`**
 
-- Drizzle schema and migrations: 14 tables, pgvector, the `edges_have_evidence` check, durable `pipeline_events`, `execution_claims` and `approval_gates`
+- Drizzle schema and migrations: 15 tables, pgvector, the `edges_have_evidence` check, durable `pipeline_events`, `execution_claims`, `approval_gates`, and `node_tags` with `tag_category` and edge review tracking
 - Ingestion: coordinate-based PDF reading order, ~800-token chunks with 15% overlap, `gemini-embedding-2` at 768 dimensions, pgvector storage, Firecrawl project pages and repo READMEs
 - Extraction: claims with verbatim-quote validation, proposed edges with evidence, and workspace-scoped edge storage
 - Retrieval: cross-source passages and "ask across sources" with verified citations
@@ -26,7 +26,7 @@ The graph is the presentation, not the product. The product is the claim:
 - Delivery: `GET /api/pipeline/:experimentId` SSE, `POST /api/pipeline/:experimentId/approve`, 240 s budget, 15 s heartbeat, cross-request approval polling and Last-Event-ID replay
 - Auth: Neon Auth session verification, the same-origin `/api/auth/$` proxy, the workspace-membership guard, `/sign-in` & `/sign-up` screens (#16), and the `/` `beforeLoad` route gate
 - Seed: `pnpm seed` rebuilds the recorded workspace from an empty database through production ingestion, approval gates, E2B runs, evaluation and graph projection; `pnpm seed:compare` checks two fresh databases as one logical workspace (#8)
-- UI: the React Flow canvas, evidence panel, approval modal, comparison view, strategy dashboard, notebook export, and Agent Monitor's live per-experiment pipeline timeline with inline approval and replay (#75), reading `GET /api/graph` / `GET /api/strategies` / `GET /api/experiments` / `GET /api/pipeline/:experimentId` when a database workspace/experiment UUID is active and falling back to `fixtures/workspace.json` otherwise
+- UI: the React Flow canvas, evidence panel, approval modal, comparison view, strategy dashboard, notebook export, Agent Monitor's live per-experiment pipeline timeline with inline approval and replay (#75), auditor note composer modal, topic focus mode, category tag grouping, and persisted edge review via `PATCH /api/edges/:edgeId`, reading `GET /api/graph` / `GET /api/strategies` / `GET /api/experiments` / `GET /api/pipeline/:experimentId` when a database workspace/experiment UUID is active and falling back to `fixtures/workspace.json` otherwise
 - Run artifacts: a successful run (including a successful repaired run) persists its reproducibility notebook; `GET /api/runs/:runId/artifacts` returns an authenticated manifest and `?artifact=<id>` / `?artifact=notebook` downloads the verified bytes. `ExportModal` uses it when a live run is supplied and stays explicitly in demo-fixture mode otherwise.
 - CI: typecheck, tests and `db:check` on same-repository PRs, plus a read-only OpenCode reviewer that also covers the approved fork (fork checks report `NOT RUN`)
 

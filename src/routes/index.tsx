@@ -15,15 +15,23 @@ import { SettingsPage } from '../components/panels/SettingsPage';
 import { ApprovalModal } from '../components/panels/ApprovalModal';
 import { ExportModal, type ExportRunContext } from '../components/panels/ExportModal';
 import { ConsoleDrawer } from '../components/panels/ConsoleDrawer';
+import { NoteComposerModal } from '../components/panels/NoteComposerModal';
 import {
   DEMO_NODES,
   DEMO_EDGES,
   DEMO_WORKSPACE_SUBTITLE,
+  type WorkspaceNode,
 } from '../data/demoWorkspace';
-import type { ExperimentSpec } from '../shared/types';
+import type { ExperimentSpec, NodeTag } from '../shared/types';
 import { getCurrentUser } from '../server/auth';
 import { signOut } from '../utils/authClient';
 import { sendPipelineApproval, subscribeToPipelineStream } from '../utils/pipelineClient';
+import {
+  createNoteNode,
+  updateNoteNode,
+  updateEdgeReviewStatus,
+  collectWorkspaceTags,
+} from '../utils/nodeClient';
 import {
   fetchWorkspaceGraph,
   isDatabaseWorkspaceId,
@@ -191,11 +199,19 @@ function WorkspacePage() {
   const [isConsoleOpen, setIsConsoleOpen] = useState(false);
   const [isApprovalOpen, setIsApprovalOpen] = useState(false);
   const [isExportOpen, setIsExportOpen] = useState(false);
+  const [isNoteComposerOpen, setIsNoteComposerOpen] = useState(false);
+  const [noteCenterPosition, setNoteCenterPosition] = useState<{ x: number; y: number } | null>(null);
+  const getCanvasCenterRef = useRef<(() => { x: number; y: number }) | null>(null);
   const [exportRun, setExportRun] = useState<(ExportRunContext & { workspaceId: string }) | null>(null);
 
   // Selection states
   const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>('e-src1-claim');
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+
+  // Aggregated workspace tags for suggestions
+  const allWorkspaceTags = useMemo(() => {
+    return collectWorkspaceTags(nodes);
+  }, [nodes]);
 
   // Toast feedback
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -438,7 +454,13 @@ function WorkspacePage() {
   const selectedEdge = edges.find((e) => e.id === selectedEdgeId) || edges[0] || null;
   const selectedNode = nodes.find((n) => n.id === selectedNodeId) || null;
 
-  const handleUpdateEdgeStatus = (edgeId: string, status: 'accepted' | 'rejected') => {
+  const handleUpdateEdgeStatus = async (edgeId: string, status: 'accepted' | 'rejected') => {
+    const prevEdges = graphState.edges;
+    const targetEdge = prevEdges.find((e) => e.id === edgeId);
+    if (!targetEdge) return;
+    const prevStatus = targetEdge.status;
+
+    // Optimistic UI update
     setGraphState((prev) => {
       const base = prev.workspaceId === activeWorkspaceId ? prev : graphForWorkspace;
       return {
@@ -446,7 +468,168 @@ function WorkspacePage() {
         edges: base.edges.map((e) => (e.id === edgeId ? { ...e, status } : e)),
       };
     });
-    showToast(`Edge marked as ${status.toUpperCase()} in local state`);
+
+    if (!activeIsDatabaseWorkspace) {
+      showToast(`Fixture mode: Edge marked as ${status.toUpperCase()} (offline)`);
+      return;
+    }
+
+    try {
+      const updated = await updateEdgeReviewStatus(edgeId, {
+        workspaceId: activeWorkspaceId,
+        status,
+      });
+
+      setGraphState((prev) => {
+        const base = prev.workspaceId === activeWorkspaceId ? prev : graphForWorkspace;
+        return {
+          ...base,
+          edges: base.edges.map((e) =>
+            e.id === edgeId
+              ? {
+                  ...e,
+                  status: updated.status,
+                  reviewedBy: updated.reviewedBy,
+                  reviewedAt: updated.reviewedAt,
+                }
+              : e
+          ),
+        };
+      });
+      showToast(`Edge review saved: ${status.toUpperCase()}`);
+    } catch (err: any) {
+      // Rollback on failure
+      setGraphState((prev) => {
+        const base = prev.workspaceId === activeWorkspaceId ? prev : graphForWorkspace;
+        return {
+          ...base,
+          edges: base.edges.map((e) => (e.id === edgeId ? { ...e, status: prevStatus } : e)),
+        };
+      });
+      showToast(`Failed to update edge review: ${err.message || 'Server error'}`);
+    }
+  };
+
+  const handleCreateNote = async ({
+    title,
+    body,
+    tags,
+  }: {
+    title: string;
+    body: string;
+    tags: NodeTag[];
+  }) => {
+    const center = noteCenterPosition ?? (getCanvasCenterRef.current ? getCanvasCenterRef.current() : null);
+    const posX = center?.x ?? 0;
+    const posY = center?.y ?? 0;
+
+    if (activeIsDatabaseWorkspace) {
+      const created = await createNoteNode({
+        workspaceId: activeWorkspaceId,
+        title,
+        body,
+        tags,
+        positionX: posX,
+        positionY: posY,
+      });
+
+      const newWorkspaceNode: WorkspaceNode = {
+        id: created.id,
+        type: 'note',
+        title: created.title,
+        data: {
+          type: 'note',
+          title: created.title,
+          body,
+        },
+        position: { x: posX, y: posY },
+        tags: created.tags ?? tags,
+      };
+
+      setGraphState((prev) => ({
+        ...prev,
+        nodes: [...prev.nodes, newWorkspaceNode],
+      }));
+      setSelectedNodeId(created.id);
+      setSelectedEdgeId(null);
+      setIsInspectorOpen(true);
+      showToast(`Note created: ${title}`);
+    } else {
+      const tempId = `note-${Date.now()}`;
+      const newWorkspaceNode: WorkspaceNode = {
+        id: tempId,
+        type: 'note',
+        title,
+        data: {
+          type: 'note',
+          title,
+          body,
+        },
+        position: { x: posX, y: posY },
+        tags,
+      };
+
+      setGraphState((prev) => ({
+        ...prev,
+        nodes: [...prev.nodes, newWorkspaceNode],
+      }));
+      setSelectedNodeId(tempId);
+      setSelectedEdgeId(null);
+      setIsInspectorOpen(true);
+      showToast(`Note created in local memory (fixture mode)`);
+    }
+  };
+
+  const handleUpdateNote = async (
+    nodeId: string,
+    updates: { title?: string; body?: string; tags?: NodeTag[] },
+  ) => {
+    if (activeIsDatabaseWorkspace) {
+      const updated = await updateNoteNode(nodeId, {
+        workspaceId: activeWorkspaceId,
+        title: updates.title,
+        body: updates.body,
+        tags: updates.tags,
+      });
+
+      setGraphState((prev) => ({
+        ...prev,
+        nodes: prev.nodes.map((n) =>
+          n.id === nodeId
+            ? {
+                ...n,
+                title: updated.title,
+                data: {
+                  ...n.data,
+                  title: updated.title,
+                  body: updates.body ?? n.data.body,
+                },
+                tags: updated.tags ?? updates.tags ?? n.tags,
+              }
+            : n
+        ),
+      }));
+      showToast('Note saved');
+    } else {
+      setGraphState((prev) => ({
+        ...prev,
+        nodes: prev.nodes.map((n) =>
+          n.id === nodeId
+            ? {
+                ...n,
+                title: updates.title ?? n.title,
+                data: {
+                  ...n.data,
+                  title: updates.title ?? n.title,
+                  body: updates.body ?? n.data.body,
+                },
+                tags: updates.tags ?? n.tags,
+              }
+            : n
+        ),
+      }));
+      showToast('Note updated (in-memory)');
+    }
   };
 
   // Records source ingestion notification
@@ -764,6 +947,11 @@ function WorkspacePage() {
           onOpenApproval={() => handleOpenPipelineRun()}
           onOpenExport={() => setIsExportOpen(true)}
           onToggleConsole={() => setIsConsoleOpen(!isConsoleOpen)}
+          onOpenNoteComposer={() => {
+            const center = getCanvasCenterRef.current ? getCanvasCenterRef.current() : null;
+            setNoteCenterPosition(center ?? null);
+            setIsNoteComposerOpen(true);
+          }}
           onSignOut={handleSignOut}
         />
 
@@ -796,6 +984,11 @@ function WorkspacePage() {
                   setSelectedNodeId(id);
                   if (id) setIsInspectorOpen(true);
                 }}
+                onOpenNoteComposer={(pos) => {
+                  setNoteCenterPosition(pos ?? null);
+                  setIsNoteComposerOpen(true);
+                }}
+                getViewportCenterRef={getCanvasCenterRef}
               />
               {isInspectorOpen && (
                 <EvidencePanel
@@ -813,6 +1006,9 @@ function WorkspacePage() {
                     setIsInspectorOpen(true);
                   }}
                   onUpdateStatus={handleUpdateEdgeStatus}
+                  onUpdateNote={handleUpdateNote}
+                  workspaceTags={allWorkspaceTags}
+                  isDatabaseWorkspace={activeIsDatabaseWorkspace}
                   onClose={() => setIsInspectorOpen(false)}
                 />
               )}
@@ -908,6 +1104,14 @@ function WorkspacePage() {
         onShowToast={showToast}
         workspaceId={activeIsDatabaseWorkspace ? activeWorkspaceId : null}
         activeRun={exportRun?.workspaceId === activeWorkspaceId ? exportRun : null}
+      />
+
+      <NoteComposerModal
+        isOpen={isNoteComposerOpen}
+        onClose={() => setIsNoteComposerOpen(false)}
+        onSubmit={handleCreateNote}
+        existingTags={allWorkspaceTags}
+        isDatabaseWorkspace={activeIsDatabaseWorkspace}
       />
 
       {/* Toast Notification */}

@@ -1358,6 +1358,8 @@ describe('Issue #13 contract hardening: RATIONALE_EMPTY reachability, persistenc
             evidenceRunId: null,
             confidence: toStore[0]!.confidence,
             status: toStore[0]!.status,
+            reviewedBy: null,
+            reviewedAt: null,
             createdAt: new Date(),
           },
         ]

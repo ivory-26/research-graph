@@ -119,6 +119,11 @@ export const MemoryNode: React.FC<NodeProps> = ({ id, data, selected }) => {
   const clusterHighlighting = Boolean(data?.clusterHighlighting);
   const labelVisibility = (data?.labelVisibility as 'selective' | 'always' | 'off') || 'selective';
 
+  const nodeTags = (data?.tags as Array<{ label: string; category: string }> | undefined) || [];
+  const importanceTag = nodeTags.find((t) => t.category === 'importance');
+  const isHighImportance =
+    importanceTag && ['p0', 'critical', 'high', 'p1'].includes(importanceTag.label.toLowerCase());
+
   // Controlled node sizing: 38–46px normal, 50–54px central/hub nodes.
   // Selected nodes strictly RETAIN original physical dimensions (no scaling jumps)
   const isSelected = selected;
@@ -229,6 +234,19 @@ export const MemoryNode: React.FC<NodeProps> = ({ id, data, selected }) => {
         />
       )}
 
+      {/* High-importance halo ring */}
+      {isHighImportance && !isDimmed && (
+        <div
+          className="absolute rounded-full pointer-events-none animate-pulse"
+          style={{
+            width: diameter + 14,
+            height: diameter + 14,
+            border: '2px dashed #ef4444',
+            boxShadow: '0 0 14px rgba(239, 68, 68, 0.65)',
+          }}
+        />
+      )}
+
       {/* Subtle Restrained Outer Glow Halo Ring */}
       <div
         className="absolute rounded-full pointer-events-none transition-all duration-200"
@@ -312,6 +330,26 @@ export const MemoryNode: React.FC<NodeProps> = ({ id, data, selected }) => {
             <div className="text-[11px] font-semibold text-[var(--text-primary)] max-w-xs truncate font-mono">
               {title}
             </div>
+            {nodeTags.length > 0 && (
+              <div className="flex gap-1 flex-wrap pt-1 border-t border-[var(--border-primary)]">
+                {nodeTags.map((t) => (
+                  <span
+                    key={t.label}
+                    className={`px-1 py-0.2 text-[8px] font-mono ${
+                      t.category === 'topic'
+                        ? 'border border-indigo-500/40 bg-indigo-500/20 text-indigo-300'
+                        : t.category === 'importance'
+                        ? ['p0', 'critical', 'high', 'p1'].includes(t.label.toLowerCase())
+                          ? 'border border-red-500/40 bg-red-500/20 text-red-300 font-bold'
+                          : 'border border-amber-500/40 bg-amber-500/20 text-amber-300 font-bold'
+                        : 'border border-emerald-500/40 bg-emerald-500/20 text-emerald-300'
+                    }`}
+                  >
+                    #{t.label}
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       )}

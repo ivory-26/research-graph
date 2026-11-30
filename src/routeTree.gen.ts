@@ -14,10 +14,13 @@ import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as SignUpRouteImport } from './routes/sign-up'
 import { Route as ApiExperimentsRouteImport } from './routes/api/experiments'
 import { Route as ApiGraphRouteImport } from './routes/api/graph'
+import { Route as ApiNodesRouteImport } from './routes/api/nodes'
 import { Route as ApiSourcesRouteImport } from './routes/api/sources'
 import { Route as ApiStrategiesRouteImport } from './routes/api/strategies'
 import { Route as ApiWorkspacesRouteImport } from './routes/api/workspaces'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ApiEdgesEdgeIdRouteImport } from './routes/api/edges/$edgeId'
+import { Route as ApiNodesNodeIdRouteImport } from './routes/api/nodes/$nodeId'
 import { Route as ApiPipelineExperimentIdRouteImport } from './routes/api/pipeline/$experimentId'
 import { Route as ApiPipelineExperimentIdApproveRouteImport } from './routes/api/pipeline/$experimentId/approve'
 import { Route as ApiRunsRunIdArtifactsRouteImport } from './routes/api/runs/$runId/artifacts'
@@ -47,6 +50,11 @@ const ApiGraphRoute = ApiGraphRouteImport.update({
   path: '/api/graph',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiNodesRoute = ApiNodesRouteImport.update({
+  id: '/api/nodes',
+  path: '/api/nodes',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiSourcesRoute = ApiSourcesRouteImport.update({
   id: '/api/sources',
   path: '/api/sources',
@@ -66,6 +74,16 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
+} as any)
+const ApiEdgesEdgeIdRoute = ApiEdgesEdgeIdRouteImport.update({
+  id: '/api/edges/$edgeId',
+  path: '/api/edges/$edgeId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiNodesNodeIdRoute = ApiNodesNodeIdRouteImport.update({
+  id: '/$nodeId',
+  path: '/$nodeId',
+  getParentRoute: () => ApiNodesRoute,
 } as any)
 const ApiPipelineExperimentIdRoute = ApiPipelineExperimentIdRouteImport.update({
   id: '/api/pipeline/$experimentId',
@@ -90,10 +108,13 @@ export interface FileRoutesByFullPath {
   '/sign-up': typeof SignUpRoute
   '/api/experiments': typeof ApiExperimentsRoute
   '/api/graph': typeof ApiGraphRoute
+  '/api/nodes': typeof ApiNodesRouteWithChildren
   '/api/sources': typeof ApiSourcesRoute
   '/api/strategies': typeof ApiStrategiesRoute
   '/api/workspaces': typeof ApiWorkspacesRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/edges/$edgeId': typeof ApiEdgesEdgeIdRoute
+  '/api/nodes/$nodeId': typeof ApiNodesNodeIdRoute
   '/api/pipeline/$experimentId': typeof ApiPipelineExperimentIdRouteWithChildren
   '/api/pipeline/$experimentId/approve': typeof ApiPipelineExperimentIdApproveRoute
   '/api/runs/$runId/artifacts': typeof ApiRunsRunIdArtifactsRoute
@@ -104,10 +125,13 @@ export interface FileRoutesByTo {
   '/sign-up': typeof SignUpRoute
   '/api/experiments': typeof ApiExperimentsRoute
   '/api/graph': typeof ApiGraphRoute
+  '/api/nodes': typeof ApiNodesRouteWithChildren
   '/api/sources': typeof ApiSourcesRoute
   '/api/strategies': typeof ApiStrategiesRoute
   '/api/workspaces': typeof ApiWorkspacesRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/edges/$edgeId': typeof ApiEdgesEdgeIdRoute
+  '/api/nodes/$nodeId': typeof ApiNodesNodeIdRoute
   '/api/pipeline/$experimentId': typeof ApiPipelineExperimentIdRouteWithChildren
   '/api/pipeline/$experimentId/approve': typeof ApiPipelineExperimentIdApproveRoute
   '/api/runs/$runId/artifacts': typeof ApiRunsRunIdArtifactsRoute
@@ -119,10 +143,13 @@ export interface FileRoutesById {
   '/sign-up': typeof SignUpRoute
   '/api/experiments': typeof ApiExperimentsRoute
   '/api/graph': typeof ApiGraphRoute
+  '/api/nodes': typeof ApiNodesRouteWithChildren
   '/api/sources': typeof ApiSourcesRoute
   '/api/strategies': typeof ApiStrategiesRoute
   '/api/workspaces': typeof ApiWorkspacesRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/edges/$edgeId': typeof ApiEdgesEdgeIdRoute
+  '/api/nodes/$nodeId': typeof ApiNodesNodeIdRoute
   '/api/pipeline/$experimentId': typeof ApiPipelineExperimentIdRouteWithChildren
   '/api/pipeline/$experimentId/approve': typeof ApiPipelineExperimentIdApproveRoute
   '/api/runs/$runId/artifacts': typeof ApiRunsRunIdArtifactsRoute
@@ -135,10 +162,13 @@ export interface FileRouteTypes {
     | '/sign-up'
     | '/api/experiments'
     | '/api/graph'
+    | '/api/nodes'
     | '/api/sources'
     | '/api/strategies'
     | '/api/workspaces'
     | '/api/auth/$'
+    | '/api/edges/$edgeId'
+    | '/api/nodes/$nodeId'
     | '/api/pipeline/$experimentId'
     | '/api/pipeline/$experimentId/approve'
     | '/api/runs/$runId/artifacts'
@@ -149,10 +179,13 @@ export interface FileRouteTypes {
     | '/sign-up'
     | '/api/experiments'
     | '/api/graph'
+    | '/api/nodes'
     | '/api/sources'
     | '/api/strategies'
     | '/api/workspaces'
     | '/api/auth/$'
+    | '/api/edges/$edgeId'
+    | '/api/nodes/$nodeId'
     | '/api/pipeline/$experimentId'
     | '/api/pipeline/$experimentId/approve'
     | '/api/runs/$runId/artifacts'
@@ -163,10 +196,13 @@ export interface FileRouteTypes {
     | '/sign-up'
     | '/api/experiments'
     | '/api/graph'
+    | '/api/nodes'
     | '/api/sources'
     | '/api/strategies'
     | '/api/workspaces'
     | '/api/auth/$'
+    | '/api/edges/$edgeId'
+    | '/api/nodes/$nodeId'
     | '/api/pipeline/$experimentId'
     | '/api/pipeline/$experimentId/approve'
     | '/api/runs/$runId/artifacts'
@@ -178,10 +214,12 @@ export interface RootRouteChildren {
   SignUpRoute: typeof SignUpRoute
   ApiExperimentsRoute: typeof ApiExperimentsRoute
   ApiGraphRoute: typeof ApiGraphRoute
+  ApiNodesRoute: typeof ApiNodesRouteWithChildren
   ApiSourcesRoute: typeof ApiSourcesRoute
   ApiStrategiesRoute: typeof ApiStrategiesRoute
   ApiWorkspacesRoute: typeof ApiWorkspacesRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiEdgesEdgeIdRoute: typeof ApiEdgesEdgeIdRoute
   ApiPipelineExperimentIdRoute: typeof ApiPipelineExperimentIdRouteWithChildren
   ApiRunsRunIdArtifactsRoute: typeof ApiRunsRunIdArtifactsRoute
 }
@@ -223,6 +261,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiGraphRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/nodes': {
+      id: '/api/nodes'
+      path: '/api/nodes'
+      fullPath: '/api/nodes'
+      preLoaderRoute: typeof ApiNodesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/sources': {
       id: '/api/sources'
       path: '/api/sources'
@@ -251,6 +296,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/edges/$edgeId': {
+      id: '/api/edges/$edgeId'
+      path: '/api/edges/$edgeId'
+      fullPath: '/api/edges/$edgeId'
+      preLoaderRoute: typeof ApiEdgesEdgeIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/nodes/$nodeId': {
+      id: '/api/nodes/$nodeId'
+      path: '/$nodeId'
+      fullPath: '/api/nodes/$nodeId'
+      preLoaderRoute: typeof ApiNodesNodeIdRouteImport
+      parentRoute: typeof ApiNodesRoute
+    }
     '/api/pipeline/$experimentId': {
       id: '/api/pipeline/$experimentId'
       path: '/api/pipeline/$experimentId'
@@ -275,6 +334,18 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface ApiNodesRouteChildren {
+  ApiNodesNodeIdRoute: typeof ApiNodesNodeIdRoute
+}
+
+const ApiNodesRouteChildren: ApiNodesRouteChildren = {
+  ApiNodesNodeIdRoute: ApiNodesNodeIdRoute,
+}
+
+const ApiNodesRouteWithChildren = ApiNodesRoute._addFileChildren(
+  ApiNodesRouteChildren,
+)
+
 interface ApiPipelineExperimentIdRouteChildren {
   ApiPipelineExperimentIdApproveRoute: typeof ApiPipelineExperimentIdApproveRoute
 }
@@ -295,10 +366,12 @@ const rootRouteChildren: RootRouteChildren = {
   SignUpRoute: SignUpRoute,
   ApiExperimentsRoute: ApiExperimentsRoute,
   ApiGraphRoute: ApiGraphRoute,
+  ApiNodesRoute: ApiNodesRouteWithChildren,
   ApiSourcesRoute: ApiSourcesRoute,
   ApiStrategiesRoute: ApiStrategiesRoute,
   ApiWorkspacesRoute: ApiWorkspacesRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiEdgesEdgeIdRoute: ApiEdgesEdgeIdRoute,
   ApiPipelineExperimentIdRoute: ApiPipelineExperimentIdRouteWithChildren,
   ApiRunsRunIdArtifactsRoute: ApiRunsRunIdArtifactsRoute,
 }

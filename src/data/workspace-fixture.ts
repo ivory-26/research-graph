@@ -367,6 +367,7 @@ export interface WorkspaceNode {
   data: WorkspaceNodeData;
   position: { x: number; y: number };
   sourceId?: string | null;
+  tags?: { label: string; category: import('../shared/types').TagCategory }[];
 }
 
 /** A node that has been parsed against the frozen `GraphNode` contract. */
@@ -414,6 +415,8 @@ export interface WorkspaceEdge {
   rationale?: string;
   sourceNodeId?: string;
   targetNodeId?: string;
+  reviewedBy?: string | null;
+  reviewedAt?: string | null;
   [key: string]: unknown;
 }
 

@@ -130,4 +130,79 @@ describe('EvidencePanel presentation (#19)', () => {
     expect(html).toContain('No quote, page or run is recorded for this edge.');
     expect(html).toContain('An accepted edge must open to a quote with a page, or to a named run.');
   });
+
+  it('renders reviewed_by and reviewed_at banner on edge inspector', () => {
+    const edge: WorkspaceEdge = {
+      ...edgeById('e-src1-claim'),
+      reviewedBy: 'auditor-user-42',
+      reviewedAt: '2026-11-29T12:00:00Z',
+    };
+    const html = render(edge);
+    expect(html).toContain('Reviewed by');
+    expect(html).toContain('auditor-user-42');
+  });
+
+  it('renders note node with Auditor Note Editor and grouped tags', () => {
+    const noteNode: WorkspaceNode = {
+      id: 'node-note-1',
+      type: 'note',
+      title: 'Auditor Replication Note',
+      data: {
+        type: 'note',
+        title: 'Auditor Replication Note',
+        body: 'Discrepancy observed between Gini and Permutation importance.',
+      },
+      position: { x: 100, y: 100 },
+      tags: [
+        { label: 'replication-audit', category: 'topic' },
+        { label: 'p0', category: 'importance' },
+        { label: 'paper', category: 'source_type' },
+      ],
+    };
+
+    const html = renderToStaticMarkup(
+      React.createElement(EvidencePanel, {
+        node: noteNode,
+        allNodes: [noteNode],
+        allEdges: [],
+        isDatabaseWorkspace: true,
+      }),
+    );
+
+    expect(html).toContain('Auditor Note Editor');
+    expect(html).toContain('Auditor Replication Note');
+    expect(html).toContain('TAGS &amp; CATEGORIES');
+    expect(html).toContain('#replication-audit');
+    expect(html).toContain('P0');
+    expect(html).toContain('paper');
+    expect(html).toContain('Save Note');
+  });
+
+  it('renders offline indicator in fixture mode when isDatabaseWorkspace is false', () => {
+    const noteNode: WorkspaceNode = {
+      id: 'node-note-fixture',
+      type: 'note',
+      title: 'Fixture Note',
+      data: {
+        type: 'note',
+        title: 'Fixture Note',
+        body: 'In-memory note content.',
+      },
+      position: { x: 0, y: 0 },
+      tags: [],
+    };
+
+    const html = renderToStaticMarkup(
+      React.createElement(EvidencePanel, {
+        node: noteNode,
+        allNodes: [noteNode],
+        allEdges: [],
+        isDatabaseWorkspace: false,
+      }),
+    );
+
+    expect(html).toContain('Offline');
+    expect(html).toContain('No tags in fixture.');
+    expect(html).toContain('Tag creation disabled in fixture mode.');
+  });
 });

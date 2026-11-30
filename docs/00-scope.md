@@ -52,7 +52,7 @@ The comparison view ships in the UI. The what-if branch that creates Run B (`BRA
 | Beat | What the recording shows |
 |---|---|
 | Collect | Drop the PDF; Firecrawl pulls the project page; the chunk viewer shows page-anchored text |
-| Organise | Graph builds itself as claim / method / dataset nodes with typed, evidenced edges |
+| Organise | Graph builds itself as claim / method / dataset / note nodes with typed, evidenced edges, auditor notes, and persisted edge review |
 | Understand | "Ask across sources" retrieves passages from all three papers and cites them |
 | Experiment | Approval screen → generated script → sandbox run → result node |
 | Learn | What-if child run, comparison, and the strategy table showing which extraction strategy won |

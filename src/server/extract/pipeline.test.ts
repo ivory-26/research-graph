@@ -550,6 +550,8 @@ describe('Workspace-scoped ingest -> extractClaims -> proposeEdges pipeline (doc
           evidenceRunId: null,
           confidence: e.confidence,
           status: e.status,
+          reviewedBy: null,
+          reviewedAt: null,
           createdAt: new Date(),
         })),
     })

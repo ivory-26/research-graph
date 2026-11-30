@@ -30,6 +30,13 @@ export type EdgeRelation =
 
 export type EdgeStatus = 'suggested' | 'accepted' | 'rejected'
 
+export type TagCategory = 'topic' | 'source_type' | 'importance'
+
+export type NodeTag = {
+  label: string
+  category: TagCategory
+}
+
 /** An edge with neither a chunk nor a run behind it is not representable. */
 export type GraphEdge = {
   id: string
@@ -40,6 +47,8 @@ export type GraphEdge = {
   evidenceChunkId: string | null
   evidenceRunId: string | null
   confidence: number | null
+  reviewedBy?: string | null
+  reviewedAt?: string | null
 }
 
 export type GraphNode = {
@@ -48,6 +57,7 @@ export type GraphNode = {
   title: string
   data: NodeData
   sourceId: string | null
+  tags?: NodeTag[]
 }
 
 /**

@@ -45,6 +45,7 @@ import type {
   RunEnvironment,
   RunStatus,
   SourceMeta,
+  TagCategory,
   TaskKind,
   Verdict,
   VerdictDetail,
@@ -104,9 +105,16 @@ const verdictValues = [
   'failed',
 ] as const satisfies readonly Verdict[]
 
+const tagCategoryValues = [
+  'topic',
+  'source_type',
+  'importance',
+] as const satisfies readonly TagCategory[]
+
 export const nodeType = pgEnum('node_type', nodeTypeValues)
 export const edgeRelation = pgEnum('edge_relation', edgeRelationValues)
 export const edgeStatus = pgEnum('edge_status', edgeStatusValues)
+export const tagCategory = pgEnum('tag_category', tagCategoryValues)
 export const runMode = pgEnum('run_mode', runModeValues)
 export const runStatus = pgEnum('run_status', runStatusValues)
 export const verdict = pgEnum('verdict', verdictValues)
@@ -225,6 +233,8 @@ export const edges = pgTable(
     ),
     confidence: real('confidence'),
     status: edgeStatus('status').notNull().default('suggested'),
+    reviewedBy: text('reviewed_by'),
+    reviewedAt: timestamp('reviewed_at', { withTimezone: true }),
     createdAt: timestamp('created_at').defaultNow().notNull(),
   },
   (t) => [
@@ -235,6 +245,28 @@ export const edges = pgTable(
       sql`${t.evidenceChunkId} is not null or ${t.evidenceRunId} is not null`,
     ),
     check('edges_no_self_loop', sql`${t.sourceNodeId} <> ${t.targetNodeId}`),
+  ],
+)
+
+export const nodeTags = pgTable(
+  'node_tags',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    workspaceId: uuid('workspace_id')
+      .references(() => workspaces.id, { onDelete: 'cascade' })
+      .notNull(),
+    nodeId: uuid('node_id')
+      .references(() => nodes.id, { onDelete: 'cascade' })
+      .notNull(),
+    label: text('label').notNull(),
+    category: tagCategory('category').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    unique('node_tags_node_id_label_unique').on(t.nodeId, t.label),
+    index('node_tags_workspace_id_category_idx').on(t.workspaceId, t.category),
   ],
 )
 
